@@ -101,7 +101,7 @@ fun LoginScreen(
                 var lastErrorMessage: String? = null
                 var loginSuccess = false
 
-                // Kiểm tra lần lượt qua các link Google Sheet (nếu link đầu không tìm thấy/thất bại thì thử link thứ 2)
+                // Kiểm tra lần lượt qua các link Google Sheet
                 for (googleSheetApiUrl in googleSheetApiUrls) {
                     try {
                         val url = "$googleSheetApiUrl?phone=$trimmedPhone&deviceId=$deviceId"
@@ -110,10 +110,15 @@ fun LoginScreen(
                             val response = Json.decodeFromString<LoginResponse>(responseText)
                             if (response.status == "success") {
                                 loginSuccess = true
+                                lastErrorMessage = null
                                 break
                             } else {
-                                // Lưu lại thông báo lỗi (nếu tìm thấy ở sheet sau thì sẽ cập nhật message cụ thể hơn)
                                 lastErrorMessage = response.message
+                                // NẾU SĐT có tồn tại ở Sheet này nhưng bị trùng thiết bị khác (hoặc bất kỳ lỗi cụ thể nào khác "chưa cấp quyền"):
+                                // Dừng vòng lặp ngay lập tức để giữ đúng thông báo lỗi "đã đăng nhập trên thiết bị khác"
+                                if (!response.message.contains("chưa được cấp quyền")) {
+                                    break
+                                }
                             }
                         }
                     } catch (e: Exception) {
@@ -130,7 +135,8 @@ fun LoginScreen(
                     setLoggedInPhone(trimmedPhone)
                     onLoginSuccess()
                 } else {
-                    errorMessage = lastErrorMessage ?: "Đăng nhập không thành công!"
+                    errorMessage = lastErrorMessage ?: ("Đăng nhập không thành công! " +
+                            "Kiểm tra kết nối mạng hoặc cấp quyền tài khoản số điện thoại. Liên hệ 0972712415 để được hỗ trợ")
                     playVoice(isCorrect = false)
                 }
             } catch (e: Exception) {
