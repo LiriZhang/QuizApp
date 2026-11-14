@@ -44,7 +44,7 @@ val quizQuestions3: Map<String, List<Question>> by lazy {
 
                 ),
                 correctTextAnswers = listOf(
-                    AnswerOption.Text("Thu"),
+                    AnswerOption.Text("你好"),
                     AnswerOption.Text("Hè"),
 
                     ),
@@ -52,7 +52,7 @@ val quizQuestions3: Map<String, List<Question>> by lazy {
                     AnswerOption.TextRes(Res.string.mau_1),
                     AnswerOption.ImageRes(Res.drawable.anhmau),
                     AnswerOption.Text("Thu"),
-                    AnswerOption.Text("Đông"),
+                    AnswerOption.Text("你好"),
                     AnswerOption.Text("Xuân"),
                 )
             ),
@@ -67,7 +67,7 @@ val quizQuestions3: Map<String, List<Question>> by lazy {
                     QuestionContent.ImageRes(Res.drawable.anhmau),
                 ),
                 correctTextAnswers = listOf(
-                    AnswerOption.Text("Thu"),
+                    AnswerOption.Text("黎日长"),
                     AnswerOption.TextRes(Res.string.mau_2),
 
                     ),
