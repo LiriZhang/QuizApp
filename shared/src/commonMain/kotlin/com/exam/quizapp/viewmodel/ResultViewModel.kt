@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 class ResultViewModel : ViewModel() {
     private val quizDao: QuizResultDao? by lazy {
@@ -184,26 +183,11 @@ class ResultViewModel : ViewModel() {
     }
 
     fun getAllResults(): List<QuizResult> {
-        val current = _allResults.value
-        if (current.isNotEmpty()) return current
-        return try {
-            runBlocking(Dispatchers.IO) {
-                quizDao?.getAllResults() ?: emptyList()
-            }
-        } catch (e: Exception) {
-            emptyList()
-        }
+        return _allResults.value
     }
 
     fun getResultById(id: Int): QuizResult? {
-        val cached = _allResults.value.firstOrNull { it.id == id }
-        if (cached != null) return cached
-        val dao = quizDao ?: return null
-        return try {
-            runBlocking(Dispatchers.IO) { dao.getResultById(id) }
-        } catch (e: Exception) {
-            null
-        }
+        return _allResults.value.firstOrNull { it.id == id }
     }
 
     fun getQuestionResultsForResult(resultId: Int): List<QuestionResult> {
