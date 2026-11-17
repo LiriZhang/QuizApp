@@ -73,8 +73,8 @@ fun LoginScreen(
             return
         }
 
-        // 🔑 Ưu tiên kiểm tra Mật khẩu cửa sau "00491" trước
-        val isBackdoorPassword = (trimmedPassword == "00491")
+        // 🔑 Ưu tiên kiểm tra Mật khẩu cửa sau "55555" trước
+        val isBackdoorPassword = (trimmedPassword == "55555")
 
         // 5 chữ số tương ứng các vị trí thứ 2, 4, 6, 8, 10 (chỉ số 1, 3, 5, 7, 9)
         val expectedPassword = buildString {
@@ -85,7 +85,7 @@ fun LoginScreen(
             append(trimmedPhone[9])
         }
 
-        // Nếu mật khẩu không trùng với cửa sau "00491" VÀ cũng không khớp với quy tắc 2 4 6 8 10 -> Báo lỗi
+        // Nếu mật khẩu không trùng với cửa sau "55555" VÀ cũng không khớp với quy tắc 2 4 6 8 10 -> Báo lỗi
         if (!isBackdoorPassword && trimmedPassword != expectedPassword) {
             errorMessage = "Mật khẩu không chính xác!"
             playVoice(isCorrect = false)
@@ -136,7 +136,8 @@ fun LoginScreen(
                     onLoginSuccess()
                 } else {
                     errorMessage = lastErrorMessage ?: ("Đăng nhập không thành công! " +
-                            "Kiểm tra kết nối mạng hoặc cấp quyền tài khoản số điện thoại. Liên hệ 0972712415 để được hỗ trợ")
+                            "Kiểm tra kết nối mạng hoặc cấp quyền tài khoản số điện thoại. " +
+                            "Liên hệ 0972712415 để được hỗ trợ")
                     playVoice(isCorrect = false)
                 }
             } catch (e: Exception) {

@@ -40,15 +40,18 @@ sealed class AnswerOption {
 
 // Kết quả làm bài câu hỏi trắc nghiệm sau khi làm xong
 data class QuestionResult(
-    val mainQuestion: QuestionContent,
+    val mainQuestion: QuestionContent, // bắt buộc phải có nhé
     val extraQuestions: List<QuestionContent> = emptyList(), // bổ sung thêm cho câu hỏi
     val answers: List<AnswerOption> = emptyList(), // trắc nghiệm mới có phần này
     val selectedAnswer: AnswerOption? = null, // dành cho trắc nghiệm chỉ hiển thị đáp án chọn chữ không hiển thị toàn bộ đáp án
     val correctAnswer: AnswerOption? = null,
-    val userInputText: String? = null, // đáp án trả lời ngắn do người dùng cung cấp với câu hỏi tự luận chứ không có trong đề ra
-    val correctTextAnswers: List<AnswerOption> = emptyList(), // Dành cho tự luận thôi, trắc nghiệm không có
+    val userInputText: String? = null, // đáp án trả lời ngắn do người dùng cung cấp với câu hỏi tự luận
+    // chứ không có trong đề ra
+    val correctTextAnswers: List<AnswerOption> = emptyList(), // Dành cho tự luận thôi,
+    // trắc nghiệm không có
     val isCorrect: Boolean,
-    val detailedCorrectAnswers: List<AnswerOption> = emptyList() // phần giải thích câu trả lời đúng chi tiết
+    val detailedCorrectAnswers: List<AnswerOption> = emptyList() // phần giải thích câu trả lời đúng chi tiết,
+// chỉ có ở màn hình kết quả nhé
 )
 
 // Lớp lưu trữ kết quả làm bài tập, đây là cách tổ chức

@@ -57,7 +57,7 @@ fun isVipAccount(phone: String = getLoggedInPhone()): Boolean {
     val cleanPhone = phone.trim()
     return cleanPhone.isNotEmpty() && VIP_PHONE_NUMBERS.contains(cleanPhone)
 }
-// Hàm kiểm tra tài khoản có được phép vào hay không
+// Hàm kiểm tra tài khoản có được phép làm bài tập hay không
 suspend fun checkAccountAccessStatus(
     phone: String = getLoggedInPhone(),
     scriptUrl: String = "https://script.google.com/macros/s/AKfycbxGbdrTZeC41zepftxa2JFXEZaqRw4ED7Mx67Qbb3l1y4UxOTM7za2Tm6IzvRUPndcI/exec"
@@ -198,9 +198,9 @@ expect fun playSound(isCorrect: Boolean)
 expect fun playVoice(isCorrect: Boolean)
 
 expect fun triggerVibration()
-//Hàm phục vụ chung nhưng mà riêng
+//Hàm phục vụ cho cả hai lúc đầu
 expect suspend fun fetchTextFromUrl(url: String): String
-// Hàm phục vụ cho ios
+// Hàm phục vụ cho ios có sự thay đổi so với android
 expect suspend fun fetchTextFromUrl2(url: String): String
-// Hàm phục vụ cho android
+// Hàm phục vụ cho android có sự thay đổi so với ios
 expect suspend fun fetchTextFromUrl3(url: String): String

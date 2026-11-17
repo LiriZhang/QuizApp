@@ -12,8 +12,6 @@ import com.exam.quizapp.data.*
 
 
 class QuizViewModel : ViewModel() {
-    private val quizQuestions by lazy { quizQuestions1 + quizQuestions2 + quizQuestions3 }
-
     var selectedChapter by mutableStateOf<String?>(null)
     var selectedLesson by mutableStateOf<String?>(null)
     var currentQuestion by mutableIntStateOf(0)
@@ -22,7 +20,7 @@ class QuizViewModel : ViewModel() {
     var history by mutableStateOf<List<QuestionResult>>(emptyList())
 
     val questions: List<Question>
-        get() = quizQuestions[selectedLesson] ?: emptyList()
+        get() = allQuizQuestions[selectedLesson] ?: emptyList()
 
     fun selectChapter(chapter: String) {
         selectedChapter = chapter

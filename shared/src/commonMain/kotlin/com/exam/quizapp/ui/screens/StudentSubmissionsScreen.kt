@@ -26,6 +26,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.exam.quizapp.data.allQuizQuestions
+import com.exam.quizapp.data.quizQuestions1
+import com.exam.quizapp.data.quizQuestions2
 import com.exam.quizapp.data.quizQuestions3
 import com.exam.quizapp.model.AnswerOption
 import com.exam.quizapp.model.QuestionResult
@@ -92,6 +95,15 @@ data class DriveFileContentResponse(
     val message: String? = null
 )
 
+@Serializable
+data class TeacherPermissionResponse(
+    val status: String = "",
+    val isRestricted: Boolean = false,
+    val teacherPhone: String = "",
+    val allowedStudents: List<String> = emptyList(),
+    val message: String? = null
+)
+
 class StudentSubmissionsRepository {
     companion object {
         private const val SCRIPT_URL =
@@ -113,6 +125,31 @@ class StudentSubmissionsRepository {
             if (parameterName != null && parameterValue != null) {
                 append("&").append(parameterName).append("=").append(parameterValue)
             }
+        }
+    }
+
+    suspend fun getTeacherPermissions(
+        teacherPhone: String,
+        permissionScriptUrl: String
+    ): TeacherPermissionResponse = withContext(Dispatchers.Default) {
+        if (teacherPhone.isBlank() || permissionScriptUrl.isBlank()) {
+            return@withContext TeacherPermissionResponse(status = "error")
+        }
+        val cleanPhone = teacherPhone.trim()
+        val url = if (permissionScriptUrl.contains("?")) {
+            "$permissionScriptUrl&teacherPhone=$cleanPhone"
+        } else {
+            "$permissionScriptUrl?teacherPhone=$cleanPhone"
+        }
+        try {
+            val response = fetchTextFromUrl3(url)
+            if (response.isBlank() || response.contains("Không thể tải") || response.contains("NETWORK ERROR")) {
+                TeacherPermissionResponse(status = "error")
+            } else {
+                json.decodeFromString<TeacherPermissionResponse>(response)
+            }
+        } catch (e: Exception) {
+            TeacherPermissionResponse(status = "error")
         }
     }
 
@@ -179,7 +216,7 @@ fun parseStudentSubmissionContent(fileContent: String): ParsedSubmission? {
 
     if (quizName.isBlank()) return null
 
-    val originalQuestions = quizQuestions3[quizName] ?: return null
+    val originalQuestions = allQuizQuestions[quizName] ?: return null
     if (originalQuestions.isEmpty()) return null
 
     data class ParsedQuestionState(
@@ -638,7 +675,8 @@ private val TEACHER_STUDENT_PERMISSIONS: Map<String, Set<String>> = mapOf(
 
 @Composable
 fun StudentSubmissionsScreen(
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    teacherPermissionScriptUrl: String = "https://script.google.com/macros/s/AKfycbx-UnlGqMGtKJ6UbglpRl9TlI6MX8dSnBTLUjnG4IpKEjAVy8KiATdUMtC6wImBEkzA/exec"
 ) {
     val isToolbarVisible = remember { mutableStateOf(true) }
     val nestedScrollConnection = remember {
@@ -717,7 +755,26 @@ fun StudentSubmissionsScreen(
             if (response.status == "success") {
                 val allStudents = response.students
                 val loggedInTeacherPhone = getLoggedInPhone().trim()
-                val allowedStudentPhones = TEACHER_STUDENT_PERMISSIONS[loggedInTeacherPhone]
+
+                // 1. Kiểm tra danh sách phân quyền động từ Google Sheet
+                val permissionResponse = if (teacherPermissionScriptUrl.isNotBlank()) {
+                    repository.getTeacherPermissions(loggedInTeacherPhone, teacherPermissionScriptUrl)
+                } else {
+                    TeacherPermissionResponse(status = "error")
+                }
+
+                val allowedStudentPhones: Set<String>? = when {
+                    permissionResponse.status == "success" && permissionResponse.isRestricted -> {
+                        permissionResponse.allowedStudents.map { it.trim() }.toSet()
+                    }
+                    permissionResponse.status == "success" && !permissionResponse.isRestricted -> {
+                        null // Không bị phân quyền giới hạn -> Được quyền xem tất cả học sinh
+                    }
+                    else -> {
+                        // Nếu không kết nối được Google Sheet phân quyền -> Dùng danh sách mã code dự phòng (Hardcoded Fallback)
+                        TEACHER_STUDENT_PERMISSIONS[loggedInTeacherPhone]
+                    }
+                }
 
                 studentsList = if (allowedStudentPhones != null) {
                     allStudents.filter { student ->

@@ -228,5 +228,77 @@ val quizQuestions3: Map<String, List<Question>> by lazy {
                 )
             ),
         ),
+        "Lực từ tác dụng lên dây dẫn mang dòng điện (lý thuyết)" to listOf(
+            Question(
+                mainContent = QuestionContent.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C1.txt"),
+                answers = listOf(
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C1.0.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C1.1.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C1.2.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C1.3.txt")
+                ),
+                correctAnswer = 3
+            ),
+
+            Question(
+                mainContent = QuestionContent.ImageUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C2.jpg"),
+                answers = listOf(
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C2.0.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C2.1.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C2.2.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C2.3.txt")
+                ),
+                correctAnswer = 1
+            ),
+
+            Question(
+                mainContent = QuestionContent.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C3.txt"),
+                answers = listOf(
+                    AnswerOption.ImageUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C3_0.jpg"),
+                    AnswerOption.ImageUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C3_1.jpg"),
+                    AnswerOption.ImageUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C3_2.jpg"),
+                    AnswerOption.ImageUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C3_3.jpg")
+                ),
+                correctAnswer = 0
+            ),
+
+            Question(
+                mainContent = QuestionContent.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C4.txt"),
+                answers = listOf(
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C4.0.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C4.1.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C4.2.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C4.3.txt")
+                ),
+                correctAnswer = 1
+            ),
+
+            Question(
+                mainContent = QuestionContent.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C5.txt"),
+                answers = listOf(
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C5.0.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C5.1.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C5.2.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C5.3.txt")
+                ),
+                correctAnswer = 3
+            ),
+
+            Question(
+                mainContent = QuestionContent.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C6.txt"),
+                answers = listOf(
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C6.0.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C6.1.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C6.2.txt"),
+                    AnswerOption.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/LTDD/C6.3.txt")
+                ),
+                correctAnswer = 2
+            ),
+        ),
     )
+}
+
+// Map tổng hợp chứa tất cả câu hỏi từ quizQuestions1, quizQuestions2, quizQuestions3 dùng chung cho toàn dự án
+val allQuizQuestions: Map<String, List<Question>> by lazy {
+    quizQuestions1 + quizQuestions2 + quizQuestions3
 }

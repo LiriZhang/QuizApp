@@ -407,6 +407,7 @@ fun LessonSelectionScreen(
     val bottomPadding = getNavigationBarHeight()
     val quizzes = when (chapter) {
         "VẬT LÍ NHIỆT" -> listOf(
+            "Lực từ tác dụng lên dây dẫn mang dòng điện (lý thuyết)",
             "Bài kiểm thử phần mềm 01",
             "Thử nghiệm 02",
             "Thử nghiệm 03",
@@ -1176,7 +1177,7 @@ fun QuestionScreen(
                     //.padding(bottom = bottomPadding)
                     .fillMaxSize()
             ) {
-                if (question.mainContent !is QuestionContent.ClipUrl) {
+                ///if (question.mainContent !is QuestionContent.ClipUrl) {
                     Box (
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1248,7 +1249,7 @@ fun QuestionScreen(
                         }
                     }
 
-                }
+                //}
 
             }
         }
@@ -1719,4 +1720,1228 @@ fun ReviewQuizScreen(
             }
         }
     }
+}
+
+
+// Các hàm phụ và hoàn toàn không liên quan đến việc hiển thị màn hình và điều hướng
+@Composable
+fun VideoPlayerFromUrl(videoUrl: String, modifier: Modifier = Modifier) {
+    PlatformVideoPlayer(videoUrl = videoUrl, modifier = modifier)
+}
+// Hàm không phân biệt chữ hoa, chữ thưởng
+// dấu, nhiều dấu cách dùng chung đa nền tảng
+fun normalizeText(input: String): String {
+    val srcM = "áàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵđ"
+    val desM = "aaaaaaaaaaaaaaaaaee@Serializable\n"+
+            "data class SubmissionResponse(val status: String, val message: String)\n"+
+            "\n"+
+            "// MÀN HÌNH CHI TIẾT BÀI LÀM ĐÃ LƯU THEO TỪNG BÀI LÀM\n"+
+            "@Composable\n"+
+            "fun ResultDetailScreen(\n"+
+            "    resultId: Int,\n"+
+            "    viewModel: ResultViewModel = viewModel(),\n"+
+            "    onHomePage: () -> Unit,\n"+
+            "    onBack: () -> Unit,\n"+
+            "    onBackTest: (String) -> Unit\n"+
+            ") {\n"+
+            "    // Lấy khoảng đệm theo chiều cao thành trạng thái và thanh điều khiển\n"+
+            "    val bottomPadding = getNavigationBarHeight()\n"+
+            "    val topPadding = getBannerAdHeight()\n"+
+            "    // Lấy dữ liệu kết quả từ ViewModel\n"+
+            "    val result = viewModel.getResultById(resultId)\n"+
+            "    val questionResults =\n"+
+            "        result?.let { viewModel.getQuestionResultsForResult(it.id) } ?: emptyList()\n"+
+            "    // Biến trạng thái để kiểm soát hiển thị tiêu đề và nút\n"+
+            "    val isToolbarVisible = remember { mutableStateOf(true) }\n"+
+            "    val listState = rememberLazyListState()\n"+
+            "    val coroutineScope = rememberCoroutineScope()\n"+
+            "\n"+
+            "    // Sử dụng nestedScroll để phát hiện khi người dùng cuộn\n"+
+            "    val nestedScrollConnection = remember {\n"+
+            "        object : NestedScrollConnection {\n"+
+            "            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {\n"+
+            "                if (available.y < 0) {\n"+
+            "                    isToolbarVisible.value = false // Cuộn xuống\n"+
+            "                } else if (available.y > 0) {\n"+
+            "                    isToolbarVisible.value = true // Cuộn lên\n"+
+            "                }\n"+
+            "                return Offset.Zero\n"+
+            "            }\n"+
+            "        }\n"+
+            "    }\n"+
+            "\n"+
+            "    Column(\n"+
+            "        modifier = Modifier\n"+
+            "            .fillMaxSize()\n"+
+            "            .padding(\n"+
+            "                top = topPadding,\n"+
+            "                bottom = bottomPadding)\n"+
+            "            .nestedScroll(nestedScrollConnection), // Theo dõi sự kiện cuộn\n"+
+            "        verticalArrangement = Arrangement.Center,\n"+
+            "        horizontalAlignment = Alignment.CenterHorizontally\n"+
+            "    ) {\n"+
+            "        // Hiển thị tiêu đề và điểm số nếu isToolbarVisible là true\n"+
+            "        if (isToolbarVisible.value) {\n"+
+            "            Row(\n"+
+            "                modifier = Modifier\n"+
+            "                    .fillMaxWidth()\n"+
+            "                    .background(Color.LightGray.copy(alpha = 0.5f))\n"+
+            "                    .padding(vertical = 4.dp),\n"+
+            "                verticalAlignment = Alignment.CenterVertically,\n"+
+            "                horizontalArrangement = Arrangement.SpaceBetween\n"+
+            "            ) {\n"+
+            "                Text(\n"+
+            "                    text = buildAnnotatedString {\n"+
+            "                        withStyle(style = SpanStyle(color = Color.Black)) {\n"+
+            "                            append(\"\${result?.quizName}\") // Phần quizName có màu đen\n"+
+            "                        }\n"+
+            "                        withStyle(style = SpanStyle(color = Color.Blue)) {\n"+
+            "                            append(\" (đúng: \${result?.score} / \${result?.totalQuestions})\") // Phần kết quả có màu xanh/đỏ\n"+
+            "                        }\n"+
+            "                    },\n"+
+            "                    style = MaterialTheme\n"+
+            "                        .typography\n"+
+            "                        .headlineSmall\n"+
+            "                        .copy(fontWeight = FontWeight.Bold),\n"+
+            "                    modifier = Modifier\n"+
+            "                        .weight(1f)\n"+
+            "                        .padding(start = 8.dp, end = 4.dp)\n"+
+            "                )\n"+
+            "\n"+
+            "                IconButton(\n"+
+            "                    onClick = {\n"+
+            "                        coroutineScope.launch {\n"+
+            "                            listState.animateScrollToItem(0)\n"+
+            "                        }\n"+
+            "                    },\n"+
+            "                    modifier = Modifier.padding(end = 4.dp)\n"+
+            "                ) {\n"+
+            "                    Column(horizontalAlignment = Alignment.CenterHorizontally) {\n"+
+            "                        Text(text = \"Top\", fontSize = 10.sp, fontWeight = FontWeight.Light)\n"+
+            "                        Icon(\n"+
+            "                            imageVector = Icons.Default.KeyboardArrowUp,\n"+
+            "                            contentDescription = \"Lên đầu trang\",\n"+
+            "                            tint = Color.Black\n"+
+            "                        )\n"+
+            "                    }\n"+
+            "                }\n"+
+            "            }\n"+
+            "        }\n"+
+            "\n"+
+            "        // Hiển thị lịch sử câu hỏi\n"+
+            "        LazyColumn(state = listState) {\n"+
+            "            if (questionResults.isNotEmpty()) {\n"+
+            "                item {\n"+
+            "                    QuestionGridButtons(\n"+
+            "                        questionResults = questionResults,\n"+
+            "                        onQuestionClick = { index ->\n"+
+            "                            coroutineScope.launch {\n"+
+            "                                listState.animateScrollToItem(index + 1)\n"+
+            "                            }\n"+
+            "                        }\n"+
+            "                    )\n"+
+            "                }\n"+
+            "            }\n"+
+            "            items(questionResults) { result ->\n"+
+            "                Column(modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp)) {\n"+
+            "                    val currentQuestionIndex = questionResults.indexOf(result)\n"+
+            "                    // Hiển thị câu hỏi\n"+
+            "                    Text(\n"+
+            "                        text = \"Câu \${currentQuestionIndex + 1}\",\n"+
+            "                        color = Color(0xFF0D47A1),\n"+
+            "                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)\n"+
+            "                    )\n"+
+            "                    val questionBackground = Color(0xFFE8F1F8) // Xanh rất nhạt\n"+
+            "                    val questionTextColor = Color(0xFF172B3A)   // Xanh đen\n"+
+            "                    val questionErrorColor = Color(0xFF8A4B00)  // Cam nâu đậm\n"+
+            "\n"+
+            "                    when (val question = result.mainQuestion) {\n"+
+            "                        is QuestionContent.AudioUrl -> {}\n"+
+            "                        is QuestionContent.Text -> {\n"+
+            "\n"+
+            "                            when {\n"+
+            "                                // Văn bản thường\n"+
+            "                                question.text.startsWith(\"TEXTXT\") -> {\n"+
+            "\n"+
+            "                                    val text = question.text.removePrefix(\"TEXTXT\")\n"+
+            "\n"+
+            "                                    Text(\n"+
+            "                                        text = text,\n"+
+            "                                        color = questionTextColor,\n"+
+            "                                        textAlign = TextAlign.Justify,\n"+
+            "                                        modifier = Modifier\n"+
+            "                                            .background(questionBackground),\n"+
+            "                                        style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                            fontWeight = if (result.isCorrect)\n"+
+            "                                                FontWeight.Normal\n"+
+            "                                            else\n"+
+            "                                                FontWeight.Bold\n"+
+            "                                        )\n"+
+            "                                    )\n"+
+            "                                }\n"+
+            "                                // Text Resource\n"+
+            "                                question.text.startsWith(\"RESTEX\") -> {\n"+
+            "                                    val textId = question.text.removePrefix(\"RESTEX\")\n"+
+            "                                    val stringRes = Res.allStringResources[textId]\n"+
+            "                                    if (stringRes != null) {\n"+
+            "                                        Text(\n"+
+            "                                            text = org.jetbrains.compose.resources.stringResource(stringRes),\n"+
+            "                                            color = questionTextColor,\n"+
+            "                                            modifier = Modifier\n"+
+            "                                                .background(questionBackground),\n"+
+            "                                            style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                fontWeight = if (result.isCorrect)\n"+
+            "                                                    FontWeight.Normal\n"+
+            "                                                else\n"+
+            "                                                    FontWeight.Bold\n"+
+            "                                            )\n"+
+            "                                        )\n"+
+            "                                    }\n"+
+            "                                }\n"+
+            "\n"+
+            "                                // ==============================\n"+
+            "                                // Image Resource\n"+
+            "                                // ==============================\n"+
+            "                                question.text.startsWith(\"RESIMA\") -> {\n"+
+            "                                    val imageKey = question.text.removePrefix(\"RESIMA\")\n"+
+            "                                    val drawableRes = Res.allDrawableResources[imageKey]\n"+
+            "                                    if (drawableRes != null) {\n"+
+            "                                        Image(\n"+
+            "                                            painter = painterResource(drawableRes),\n"+
+            "                                            contentDescription = null,\n"+
+            "                                            modifier = Modifier.fillMaxWidth(),\n"+
+            "                                            contentScale = ContentScale.FillWidth\n"+
+            "                                        )\n"+
+            "                                    }\n"+
+            "                                }\n"+
+            "\n"+
+            "                                // ==============================\n"+
+            "                                // Text URL\n"+
+            "                                // ==============================\n"+
+            "                                question.text.startsWith(\"URLTEX\") -> {\n"+
+            "\n"+
+            "                                    val textUrl = question.text\n"+
+            "                                        .removePrefix(\"URLTEX\")\n"+
+            "\n"+
+            "                                    var textContent by remember {\n"+
+            "                                        mutableStateOf(\"Đang tải...\")\n"+
+            "                                    }\n"+
+            "\n"+
+            "                                    var isError by remember {\n"+
+            "                                        mutableStateOf(false)\n"+
+            "                                    }\n"+
+            "\n"+
+            "                                    LaunchedEffect(textUrl) {\n"+
+            "\n"+
+            "                                        try {\n"+
+            "                                            textContent = fetchTextFromUrl(textUrl)\n"+
+            "                                            isError = false\n"+
+            "\n"+
+            "                                        } catch (e: Exception) {\n"+
+            "\n"+
+            "                                            textContent = \"Không thể tải nội dung\"\n"+
+            "                                            isError = true\n"+
+            "                                        }\n"+
+            "                                    }\n"+
+            "\n"+
+            "                                    if (!isError) {\n"+
+            "\n"+
+            "                                        Text(\n"+
+            "                                            text = textContent,\n"+
+            "                                            color = questionTextColor,\n"+
+            "                                            textAlign = TextAlign.Justify,\n"+
+            "                                            modifier = Modifier\n"+
+            "                                                .background(questionBackground),\n"+
+            "                                            style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                fontWeight = if (result.isCorrect)\n"+
+            "                                                    FontWeight.Normal\n"+
+            "                                                else\n"+
+            "                                                    FontWeight.Bold\n"+
+            "                                            )\n"+
+            "                                        )\n"+
+            "\n"+
+            "                                    } else {\n"+
+            "\n"+
+            "                                        Text(\n"+
+            "                                            text = \"Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!\",\n"+
+            "                                            color = questionErrorColor,\n"+
+            "                                            style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                fontWeight = if (result.isCorrect)\n"+
+            "                                                    FontWeight.Normal\n"+
+            "                                                else\n"+
+            "                                                    FontWeight.Bold\n"+
+            "                                            ),\n"+
+            "                                            textAlign = TextAlign.Center\n"+
+            "                                        )\n"+
+            "                                    }\n"+
+            "                                }\n"+
+            "\n"+
+            "                                // ==============================\n"+
+            "                                // Image URL\n"+
+            "                                // ==============================\n"+
+            "                                question.text.startsWith(\"URLIMA\") -> {\n"+
+            "\n"+
+            "                                    val imageUrl = question.text\n"+
+            "                                        .removePrefix(\"URLIMA\")\n"+
+            "\n"+
+            "                                    ImageFromUrl(\n"+
+            "                                        imageUrl = imageUrl,\n"+
+            "                                        contentDescription = \"Hình ảnh từ URL\",\n"+
+            "                                        modifier = Modifier.fillMaxWidth()\n"+
+            "                                    )\n"+
+            "                                }\n"+
+            "\n"+
+            "                                // ==============================\n"+
+            "                                // Clip / Video URL\n"+
+            "                                // ==============================\n"+
+            "                                question.text.startsWith(\"URLCLI\") -> {\n"+
+            "\n"+
+            "                                    val clipUrl = question.text\n"+
+            "                                        .removePrefix(\"URLCLI\")\n"+
+            "\n"+
+            "                                    VideoPlayerFromUrl(\n"+
+            "                                        videoUrl = clipUrl,\n"+
+            "                                        modifier = Modifier.fillMaxWidth()\n"+
+            "                                    )\n"+
+            "                                }\n"+
+            "                                // ==============================\n"+
+            "                                // AUDIO / AUDIO URL\n"+
+            "                                // ==============================\n"+
+            "                                question.text.startsWith(\"URLAUD\") -> {\n"+
+            "\n"+
+            "                                    val audioUrl = question.text\n"+
+            "                                        .removePrefix(\"URLAUD\")\n"+
+            "\n"+
+            "                                    AudioPlayerFromUrl(\n"+
+            "                                        audioUrl = audioUrl, // hoặc it.audioUrl tùy tên biến trong khối when của bạn\n"+
+            "                                        modifier = Modifier.fillMaxWidth()\n"+
+            "                                    )\n"+
+            "                                }\n"+
+            "\n"+
+            "                                // ==============================\n"+
+            "                                // Dữ liệu không xác định\n"+
+            "                                // ==============================\n"+
+            "                                else -> {\n"+
+            "\n"+
+            "                                    Text(\n"+
+            "                                        text = question.text,\n"+
+            "                                        textAlign = TextAlign.Justify,\n"+
+            "                                        modifier = Modifier\n"+
+            "                                            .background(Color.LightGray),\n"+
+            "                                        style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                            fontWeight = if (result.isCorrect)\n"+
+            "                                                FontWeight.Normal\n"+
+            "                                            else\n"+
+            "                                                FontWeight.Bold\n"+
+            "                                        )\n"+
+            "                                    )\n"+
+            "                                }\n"+
+            "                            }\n"+
+            "                        }\n"+
+            "                        else -> {}\n"+
+            "                    }\n"+
+            "                    // Hiển thi phần câu hỏi thêm extraQuestions\n"+
+            "                    result.extraQuestions.forEachIndexed { extraTextIndex, extraText ->\n"+
+            "                        Row(\n"+
+            "                            modifier = Modifier\n"+
+            "                                .fillMaxWidth()\n"+
+            "                                .padding(vertical = 2.dp),\n"+
+            "                            verticalAlignment = Alignment.CenterVertically\n"+
+            "                        ) {\n"+
+            "                            /*Text(\n"+
+            "                                text = \"\${'A' + answerIndex}: \",\n"+
+            "                                style = MaterialTheme.typography.bodyLarge,\n"+
+            "                                modifier = Modifier.padding(end = 4.dp)\n"+
+            "                            )*/\n"+
+            "                            when (extraText) {\n"+
+            "\n"+
+            "                                is QuestionContent.Text -> {\n"+
+            "\n"+
+            "                                    when {\n"+
+            "\n"+
+            "                                        // ==============================\n"+
+            "                                        // 1. TEXT THƯỜNG\n"+
+            "                                        // ==============================\n"+
+            "                                        extraText.text.startsWith(\"TEXTXT\") -> {\n"+
+            "\n"+
+            "                                            val text = extraText.text.removePrefix(\"TEXTXT\")\n"+
+            "\n"+
+            "                                            Text(\n"+
+            "                                                text = text,\n"+
+            "                                                color = questionTextColor,\n"+
+            "                                                textAlign = TextAlign.Justify,\n"+
+            "                                                modifier = Modifier\n"+
+            "                                                    .background(questionBackground),\n"+
+            "                                                style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                    fontWeight = if (result.isCorrect)\n"+
+            "                                                        FontWeight.Normal\n"+
+            "                                                    else\n"+
+            "                                                        FontWeight.Bold\n"+
+            "                                                )\n"+
+            "                                            )\n"+
+            "                                        }\n"+
+            "\n"+
+            "                                        // ==============================\n"+
+            "                                        // 2. TEXT RESOURCE\n"+
+            "                                        // ==============================\n"+
+            "                                        extraText.text.startsWith(\"RESTEX\") -> {\n"+
+            "                                            val textId = extraText.text.removePrefix(\"RESTEX\")\n"+
+            "                                            val stringRes = Res.allStringResources[textId]\n"+
+            "                                            if (stringRes != null) {\n"+
+            "                                                Text(\n"+
+            "                                                    text = org.jetbrains.compose.resources.stringResource(stringRes),\n"+
+            "                                                    color = questionTextColor,\n"+
+            "                                                    modifier = Modifier\n"+
+            "                                                        .background(questionBackground),\n"+
+            "                                                    style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                        fontWeight = if (result.isCorrect)\n"+
+            "                                                            FontWeight.Normal\n"+
+            "                                                        else\n"+
+            "                                                            FontWeight.Bold\n"+
+            "                                                    )\n"+
+            "                                                )\n"+
+            "                                            }\n"+
+            "                                        }\n"+
+            "\n"+
+            "                                        // ==============================\n"+
+            "                                        // 3. IMAGE RESOURCE\n"+
+            "                                        // ==============================\n"+
+            "                                        extraText.text.startsWith(\"RESIMA\") -> {\n"+
+            "                                            val imageKey = extraText.text.removePrefix(\"RESIMA\")\n"+
+            "                                            val drawableRes = Res.allDrawableResources[imageKey]\n"+
+            "                                            if (drawableRes != null) {\n"+
+            "                                                Image(\n"+
+            "                                                    painter = painterResource(drawableRes),\n"+
+            "                                                    contentDescription = null,\n"+
+            "                                                    modifier = Modifier.fillMaxWidth(),\n"+
+            "                                                    contentScale = ContentScale.FillWidth\n"+
+            "                                                )\n"+
+            "                                            }\n"+
+            "                                        }\n"+
+            "\n"+
+            "                                        // ==============================\n"+
+            "                                        // 4. TEXT URL\n"+
+            "                                        // ==============================\n"+
+            "                                        extraText.text.startsWith(\"URLTEX\") -> {\n"+
+            "\n"+
+            "                                            val textUrl = extraText.text\n"+
+            "                                                .removePrefix(\"URLTEX\")\n"+
+            "\n"+
+            "                                            var textContent by remember {\n"+
+            "                                                mutableStateOf(\"Đang tải...\")\n"+
+            "                                            }\n"+
+            "\n"+
+            "                                            var isError by remember {\n"+
+            "                                                mutableStateOf(false)\n"+
+            "                                            }\n"+
+            "\n"+
+            "                                            LaunchedEffect(textUrl) {\n"+
+            "\n"+
+            "                                                try {\n"+
+            "                                                    textContent = fetchTextFromUrl(textUrl)\n"+
+            "                                                    isError = false\n"+
+            "\n"+
+            "                                                } catch (e: Exception) {\n"+
+            "\n"+
+            "                                                    textContent = \"Không thể tải nội dung\"\n"+
+            "                                                    isError = true\n"+
+            "                                                }\n"+
+            "                                            }\n"+
+            "\n"+
+            "                                            if (!isError) {\n"+
+            "\n"+
+            "                                                Text(\n"+
+            "                                                    text = textContent,\n"+
+            "                                                    color = questionTextColor,\n"+
+            "                                                    textAlign = TextAlign.Justify,\n"+
+            "                                                    modifier = Modifier\n"+
+            "                                                        .background(questionBackground),\n"+
+            "                                                    style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                        fontWeight = if (result.isCorrect)\n"+
+            "                                                            FontWeight.Normal\n"+
+            "                                                        else\n"+
+            "                                                            FontWeight.Bold\n"+
+            "                                                    )\n"+
+            "                                                )\n"+
+            "\n"+
+            "                                            } else {\n"+
+            "\n"+
+            "                                                Text(\n"+
+            "                                                    text = \"Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!\",\n"+
+            "                                                    color = questionErrorColor,\n"+
+            "                                                    style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                        fontWeight = if (result.isCorrect)\n"+
+            "                                                            FontWeight.Normal\n"+
+            "                                                        else\n"+
+            "                                                            FontWeight.Bold\n"+
+            "                                                    ),\n"+
+            "                                                    textAlign = TextAlign.Center\n"+
+            "                                                )\n"+
+            "                                            }\n"+
+            "                                        }\n"+
+            "\n"+
+            "                                        // ==============================\n"+
+            "                                        // 5. IMAGE URL\n"+
+            "                                        // ==============================\n"+
+            "                                        extraText.text.startsWith(\"URLIMA\") -> {\n"+
+            "\n"+
+            "                                            val imageUrl = extraText.text\n"+
+            "                                                .removePrefix(\"URLIMA\")\n"+
+            "\n"+
+            "                                            ImageFromUrl(\n"+
+            "                                                imageUrl = imageUrl,\n"+
+            "                                                contentDescription = \"Hình ảnh từ URL\",\n"+
+            "                                                modifier = Modifier.fillMaxWidth()\n"+
+            "                                            )\n"+
+            "                                        }\n"+
+            "\n"+
+            "                                        // ==============================\n"+
+            "                                        // 6. VIDEO / CLIP URL\n"+
+            "                                        // ==============================\n"+
+            "                                        extraText.text.startsWith(\"URLCLI\") -> {\n"+
+            "\n"+
+            "                                            val clipUrl = extraText.text\n"+
+            "                                                .removePrefix(\"URLCLI\")\n"+
+            "\n"+
+            "                                            VideoPlayerFromUrl(\n"+
+            "                                                videoUrl = clipUrl,\n"+
+            "                                                modifier = Modifier.fillMaxWidth()\n"+
+            "                                            )\n"+
+            "                                        }\n"+
+            "                                        // ==============================\n"+
+            "                                        // 7. AUDIO / AUDIO URL\n"+
+            "                                        // ==============================\n"+
+            "                                        extraText.text.startsWith(\"URLAUD\") -> {\n"+
+            "\n"+
+            "                                            val audioUrl = extraText.text\n"+
+            "                                                .removePrefix(\"URLAUD\")\n"+
+            "\n"+
+            "                                            AudioPlayerFromUrl(\n"+
+            "                                                audioUrl = audioUrl, // hoặc it.audioUrl tùy tên biến trong khối when của bạn\n"+
+            "                                                modifier = Modifier.fillMaxWidth()\n"+
+            "                                            )\n"+
+            "                                        }\n"+
+            "\n"+
+            "                                        // ==============================\n"+
+            "                                        // 7. DỮ LIỆU KHÔNG CÓ TIỀN TỐ\n"+
+            "                                        // ==============================\n"+
+            "                                        else -> {\n"+
+            "\n"+
+            "                                            Text(\n"+
+            "                                                text = extraText.text,\n"+
+            "                                                textAlign = TextAlign.Justify,\n"+
+            "                                                modifier = Modifier\n"+
+            "                                                    .background(Color.LightGray),\n"+
+            "                                                style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                    fontWeight = if (result.isCorrect)\n"+
+            "                                                        FontWeight.Normal\n"+
+            "                                                    else\n"+
+            "                                                        FontWeight.Bold\n"+
+            "                                                )\n"+
+            "                                            )\n"+
+            "                                        }\n"+
+            "                                    }\n"+
+            "                                }\n"+
+            "                                else -> {}\n"+
+            "                            }\n"+
+            "                        }\n"+
+            "                    }\n"+
+            "\n"+
+            "                    // Hiển thị danh sách đáp án trắc nghiệm\n"+
+            "                    if (result.answers.isNotEmpty()) {\n"+
+            "                        val selectedAnswer = result.selectedAnswer\n"+
+            "                        val correctAnswer = result.correctAnswer\n"+
+            "\n"+
+            "                        result.answers.forEach { answer ->\n"+
+            "\n"+
+            "                            val isCorrectAnswer = answer == correctAnswer\n"+
+            "                            val isSelected = answer == selectedAnswer\n"+
+            "\n"+
+            "                            // 4 trạng thái:\n"+
+            "                            // 1. Đúng + đã chọn\n"+
+            "                            // 2. Sai + đã chọn\n"+
+            "                            // 3. Đúng nhưng không chọn\n"+
+            "                            // 4. Không đúng + không chọn\n"+
+            "\n"+
+            "                            val backgroundColor = when {\n"+
+            "                                // 1. Người dùng chọn đúng\n"+
+            "                                isSelected && isCorrectAnswer ->\n"+
+            "                                    Color(0xFF1565C0) // Xanh dương đậm\n"+
+            "\n"+
+            "                                // 2. Người dùng chọn sai\n"+
+            "                                isSelected && !isCorrectAnswer ->\n"+
+            "                                    Color(0xFFA04B00) // Cam/nâu đậm\n"+
+            "\n"+
+            "                                // 3. Đáp án đúng nhưng người dùng không chọn\n"+
+            "                                !isSelected && isCorrectAnswer ->\n"+
+            "                                    Color(0xFFD6E8FF) // Xanh dương rất nhạt\n"+
+            "\n"+
+            "                                // 4. Không đúng và cũng không chọn\n"+
+            "                                else ->\n"+
+            "                                    Color(0xFFF2F2F2) // Xám rất nhạt\n"+
+            "                            }\n"+
+            "\n"+
+            "                            val textColor = when {\n"+
+            "                                // Nền đậm → chữ trắng\n"+
+            "                                isSelected && isCorrectAnswer ->\n"+
+            "                                    Color.White\n"+
+            "\n"+
+            "                                isSelected && !isCorrectAnswer ->\n"+
+            "                                    Color.White\n"+
+            "\n"+
+            "                                // Nền sáng → chữ tối\n"+
+            "                                !isSelected && isCorrectAnswer ->\n"+
+            "                                    Color(0xFF0D47A1)\n"+
+            "\n"+
+            "                                else ->\n"+
+            "                                    Color(0xFF333333)\n"+
+            "                            }\n"+
+            "\n"+
+            "                            val statusIcon = when {\n"+
+            "                                // Đúng + đã chọn\n"+
+            "                                isSelected && isCorrectAnswer -> \"✓\"\n"+
+            "\n"+
+            "                                // Sai + đã chọn\n"+
+            "                                isSelected && !isCorrectAnswer -> \"✕\"\n"+
+            "\n"+
+            "                                // Đúng nhưng không chọn\n"+
+            "                                !isSelected && isCorrectAnswer -> \"✓\"\n"+
+            "\n"+
+            "                                // Không đúng + không chọn\n"+
+            "                                else -> \"—\"\n"+
+            "                            }\n"+
+            "\n"+
+            "                            Row(\n"+
+            "                                modifier = Modifier\n"+
+            "                                    .fillMaxWidth()\n"+
+            "                                    .padding(vertical = 2.dp)\n"+
+            "                                    .background(backgroundColor)\n"+
+            "                                    .padding(horizontal = 8.dp, vertical = 8.dp),\n"+
+            "                                verticalAlignment = Alignment.CenterVertically\n"+
+            "                            ) {\n"+
+            "\n"+
+            "                                // Biểu tượng trạng thái\n"+
+            "                                Text(\n"+
+            "                                    text = statusIcon,\n"+
+            "                                    color = textColor,\n"+
+            "                                    fontWeight = FontWeight.Bold,\n"+
+            "                                    modifier = Modifier.padding(end = 8.dp)\n"+
+            "                                )\n"+
+            "\n"+
+            "                                when (answer) {\n"+
+            "\n"+
+            "                                    is AnswerOption.Text -> {\n"+
+            "                                        when {\n"+
+            "\n"+
+            "                                            // ==============================\n"+
+            "                                            // 1. TEXT THƯỜNG\n"+
+            "                                            // ==============================\n"+
+            "                                            answer.text.startsWith(\"TEXTXT\") -> {\n"+
+            "\n"+
+            "                                                val text = answer.text.removePrefix(\"TEXTXT\")\n"+
+            "\n"+
+            "                                                Text(\n"+
+            "                                                    text = text,\n"+
+            "                                                    color = textColor,\n"+
+            "                                                    textAlign = TextAlign.Justify,\n"+
+            "                                                    modifier = Modifier\n"+
+            "                                                        .background(backgroundColor),\n"+
+            "                                                    style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                        fontWeight = if (result.isCorrect)\n"+
+            "                                                            FontWeight.Normal\n"+
+            "                                                        else\n"+
+            "                                                            FontWeight.Bold\n"+
+            "                                                    )\n"+
+            "                                                )\n"+
+            "                                            }\n"+
+            "\n"+
+            "                                            // ==============================\n"+
+            "                                            // 2. TEXT RESOURCE\n"+
+            "                                            // ==============================\n"+
+            "                                            answer.text.startsWith(\"RESTEX\") -> {\n"+
+            "                                                val textId = answer.text.removePrefix(\"RESTEX\")\n"+
+            "                                                val stringRes = Res.allStringResources[textId]\n"+
+            "                                                if (stringRes != null) {\n"+
+            "                                                    Text(\n"+
+            "                                                        text = org.jetbrains.compose.resources.stringResource(stringRes),\n"+
+            "                                                        color = textColor,\n"+
+            "                                                        modifier = Modifier\n"+
+            "                                                            .background(backgroundColor),\n"+
+            "                                                        style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                            fontWeight = if (result.isCorrect)\n"+
+            "                                                                FontWeight.Normal\n"+
+            "                                                            else\n"+
+            "                                                                FontWeight.Bold\n"+
+            "                                                        )\n"+
+            "                                                    )\n"+
+            "                                                }\n"+
+            "                                            }\n"+
+            "\n"+
+            "                                            // ==============================\n"+
+            "                                            // 3. IMAGE RESOURCE\n"+
+            "                                            // ==============================\n"+
+            "                                            answer.text.startsWith(\"RESIMA\") -> {\n"+
+            "                                                val imageKey = answer.text.removePrefix(\"RESIMA\")\n"+
+            "                                                val drawableRes = Res.allDrawableResources[imageKey]\n"+
+            "                                                if (drawableRes != null) {\n"+
+            "                                                    Image(\n"+
+            "                                                        painter = painterResource(drawableRes),\n"+
+            "                                                        contentDescription = null,\n"+
+            "                                                        modifier = Modifier\n"+
+            "                                                            .background(backgroundColor)\n"+
+            "                                                            .fillMaxWidth(),\n"+
+            "                                                        contentScale = ContentScale.FillWidth\n"+
+            "                                                    )\n"+
+            "                                                }\n"+
+            "                                            }\n"+
+            "\n"+
+            "                                            // ==============================\n"+
+            "                                            // 4. TEXT URL\n"+
+            "                                            // ==============================\n"+
+            "                                            answer.text.startsWith(\"URLTEX\") -> {\n"+
+            "\n"+
+            "                                                val textUrl = answer.text\n"+
+            "                                                    .removePrefix(\"URLTEX\")\n"+
+            "\n"+
+            "                                                var textContent by remember {\n"+
+            "                                                    mutableStateOf(\"Đang tải...\")\n"+
+            "                                                }\n"+
+            "\n"+
+            "                                                var isError by remember {\n"+
+            "                                                    mutableStateOf(false)\n"+
+            "                                                }\n"+
+            "\n"+
+            "                                                LaunchedEffect(textUrl) {\n"+
+            "\n"+
+            "                                                    try {\n"+
+            "                                                        textContent = fetchTextFromUrl(textUrl)\n"+
+            "                                                        isError = false\n"+
+            "\n"+
+            "                                                    } catch (e: Exception) {\n"+
+            "\n"+
+            "                                                        textContent = \"Không thể tải nội dung\"\n"+
+            "                                                        isError = true\n"+
+            "                                                    }\n"+
+            "                                                }\n"+
+            "\n"+
+            "                                                if (!isError) {\n"+
+            "\n"+
+            "                                                    Text(\n"+
+            "                                                        text = textContent,\n"+
+            "                                                        color = textColor,\n"+
+            "                                                        textAlign = TextAlign.Justify,\n"+
+            "                                                        modifier = Modifier\n"+
+            "                                                            .background(backgroundColor),\n"+
+            "                                                        style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                            fontWeight = if (result.isCorrect)\n"+
+            "                                                                FontWeight.Normal\n"+
+            "                                                            else\n"+
+            "                                                                FontWeight.Bold\n"+
+            "                                                        )\n"+
+            "                                                    )\n"+
+            "\n"+
+            "                                                } else {\n"+
+            "\n"+
+            "                                                    Text(\n"+
+            "                                                        text = \"Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!\",\n"+
+            "                                                        color = questionErrorColor,\n"+
+            "                                                        style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                            fontWeight = if (result.isCorrect)\n"+
+            "                                                                FontWeight.Normal\n"+
+            "                                                            else\n"+
+            "                                                                FontWeight.Bold\n"+
+            "                                                        ),\n"+
+            "                                                        textAlign = TextAlign.Center\n"+
+            "                                                    )\n"+
+            "                                                }\n"+
+            "                                            }\n"+
+            "\n"+
+            "                                            // ==============================\n"+
+            "                                            // 5. IMAGE URL\n"+
+            "                                            // ==============================\n"+
+            "                                            answer.text.startsWith(\"URLIMA\") -> {\n"+
+            "\n"+
+            "                                                val imageUrl = answer.text\n"+
+            "                                                    .removePrefix(\"URLIMA\")\n"+
+            "\n"+
+            "                                                ImageFromUrl(\n"+
+            "                                                    imageUrl = imageUrl,\n"+
+            "                                                    contentDescription = \"Hình ảnh từ URL\",\n"+
+            "                                                    modifier = Modifier\n"+
+            "                                                        .background(backgroundColor)\n"+
+            "                                                        .fillMaxWidth()\n"+
+            "                                                )\n"+
+            "                                            }\n"+
+            "\n"+
+            "                                            // ==============================\n"+
+            "                                            // 7. DỮ LIỆU KHÔNG CÓ TIỀN TỐ\n"+
+            "                                            // ==============================\n"+
+            "                                            else -> {\n"+
+            "\n"+
+            "                                                Text(\n"+
+            "                                                    text = answer.text,\n"+
+            "                                                    textAlign = TextAlign.Justify,\n"+
+            "                                                    modifier = Modifier\n"+
+            "                                                        .background(Color.LightGray),\n"+
+            "                                                    style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                        fontWeight = if (result.isCorrect)\n"+
+            "                                                            FontWeight.Normal\n"+
+            "                                                        else\n"+
+            "                                                            FontWeight.Bold\n"+
+            "                                                    )\n"+
+            "                                                )\n"+
+            "                                            }\n"+
+            "                                        }\n"+
+            "                                    }\n"+
+            "                                    else -> {\n"+
+            "                                        // viết như vậy cho gọn\n"+
+            "                                        Text(\n"+
+            "                                            text = \"Logic đã bị lỗi, báo cáo Zalo 0972712415 để khắc phục nhé\",\n"+
+            "                                            style = MaterialTheme.typography.bodyMedium,\n"+
+            "                                            color = Color.Gray\n"+
+            "                                        )\n"+
+            "                                    }\n"+
+            "                                }\n"+
+            "                            }\n"+
+            "                        }\n"+
+            "                    } else if (result.correctTextAnswers.isNotEmpty()) {\n"+
+            "\n"+
+            "                        // hiện đáp án và tính đúng sai của câu tự luận\n"+
+            "                        val userInput = result.userInputText\n"+
+            "                        val isCorrect = result.isCorrect\n"+
+            "                        if (isCorrect) {\n"+
+            "                            // ==========================================\n"+
+            "                            // TRƯỜNG HỢP ĐÚNG: Chỉ hiện đáp án của người dùng\n"+
+            "                            // ==========================================\n"+
+            "                            Surface(\n"+
+            "                                color = Color(0xFF1565C0), // Xanh dương đậm\n"+
+            "                                shape = RoundedCornerShape(8.dp),\n"+
+            "                                modifier = Modifier\n"+
+            "                                    .fillMaxWidth()\n"+
+            "                                    .padding(vertical = 4.dp)\n"+
+            "                            ) {\n"+
+            "                                Row(\n"+
+            "                                    modifier = Modifier\n"+
+            "                                        .fillMaxWidth()\n"+
+            "                                        .padding(vertical = 2.dp)\n"+
+            "                                        //.background(backgroundColor)\n"+
+            "                                        .padding(horizontal = 8.dp, vertical = 8.dp),\n"+
+            "                                    verticalAlignment = Alignment.CenterVertically\n"+
+            "                                ) {\n"+
+            "\n"+
+            "                                    // Biểu tượng trạng thái\n"+
+            "                                    Text(\n"+
+            "                                        text = \"✓\",\n"+
+            "                                        color = Color.White,\n"+
+            "                                        fontWeight = FontWeight.Bold,\n"+
+            "                                        modifier = Modifier.padding(end = 8.dp)\n"+
+            "                                    )\n"+
+            "                                    Text(\n"+
+            "                                        text = \"Đáp án của bạn: \$userInput\",\n"+
+            "                                        style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                            color = Color.White\n"+
+            "                                        ),\n"+
+            "                                        modifier = Modifier.padding(12.dp)\n"+
+            "                                    )\n"+
+            "                                }\n"+
+            "                            }\n"+
+            "                        } else {\n"+
+            "                            // ==========================================\n"+
+            "                            // TRƯỜNG HỢP SAI: Hiện đáp án người chơi VÀ CHỈ 1 GỢI Ý ĐÁP ÁN ĐÚNG NGẪU NHIÊN\n"+
+            "                            // ==========================================\n"+
+            "                            // Dùng remember(result) để khi recompose không bị đổi ngẫu nhiên liên tục\n"+
+            "                            val randomCorrect = remember(result) { // nếu ưu tiên lấy đáp án đầu tiên thì đổi thành firstCorrect\n"+
+            "                                result.correctTextAnswers.randomOrNull() // nếu ưu tiên lấy đáp án đầu tiên thì lấy firstOrNull()\n"+
+            "                            }\n"+
+            "\n"+
+            "                            if (randomCorrect != null) {\n"+
+            "                                val backgroundColor = Color(0xFFA04B00) // Nâu xám\n"+
+            "\n"+
+            "                                Surface(\n"+
+            "                                    color = backgroundColor,\n"+
+            "                                    shape = RoundedCornerShape(8.dp),\n"+
+            "                                    modifier = Modifier\n"+
+            "                                        .fillMaxWidth()\n"+
+            "                                        .padding(vertical = 4.dp)\n"+
+            "                                ) {\n"+
+            "                                    Row(\n"+
+            "                                        modifier = Modifier\n"+
+            "                                            .fillMaxWidth()\n"+
+            "                                            .padding(vertical = 2.dp)\n"+
+            "                                            //.background(backgroundColor)\n"+
+            "                                            .padding(horizontal = 8.dp, vertical = 8.dp),\n"+
+            "                                        verticalAlignment = Alignment.CenterVertically\n"+
+            "                                    ) {\n"+
+            "\n"+
+            "                                        // Biểu tượng trạng thái\n"+
+            "                                        Text(\n"+
+            "                                            text = \"✕\",\n"+
+            "                                            color = Color.White,\n"+
+            "                                            fontWeight = FontWeight.Bold,\n"+
+            "                                            modifier = Modifier.padding(end = 8.dp)\n"+
+            "                                        )\n"+
+            "                                        when (randomCorrect) {\n"+
+            "                                            is AnswerOption.Text -> {\n"+
+            "                                                when {\n"+
+            "                                                    // 1. TEXT THƯỜNG (có tiền tố TEXTXT)\n"+
+            "                                                    randomCorrect.text.startsWith(\"TEXTXT\") -> {\n"+
+            "                                                        val text =\n"+
+            "                                                            randomCorrect.text.removePrefix(\"TEXTXT\")\n"+
+            "                                                        Text(\n"+
+            "                                                            text = \"Bạn điền: '\$userInput' (Gợi ý đáp án đúng: \${text})\",\n"+
+            "                                                            style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                                color = Color.White\n"+
+            "                                                            ),\n"+
+            "                                                            textAlign = TextAlign.Justify,\n"+
+            "                                                            modifier = Modifier.padding(12.dp)\n"+
+            "                                                        )\n"+
+            "                                                    }\n"+
+            "\n"+
+            "                                                    // 2. TEXT RESOURCE (có tiền tố RESTEX)\n"+
+            "                                                    randomCorrect.text.startsWith(\"RESTEX\") -> {\n"+
+            "                                                        val textId = randomCorrect.text.removePrefix(\"RESTEX\")\n"+
+            "                                                        val stringRes = Res.allStringResources[textId]\n"+
+            "                                                        if (stringRes != null) {\n"+
+            "                                                            Text(\n"+
+            "                                                                text = \"Bạn điền: '\$userInput' (Gợi ý đáp án đúng: \${\n                                                                    org.jetbrains.compose.resources.stringResource(stringRes)\n                                                                })\",\n"+
+            "                                                                style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                                    color = Color.White\n"+
+            "                                                                ),\n"+
+            "                                                                textAlign = TextAlign.Justify,\n"+
+            "                                                                modifier = Modifier.padding(12.dp)\n"+
+            "                                                            )\n"+
+            "                                                        }\n"+
+            "                                                    }\n"+
+            "\n"+
+            "                                                    // 3. TEXT URL (có tiền tố URLTEX)\n"+
+            "                                                    randomCorrect.text.startsWith(\"URLTEX\") -> {\n"+
+            "                                                        val textUrl =\n"+
+            "                                                            randomCorrect.text.removePrefix(\"URLTEX\")\n"+
+            "                                                        var textContent by remember(textUrl) {\n"+
+            "                                                            mutableStateOf(\n"+
+            "                                                                \"Đang tải...\"\n"+
+            "                                                            )\n"+
+            "                                                        }\n"+
+            "                                                        var isError by remember(textUrl) {\n"+
+            "                                                            mutableStateOf(\n"+
+            "                                                                false\n"+
+            "                                                            )\n"+
+            "                                                        }\n"+
+            "\n"+
+            "                                                        LaunchedEffect(textUrl) {\n"+
+            "                                                            try {\n"+
+            "                                                                textContent =\n"+
+            "                                                                    fetchTextFromUrl(textUrl)\n"+
+            "                                                                isError = false\n"+
+            "                                                            } catch (e: Exception) {\n"+
+            "                                                                textContent =\n"+
+            "                                                                    \"Không thể tải nội dung\"\n"+
+            "                                                                isError = true\n"+
+            "                                                            }\n"+
+            "                                                        }\n"+
+            "\n"+
+            "                                                        if (!isError) {\n"+
+            "                                                            Text(\n"+
+            "                                                                text = \"Bạn điền: '\$userInput' (Gợi ý đáp án đúng: \${textContent})\",\n"+
+            "                                                                style = MaterialTheme.typography.bodyLarge.copy(\n"+
+            "                                                                    color = Color.White\n"+
+            "                                                                ),\n"+
+            "                                                                textAlign = TextAlign.Justify,\n"+
+            "                                                                modifier = Modifier.padding(12.dp)\n"+
+            "                                                            )\n"+
+            "                                                        } else {\n"+
+            "                                                            Text(\n"+
+            "                                                                text = \"Bạn điền: '\$userInput' (Lỗi tải nội dung từ URL)\",\n"+
+            "                                                                color = Color.Red,\n"+
+            "                                                                style = MaterialTheme.typography.bodyLarge,\n"+
+            "                                                                modifier = Modifier.padding(12.dp)\n"+
+            "                                                            )\n"+
+            "                                                        }\n"+
+            "                                                    }\n"+
+            "\n"+
+            "                                                    // 4. MẶC ĐỊNH KHÔNG CÓ TIỀN TỐ\n"+
+            "                                                    else -> {\n"+
+            "                                                        Text(\n" +
+            "                                                            text = \"Bạn điền: '\$userInput' (Gợi ý đáp án đúng: \${randomCorrect.text})\",\n" +
+            "                                                            style = MaterialTheme.typography.bodyLarge.copy(\n" +
+            "                                                                color = Color.White\n" +
+            "                                                            ),\n" +
+            "                                                            modifier = Modifier.padding(12.dp)\n" +
+            "                                                        )\n" +
+            "                                                    }\n" +
+            "                                                }\n" +
+            "                                            }\n" +
+            "\n" +
+            "                                            else -> {\n" +
+            "                                                Row(\n" +
+            "                                                    modifier = Modifier\n" +
+            "                                                        .fillMaxWidth()\n" +
+            "                                                        .padding(vertical = 2.dp)\n" +
+            "                                                        .background(backgroundColor)\n" +
+            "                                                        .padding(\n" +
+            "                                                            horizontal = 8.dp,\n" +
+            "                                                            vertical = 8.dp\n" +
+            "                                                        ),\n" +
+            "                                                    verticalAlignment = Alignment.CenterVertically\n" +
+            "                                                ) {\n" +
+            "\n" +
+            "                                                    // Biểu tượng trạng thái\n" +
+            "                                                    Text(\n" +
+            "                                                        text = \"✕\",\n" +
+            "                                                        color = Color.White,\n" +
+            "                                                        fontWeight = FontWeight.Bold,\n" +
+            "                                                        modifier = Modifier.padding(end = 8.dp)\n" +
+            "                                                    )\n" +
+            "                                                    Text(\n" +
+            "                                                        text = \"Dạng đáp án tự luận không hỗ trợ kiểu này.\",\n" +
+            "                                                        style = MaterialTheme.typography.bodyMedium.copy(\n" +
+            "                                                            color = Color.Red\n" +
+            "                                                        ),\n" +
+            "                                                        modifier = Modifier.padding(12.dp)\n" +
+            "                                                    )\n" +
+            "                                                }\n" +
+            "                                            }\n" +
+            "                                        }\n" +
+            "                                    }\n" +
+            "                                }\n" +
+            "                            }\n" +
+            "                        }\n" +
+            "\n" +
+            "                    }\n" +
+            "\n" +
+            "                    var showDetail by remember { mutableStateOf(false) }\n" +
+            "                    if (result.detailedCorrectAnswers.isNotEmpty()) {\n" +
+            "                        Column {\n" +
+            "                            // Nút bấm hiển thị/ẩn đáp án chi tiết\n" +
+            "                            TextButton(onClick = { showDetail = !showDetail }) {\n" +
+            "                                Text(\n" +
+            "                                    text = if (showDetail) \"Ẩn đáp án chi tiết\" else \"Đáp án chi tiết\",\n" +
+            "                                    style = MaterialTheme.typography.bodyLarge\n" +
+            "                                )\n" +
+            "                            }\n" +
+            "\n" +
+            "                            // Hiển thị danh sách đáp án chi tiết nếu đang bật\n" +
+            "                            if (showDetail) {\n" +
+            "                                result.detailedCorrectAnswers.forEachIndexed { index, detailedCorrectAnswer ->\n" +
+            "                                    Row(\n" +
+            "                                        modifier = Modifier\n" +
+            "                                            .fillMaxWidth()\n" +
+            "                                            .padding(vertical = 4.dp),\n" +
+            "                                        verticalAlignment = Alignment.Top\n" +
+            "                                    ) {\n" +
+            "                                        when (detailedCorrectAnswer) {\n" +
+            "\n" +
+            "                                            is AnswerOption.Text -> {\n" +
+            "\n" +
+            "                                                when {\n" +
+            "\n" +
+            "                                                    // 1. VĂN BẢN THƯỜNG\n" +
+            "                                                    detailedCorrectAnswer.text.startsWith(\"TEXTXT\") -> {\n" +
+            "                                                        val text = detailedCorrectAnswer.text.removePrefix(\"TEXTXT\")\n" +
+            "\n" +
+            "                                                        Text(\n" +
+            "                                                            text = text,\n" +
+            "                                                            style = MaterialTheme.typography.bodyLarge,\n" +
+            "                                                            textAlign = TextAlign.Justify\n" +
+            "                                                        )\n" +
+            "                                                    }\n" +
+            "\n" +
+            "                                                    // 2. TEXT RESOURCE\n" +
+            "                                                    detailedCorrectAnswer.text.startsWith(\"RESTEX\") -> {\n" +
+            "                                                        val textId = detailedCorrectAnswer.text.removePrefix(\"RESTEX\")\n" +
+            "\n" +
+            "                                                        // Thao tác trung gian: Lấy StringResource từ Res.allStringResources dựa vào key (textId)\n" +
+            "                                                        val stringRes = Res.allStringResources[textId]\n" +
+            "\n" +
+            "                                                        if (stringRes != null) {\n" +
+            "                                                            Text(\n" +
+            "                                                                text = org.jetbrains.compose.resources.stringResource(stringRes),\n" +
+            "                                                                style = MaterialTheme.typography.bodyLarge\n" +
+            "                                                            )\n" +
+            "                                                        }\n" +
+            "                                                    }\n" +
+            "\n" +
+            "                                                    // 3. IMAGE RESOURCE\n" +
+            "                                                    detailedCorrectAnswer.text.startsWith(\"RESIMA\") -> {\n" +
+            "                                                        val imageKey = detailedCorrectAnswer.text.removePrefix(\"RESIMA\")\n" +
+            "                                                        val drawableRes = Res.allDrawableResources[imageKey]\n" +
+            "                                                        if (drawableRes != null) {\n" +
+            "                                                            Image(\n" +
+            "                                                                painter = painterResource(drawableRes),\n" +
+            "                                                                contentDescription = null,\n" +
+            "                                                                modifier = Modifier\n" +
+            "                                                                    .fillMaxWidth(),\n" +
+            "                                                                contentScale = ContentScale.FillWidth\n" +
+            "                                                            )\n" +
+            "                                                        }\n" +
+            "                                                    }\n" +
+            "\n" +
+            "                                                    // 4. TEXT URL\n" +
+            "                                                    detailedCorrectAnswer.text.startsWith(\"URLTEX\") -> {\n" +
+            "                                                        val textUrl = detailedCorrectAnswer.text\n" +
+            "                                                            .removePrefix(\"URLTEX\")\n" +
+            "\n" +
+            "                                                        var textContent by remember {\n" +
+            "                                                            mutableStateOf(\"Đang tải...\")\n" +
+            "                                                        }\n" +
+            "\n" +
+            "                                                        var isError by remember {\n" +
+            "                                                            mutableStateOf(false)\n" +
+            "                                                        }\n" +
+            "\n" +
+            "                                                        LaunchedEffect(textUrl) {\n" +
+            "                                                            try {\n" +
+            "                                                                textContent = fetchTextFromUrl(textUrl)\n" +
+            "                                                                isError = false\n" +
+            "                                                            } catch (e: Exception) {\n" +
+            "                                                                textContent = \"Không thể tải nội dung\"\n" +
+            "                                                                isError = true\n" +
+            "                                                            }\n" +
+            "                                                        }\n" +
+            "\n" +
+            "                                                        if (!isError) {\n" +
+            "                                                            Text(\n" +
+            "                                                                text = textContent,\n" +
+            "                                                                style = MaterialTheme.typography.bodyLarge,\n" +
+            "                                                                textAlign = TextAlign.Justify,\n" +
+            "                                                                modifier = Modifier\n" +
+            "                                                                    .padding(horizontal = 4.dp)\n" +
+            "                                                                    .fillMaxWidth()\n" +
+            "                                                            )\n" +
+            "                                                        } else {\n" +
+            "                                                            Text(\n" +
+            "                                                                text = \"Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!\",\n" +
+            "                                                                style = MaterialTheme.typography.bodyMedium,\n" +
+            "                                                                textAlign = TextAlign.Center,\n" +
+            "                                                                modifier = Modifier\n" +
+            "                                                                    .padding(horizontal = 4.dp)\n" +
+            "                                                                    .fillMaxWidth()\n" +
+            "                                                            )\n" +
+            "                                                        }\n" +
+            "                                                    }\n" +
+            "\n" +
+            "                                                    // 5. IMAGE URL\n" +
+            "                                                    detailedCorrectAnswer.text.startsWith(\"URLIMA\") -> {\n" +
+            "                                                        val imageUrl = detailedCorrectAnswer.text\n" +
+            "                                                            .removePrefix(\"URLIMA\")\n" +
+            "\n" +
+            "                                                        ImageFromUrl(\n" +
+            "                                                            imageUrl = imageUrl,\n" +
+            "                                                            contentDescription = \"Hình ảnh từ URL\",\n" +
+            "                                                            modifier = Modifier.fillMaxWidth()\n" +
+            "                                                        )\n" +
+            "                                                    }\n" +
+            "\n" +
+            "                                                    // 6. KHÔNG XÁC ĐỊNH\n" +
+            "                                                    else -> {\n" +
+            "                                                        Text(\n" +
+            "                                                            text = detailedCorrectAnswer.text,\n" +
+            "                                                            style = MaterialTheme.typography.bodyLarge,\n" +
+            "                                                            textAlign = TextAlign.Justify\n" +
+            "                                                        )\n" +
+            "                                                    }\n" +
+            "                                                }\n" +
+            "                                            }\n" +
+            "                                            else -> {}\n" +
+            "                                        }\n" +
+            "                                    }\n" +
+            "                                }\n" +
+            "                            }\n" +
+            "                        }\n" +
+            "                    }\n" +
+            "                }\n" +
+            "            }\n" +
+            "        }\n" +
+            "    }\n" +
+            "    // Hiển thị nút khi cuộn lên (isToolbarVisible == true)\n" +
+            "    if (isToolbarVisible.value) {\n" +
+            "        Box(\n" +
+            "            modifier = Modifier\n" +
+            "                .padding(bottom = bottomPadding)\n" +
+            "                .fillMaxSize()\n" +
+            "        ) {\n" +
+            "            Box (\n" +
+            "                modifier = Modifier\n" +
+            "                    .fillMaxWidth()\n" +
+            "                    .background(Color.White)\n" +
+            "                    .padding(horizontal = 0.dp)\n" +
+            "                    .align(Alignment.BottomCenter),\n" +
+            "            ) {\n" +
+            "                Button(\n" +
+            "                    onClick = {\n" +
+            "                        result?.quizName?.let { quizName ->\n" +
+            "                            onBackTest(quizName)\n" +
+            "                        }\n" +
+            "                    },\n" +
+            "                    modifier = Modifier\n" +
+            "                        .align(Alignment.BottomStart)\n" +
+            "                        .wrapContentSize(),\n" +
+            "                    contentPadding = PaddingValues(0.dp), // Loại bỏ padding mặc định\n" +
+            "                    shape = RoundedCornerShape(4.dp), // Bo góc nhẹ\n" +
+            "                    colors = ButtonDefaults.buttonColors(\n" +
+            "                        containerColor = Color.LightGray.copy(0.3f), // Màu nền của nút\n" +
+            "                        contentColor = Color.Black // Màu của icon và chữ\n" +
+            "                    ),\n" +
+            "                ) {\n" +
+            "                    Column (horizontalAlignment = Alignment.CenterHorizontally) {\n" +
+            "                        Icon(imageVector = Icons.Outlined.Edit, contentDescription = \"Thi lại\", modifier = Modifier.size(20.dp))\n" +
+            "                        Text(text = \"Thi lại\", fontSize = 10.sp, fontWeight = FontWeight.Light)\n" +
+            "                    }\n" +
+            "                }\n" +
+            "                Button(\n" +
+            "                    onClick = { onHomePage() },\n" +
+            "                    modifier = Modifier\n" +
+            "                        .align(Alignment.BottomCenter)\n" +
+            "                        .wrapContentSize(),\n" +
+            "                    contentPadding = PaddingValues(0.dp), // Loại bỏ padding mặc định\n" +
+            "                    shape = RoundedCornerShape(4.dp), // Bo góc nhẹ\n" +
+            "                    colors = ButtonDefaults.buttonColors(\n" +
+            "                        containerColor = Color.LightGray.copy(0.3f), // Màu nền của nút\n" +
+            "                        contentColor = Color.Black // Màu của icon và chữ\n" +
+            "                    ),\n" +
+            "                ) {\n" +
+            "                    Column (horizontalAlignment = Alignment.CenterHorizontally) {\n" +
+            "                        Icon(imageVector = Icons.Outlined.Home, contentDescription = \"Trang đầu\", modifier = Modifier.size(20.dp))\n" +
+            "                        Text(text = \"Trang đầu\", fontSize = 10.sp, fontWeight = FontWeight.Light,\n" +
+            "                            color = Color.Black)\n" +
+            "                    }\n" +
+            "                }\n" +
+            "                Button(\n" +
+            "                    onClick = { onBack() },\n" +
+            "                    modifier = Modifier\n" +
+            "                        .align(Alignment.BottomEnd)\n" +
+            "                        .wrapContentSize(),\n" +
+            "                    colors = ButtonDefaults.buttonColors(\n" +
+            "                        containerColor = Color.LightGray.copy(0.3f), // Màu nền của nút\n" +
+            "                        contentColor = Color.Black // Màu của icon và chữ\n" +
+            "                    ),\n" +
+            "                ) {\n" +
+            "                    Icon(\n" +
+            "                        imageVector = Icons.AutoMirrored.Filled.ArrowBack, // Sử dụng phiên bản AutoMirrored\n" +
+            "                        contentDescription = \"Quay lại\"\n" +
+            "                    )\n" +
+            "                }\n" +
+            "            }\n" +
+            "        }\n" +
+            "    }\n" +
+            "}\n" +
+            "// Các hàm phụ và hoàn toàn không liên quan đến việc hiển thị màn hình và điều hướng\n" +
+            "@Composable\n" +
+            "fun VideoPlayerFromUrl(videoUrl: String, modifier: Modifier = Modifier) {\n" +
+            "    PlatformVideoPlayer(videoUrl = videoUrl, modifier = modifier)\n" +
+            "}\n" +
+            "\n" +
+            "// Hàm chuẩn hóa văeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyyd"
+    var result = input.lowercase()
+    for (i in srcM.indices) {
+        result = result.replace(srcM[i], desM[i])
+        result = result.replace(srcM[i].uppercaseChar(), desM[i])
+    }
+    return result.replace(Regex("\\s+"), " ").trim()
+}
+
+// Hàm mở audio thông qua url
+@Composable
+fun AudioPlayerFromUrl(audioUrl: String, modifier: Modifier = Modifier) {
+    PlatformAudioPlayer(audioUrl = audioUrl, modifier = modifier)
 }
