@@ -33,8 +33,8 @@ val quizQuestions1: Map<String, List<Question>> by lazy {
                 answers = listOf(
                     AnswerOption.ImageRes(Res.drawable.anhmau),
                     AnswerOption.ImageRes(Res.drawable.anhmau),
-                    AnswerOption.ImageRes(Res.drawable.testResIma),
-                    AnswerOption.ImageRes(Res.drawable.testResIma),
+                    AnswerOption.ImageRes(Res.drawable.test_res_ima),
+                    AnswerOption.ImageRes(Res.drawable.test_res_ima),
                 ),
                 correctAnswer = 1 // Đáp án đúng là B
             ),
