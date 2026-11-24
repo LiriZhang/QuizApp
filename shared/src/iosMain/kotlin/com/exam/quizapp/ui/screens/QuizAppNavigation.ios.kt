@@ -15,9 +15,12 @@ sealed interface IosScreen {
     object Login : IosScreen
     object TheoryAndExercise : IosScreen
     object ChapterSelection : IosScreen
+    object TheoryChapterSelection : IosScreen
     data class LessonSelection(val chapter: String) : IosScreen
+    data class TheoryLessonSelection(val chapter: String) : IosScreen
     data class Question(val quiz: String) : IosScreen
     data class ReviewQuiz(val quiz: String) : IosScreen
+    data class TheoryReview(val quiz: String) : IosScreen
     data class AllQuestions(val quiz: String) : IosScreen
     data class Result(val score: Int, val totalQuestions: Int, val quizName: String) : IosScreen
     object ResultList : IosScreen
@@ -62,6 +65,7 @@ actual fun QuizApp(
                 TheoryAndExerciseScreen(
                     onTheorySelected = {
                         playVoice(isCorrect = true)
+                        currentScreen = IosScreen.TheoryChapterSelection
                     },
                     onExerciseSelected = {
                         playVoice(isCorrect = true)
@@ -75,6 +79,50 @@ actual fun QuizApp(
                     onStudentSubmissionsSelected = {
                         playVoice(isCorrect = true)
                         currentScreen = IosScreen.StudentSubmissions
+                    }
+                )
+            }
+            is IosScreen.TheoryChapterSelection -> {
+                TheoryChapterSelectionScreen(
+                    onChapterSelected = { chapter ->
+                        playVoice(isCorrect = true)
+                        viewModel.startChapter(chapter)
+                        currentScreen = IosScreen.TheoryLessonSelection(chapter)
+                    },
+                    onBackApp = {
+                        playVoice(isCorrect = false)
+                        viewModel.resetTest()
+                        currentScreen = IosScreen.TheoryAndExercise
+                    }
+                )
+            }
+            is IosScreen.TheoryLessonSelection -> {
+                TheoryLessonSelectionScreen(
+                    chapter = screen.chapter,
+                    onTheoryReviewSelected = { quiz ->
+                        playVoice(isCorrect = true)
+                        viewModel.selectLesson(quiz)
+                        currentScreen = IosScreen.TheoryReview(quiz)
+                    },
+                    onBack = {
+                        playVoice(isCorrect = false)
+                        viewModel.resetChapter()
+                        currentScreen = IosScreen.TheoryChapterSelection
+                    }
+                )
+            }
+            is IosScreen.TheoryReview -> {
+                TheoryReviewScreen(
+                    lessonName = viewModel.selectedLesson ?: screen.quiz,
+                    questions = viewModel.questions,
+                    onHomePage = {
+                        playVoice(isCorrect = false)
+                        viewModel.goToHome()
+                        currentScreen = IosScreen.TheoryChapterSelection
+                    },
+                    onBack = {
+                        playVoice(isCorrect = false)
+                        currentScreen = IosScreen.TheoryLessonSelection(viewModel.selectedChapter ?: "")
                     }
                 )
             }

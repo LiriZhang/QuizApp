@@ -112,7 +112,7 @@ fun TheoryAndExerciseScreen(
                         try {
                             val checkResult = checkAccountAccessStatus(phone, expiredCheckScriptUrl)
                             when (checkResult) {
-                                AccountCheckResult.AUTHORIZED -> {
+                                AccountCheckResult.AUTHORIZED -> { // Tài khoản còn hạn, mở màn hình chọn chượng
                                     onExerciseSelected()
                                 }
                                 AccountCheckResult.EXPIRED -> {
@@ -170,12 +170,12 @@ fun TheoryAndExerciseScreen(
                     .padding(vertical = 5.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Build,
+                    imageVector = Icons.Default.Book,
                     contentDescription = null,
                     modifier = Modifier.padding(end = 8.dp)
                 )
                 Text(
-                    text = "Lý Thuyết (Đang cập nhật)",
+                    text = "Lý Thuyết",
                     style = MaterialTheme.typography.titleMedium
                 )
             }
@@ -211,10 +211,23 @@ fun TheoryAndExerciseScreen(
                         contentDescription = null,
                         modifier = Modifier.padding(end = 8.dp)
                     )
-                    Text(
-                        text = "Bài Làm Học Sinh",
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        Text(
+                            text = "Bài Làm Học Sinh",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        val phone = getLoggedInPhone()
+                        if (phone.isNotBlank()) {
+                            Text(
+                                text = "SĐT: $phone",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -236,7 +249,7 @@ fun TheoryAndExerciseScreen(
     }
 }
 
-// Màn hình chọn chương dùng chung được nhé
+// Màn hình chọn chương dùng cho bài tập
 @Composable
 fun ChapterSelectionScreen(
     onChapterSelected: (String) -> Unit,
@@ -391,7 +404,7 @@ fun ChapterSelectionScreen(
     }
 }
 
-// MÀN HÌNH CHỌN BÀI THI THEO TỪNG CHƯƠNG HOÀN TOÀN DÙNG CHUNG ĐƯỢC NHÉ
+// MÀN HÌNH CHỌN BÀI THI THEO TỪNG CHƯƠNG dùng cho bài tập
 @Composable
 fun LessonSelectionScreen(
     chapter: String,
@@ -407,11 +420,12 @@ fun LessonSelectionScreen(
     val bottomPadding = getNavigationBarHeight()
     val quizzes = when (chapter) {
         "VẬT LÍ NHIỆT" -> listOf(
+            "Bài kiểm tra các dạng dữ liệu bài tập",
             "Lực từ tác dụng lên dây dẫn mang dòng điện (lý thuyết)",
             "Bài kiểm thử phần mềm 01",
-            "Thử nghiệm 02",
-            "Thử nghiệm 03",
-            "Thử nghiệm 04",
+            "Bài kiểm tra dữ liệu video",
+            "Kiểm tra dữ liệu audio",
+            "Kiểm tra hình ảnh url",
             "Thử nghiệm 05",
             "Ôn lại Nhiệt học 8 (1)","Ôn lại Nhiệt học 8 (2)",
             "Nhiệt kế","Thang nhiệt độ",
@@ -1712,6 +1726,733 @@ fun ReviewQuizScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack, // Sử dụng phiên bản AutoMirrored
+                                contentDescription = "Quay lại"
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// MÀN HÌNH CHỌN CHƯƠNG DÙNG CHO LÝ THUYẾT
+@Composable
+fun TheoryChapterSelectionScreen(
+    onChapterSelected: (String) -> Unit,
+    onBackApp: () -> Unit,
+) {
+    val topPadding = getBannerAdHeight()
+    val bottomPadding = getNavigationBarHeight()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(
+                top = topPadding,
+                bottom = bottomPadding
+            )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 8.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                item {
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = "LÝ THUYẾT (cập nhật 2025)",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+
+                val chapters = listOf(
+                    "VẬT LÍ NHIỆT",
+                    "ÔN TẬP CHƯƠNG I",
+                    "KHÍ LÍ TƯỞNG",
+                    "ÔN TẬP HỌC KÌ I",
+                    "TỪ TRƯỜNG",
+                    "ÔN TẬP CHƯƠNG III (đang cập nhật)",
+                    "VẬT LÍ HẠT NHÂN (đang cập nhật)",
+                    "ÔN TẬP CHƯƠNG IV (đang cập nhật)",
+                    "ÔN TẬP HỌC KÌ II (đang cập nhật)",
+                    "TỔNG ÔN TẬP (đang cập nhật)"
+                )
+
+                items(chapters) { chapter ->
+                    val isUpdating = chapter.contains("đang cập nhật")
+
+                    if (!isUpdating) {
+                        Button(
+                            onClick = { onChapterSelected(chapter) },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF00668C),
+                                contentColor = Color.White
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 3.dp),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Book,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = chapter,
+                                    textAlign = TextAlign.Start,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = {},
+                            enabled = false,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 3.dp),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Build,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = chapter,
+                                    textAlign = TextAlign.Start,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Surface(
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 3.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(onClick = onBackApp) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            imageVector = Icons.Filled.Home,
+                            contentDescription = "Trang chủ",
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(text = "Trang chủ", fontSize = 10.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// MÀN HÌNH CHỌN BÀI LÝ THUYẾT THEO TỪNG CHƯƠNG DÙNG CHO LÝ THUYẾT
+@Composable
+fun TheoryLessonSelectionScreen(
+    chapter: String,
+    onTheoryReviewSelected: (String) -> Unit,
+    onBack: () -> Unit
+) {
+    var boxHeight by remember { mutableIntStateOf(0) }
+    val topPadding = getBannerAdHeight()
+    val bottomPadding = getNavigationBarHeight()
+
+    val theoryQuizzes = when (chapter) {
+        "VẬT LÍ NHIỆT" -> listOf(
+            "Lực từ tác dụng lên dây dẫn mang dòng điện (lý thuyết)",
+            "Nhiệt kế",
+            "Thang nhiệt độ",
+            "Cấu tạo vật chất",
+            "Mô hình động học phân tử",
+            "Cấu trúc chất rắn, lỏng, khí",
+            "Hiện tượng chuyển thể",
+            "Điểm ba và hiện tượng chuyển thể của nước",
+            "Nội năng và biến thiên nội năng",
+            "Nhiệt dung riêng, nhiệt nóng chảy riêng và nhiệt hóa hơi riêng"
+        )
+        "ÔN TẬP CHƯƠNG I" -> listOf(
+            "Bài kiểm tra 1.1 (lý thuyết)",
+            "Bài kiểm tra 1.2 (lý thuyết)"
+        )
+        "KHÍ LÍ TƯỞNG" -> listOf(
+            "Ôn lại chất khí (lý thuyết)",
+            "Định luật Boyle (lý thuyết)",
+            "Định luật Charles (lý thuyết)",
+            "Định luật Gay-Lussac (lý thuyết)",
+            "Phương trình trạng thái khí lý tưởng (lý thuyết)",
+            "Mối liên hệ áp suất và động năng tịnh tiến phân tử khí (lý thuyết)"
+        )
+        "ÔN TẬP CHƯƠNG II" -> listOf(
+            "Ôn lại chất khí (lý thuyết)"
+        )
+        "ÔN TẬP HỌC KÌ I" -> listOf(
+            "HKI-01 (lý thuyết)"
+        )
+        "TỪ TRƯỜNG" -> listOf(
+            "Tương tác từ, từ trường, từ phổ và đường sức từ",
+            "Lực từ tác dụng lên dây dẫn mang dòng điện (lý thuyết)"
+        )
+        "ÔN TẬP CHƯƠNG III" -> listOf(
+            "Sẽ cập nhật sau"
+        )
+        "VẬT LÍ HẠT NHÂN" -> listOf()
+        "ÔN TẬP CHƯƠNG IV" -> listOf()
+        "ÔN TẬP HỌC KÌ II" -> listOf()
+        "TỔNG ÔN TẬP" -> listOf()
+        else -> emptyList()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(start = 0.dp, end = 0.dp, top = topPadding, bottom = bottomPadding)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = 0.dp, end = 0.dp, top = 0.dp, bottom = with(LocalDensity.current) { boxHeight.toDp() })
+        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 8.dp),
+                verticalArrangement = Arrangement.Top,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // TIÊU ĐỀ
+                item {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = chapter,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = "CHỌN BÀI LÝ THUYẾT",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                // DANH SÁCH BÀI LÝ THUYẾT
+                if (theoryQuizzes.isEmpty() || (theoryQuizzes.size == 1 && theoryQuizzes[0] == "Sẽ cập nhật sau")) {
+                    item {
+                        OutlinedButton(
+                            onClick = {},
+                            enabled = false,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(imageVector = Icons.Default.Build, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(text = "Nội dung lý thuyết chương này đang được cập nhật...")
+                            }
+                        }
+                    }
+                } else {
+                    items(theoryQuizzes) { quiz ->
+                        val isUpdating = quiz == "Sẽ cập nhật sau"
+
+                        if (!isUpdating) {
+                            Surface(
+                                color = Color(0xFF00668C),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 3.dp)
+                                    .clickable { onTheoryReviewSelected(quiz) }
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Book,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = quiz,
+                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                                            color = Color.White
+                                        )
+                                        Text(
+                                            text = "(Bấm vào để xem nội dung lý thuyết)",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = Color.White.copy(alpha = 0.8f)
+                                        )
+                                    }
+                                    Icon(
+                                        imageVector = Icons.Outlined.Visibility,
+                                        contentDescription = "Xem lý thuyết",
+                                        tint = Color.White
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .background(MaterialTheme.colorScheme.surface)
+                .onGloballyPositioned { coordinates ->
+                    boxHeight = coordinates.size.height
+                }
+                .padding(start = 8.dp, end = 8.dp, top = 0.dp, bottom = 0.dp)
+        ) {
+            Button(
+                onClick = { onBack() },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .wrapContentSize(),
+                contentPadding = PaddingValues(0.dp),
+                shape = RoundedCornerShape(4.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                    contentColor = Color.Black
+                ),
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(imageVector = Icons.Outlined.Home, contentDescription = "Trang đầu", modifier = Modifier.size(20.dp))
+                    Text(text = "Trang đầu", fontSize = 10.sp, fontWeight = FontWeight.Light, color = Color.Black)
+                }
+            }
+            Button(
+                onClick = { onBack() },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 4.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                    contentColor = Color.Black
+                ),
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Quay lại",
+                    tint = Color.Black
+                )
+            }
+        }
+    }
+}
+
+// MÀN HÌNH XEM NỘI DUNG LÝ THUYẾT DẠNG REVIEW (CHỈ XEM NỘI DUNG TỪNG BÀI MỘT LƯỢT, KHÔNG CÓ NÚT LÀM BÀI)
+@Composable
+fun TheoryReviewScreen(
+    lessonName: String,
+    questions: List<Question>,
+    onHomePage: () -> Unit,
+    onBack: () -> Unit
+) {
+    val topPadding = getBannerAdHeight()
+    val bottomPadding = getNavigationBarHeight()
+    val isToolbarVisible = remember { mutableStateOf(true) }
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y < 0) {
+                    isToolbarVisible.value = false
+                } else if (available.y > 0) {
+                    isToolbarVisible.value = true
+                }
+                return Offset.Zero
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = topPadding)
+            .nestedScroll(nestedScrollConnection),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (isToolbarVisible.value) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.LightGray.copy(alpha = 0.5f))
+                    .padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = lessonName,
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = Color(0xFF0D47A1),
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = 4.dp, bottom = bottomPadding)
+        ) {
+            if (questions.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Nội dung bài lý thuyết này đang được cập nhật...",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.Gray
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 8.dp)
+                        .nestedScroll(nestedScrollConnection)
+                ) {
+                    itemsIndexed(questions) { index, question ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp)
+                        ) {
+                            /*Text(
+                                text = "Mục ${index + 1}",
+                                color = Color(0xFF0D47A1),
+                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                            )*/
+                            when (val content = question.mainContent) {
+
+                                is QuestionContent.TextRes -> Text(
+                                    text = stringResource(content.textRes),
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                    textAlign = TextAlign.Justify,
+                                    color = Color.Black,
+                                    modifier = Modifier
+                                        .background(Color.LightGray.copy(alpha = 0.3f))
+                                        .padding(horizontal = 4.dp, vertical = 4.dp)
+                                        .fillMaxWidth()
+                                )
+                                is QuestionContent.Text -> Text(
+                                    text = content.text,
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                    textAlign = TextAlign.Justify,
+                                    color = Color.Black,
+                                    modifier = Modifier
+                                        .background(Color.LightGray.copy(alpha = 0.3f))
+                                        .padding(horizontal = 4.dp, vertical = 4.dp)
+                                        .fillMaxWidth()
+                                )
+                                is QuestionContent.TextUrl -> {
+                                    var textContent by remember { mutableStateOf("Đang tải...") }
+                                    var isError by remember { mutableStateOf(false) }
+
+                                    LaunchedEffect(content.textUrl) {
+                                        try {
+                                            textContent = fetchTextFromUrl(content.textUrl)
+                                            isError = false
+                                        } catch (e: Exception) {
+                                            textContent = "Không thể tải nội dung, chưa được kết nối mạng hoặc nội dung bị lỗi."
+                                            isError = true
+                                        }
+                                    }
+
+                                    if (!isError) {
+                                        Text(
+                                            text = textContent,
+                                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                            textAlign = TextAlign.Justify,
+                                            color = Color.Black,
+                                            modifier = Modifier
+                                                .background(Color.LightGray.copy(alpha = 0.3f))
+                                                .padding(horizontal = 4.dp, vertical = 4.dp)
+                                                .fillMaxWidth()
+                                        )
+                                    } else {
+                                        Text(
+                                            text = "Lỗi khi tải nội dung lý thuyết. Vui lòng kiểm tra kết nối mạng!",
+                                            style = MaterialTheme.typography.bodyLarge.copy(color = Color.Red),
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier
+                                                .padding(horizontal = 4.dp)
+                                                .fillMaxWidth()
+                                        )
+                                    }
+                                }
+                                is QuestionContent.AudioUrl -> {
+                                    // Không làm gì cả
+                                }
+                                is QuestionContent.ClipUrl -> {
+                                    // Không làm gì cả
+                                }
+                                is QuestionContent.ImageRes -> {
+                                    // Không làm gì cả
+                                }
+                                is QuestionContent.ImageUrl -> {
+                                    // Không làm gì cả
+                                }
+                            }
+
+                            question.extraContents.forEach { extraText ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    when (extraText) {
+                                        is QuestionContent.AudioUrl -> {
+                                            AudioPlayerFromUrl(
+                                                audioUrl = extraText.audioUrl,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                        }
+                                        is QuestionContent.ClipUrl -> {
+                                            VideoPlayerFromUrl(
+                                                videoUrl = extraText.clipUrl,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                        }
+                                        is QuestionContent.TextRes -> Text(
+                                            text = stringResource(extraText.textRes),
+                                            style = MaterialTheme.typography.titleLarge,
+                                            textAlign = TextAlign.Justify,
+                                            color = Color.Black,
+                                            modifier = Modifier
+                                                .background(Color.LightGray.copy(alpha = 0.3f))
+                                                .padding(horizontal = 4.dp, vertical = 4.dp)
+                                                .fillMaxWidth()
+                                        )
+                                        is QuestionContent.Text -> Text(
+                                            text = extraText.text,
+                                            style = MaterialTheme.typography.titleLarge,
+                                            textAlign = TextAlign.Justify,
+                                            color = Color.Black,
+                                            modifier = Modifier
+                                                .background(Color.LightGray.copy(alpha = 0.3f))
+                                                .padding(horizontal = 4.dp, vertical = 4.dp)
+                                                .fillMaxWidth()
+                                        )
+                                        is QuestionContent.ImageRes -> Image(
+                                            painter = painterResource(extraText.imageRes),
+                                            contentDescription = "Hình ảnh lý thuyết bổ sung",
+                                            modifier = Modifier.fillMaxWidth(),
+                                            contentScale = ContentScale.FillWidth
+                                        )
+                                        is QuestionContent.ImageUrl -> {
+                                            if (extraText.imageUrl.contains("long") || extraText.imageUrl.contains("big")) {
+                                                ImageFromUrl(
+                                                    imageUrl = extraText.imageUrl,
+                                                    contentDescription = "Hình ảnh lý thuyết bổ sung"
+                                                )
+                                            } else {
+                                                ZoomableImageFromUrl(
+                                                    imageUrl = extraText.imageUrl,
+                                                    contentDescription = "Hình ảnh lý thuyết bổ sung"
+                                                )
+                                            }
+                                        }
+                                        is QuestionContent.TextUrl -> {
+                                            var textContent by remember { mutableStateOf("Đang tải...") }
+                                            var isError by remember { mutableStateOf(false) }
+
+                                            LaunchedEffect(extraText.textUrl) {
+                                                try {
+                                                    textContent = fetchTextFromUrl(extraText.textUrl)
+                                                    isError = false
+                                                } catch (e: Exception) {
+                                                    textContent = "Không thể tải nội dung."
+                                                    isError = true
+                                                }
+                                            }
+
+                                            if (!isError) {
+                                                Text(
+                                                    text = textContent,
+                                                    style = MaterialTheme.typography.titleLarge,
+                                                    textAlign = TextAlign.Justify,
+                                                    color = Color.Black,
+                                                    modifier = Modifier
+                                                        .background(Color.LightGray.copy(alpha = 0.3f))
+                                                        .padding(horizontal = 4.dp, vertical = 4.dp)
+                                                        .fillMaxWidth()
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (question.detailedCorrectAnswers.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Ghi chú & Tóm tắt lý thuyết:",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = Color(0xFF2E7D32)
+                                )
+                                question.detailedCorrectAnswers.forEach { detail ->
+                                    when (detail) {
+                                        is AnswerOption.Text -> Text(
+                                            text = "• ${detail.text}",
+                                            textAlign = TextAlign.Justify,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            modifier = Modifier.padding(start = 8.dp, top = 2.dp)
+                                        )
+                                        is AnswerOption.TextRes -> Text(
+                                            text = "• ${stringResource(detail.textRes)}",
+                                            textAlign = TextAlign.Justify,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            modifier = Modifier.padding(start = 8.dp, top = 2.dp)
+                                        )
+                                        is AnswerOption.ImageUrl -> ImageFromUrl(
+                                            imageUrl = detail.imageUrl,
+                                            contentDescription = "Minh họa lý thuyết",
+                                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                        )
+                                        is AnswerOption.ImageRes -> Image(
+                                            painter = painterResource(detail.imageRes),
+                                            contentDescription = "Minh họa lý thuyết",
+                                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                            contentScale = ContentScale.FillWidth
+                                        )
+                                        is AnswerOption.TextUrl -> {
+                                            var textContent by remember { mutableStateOf("Đang tải...") }
+                                            LaunchedEffect(detail.textUrl) {
+                                                try {
+                                                    textContent = fetchTextFromUrl(detail.textUrl)
+                                                } catch (e: Exception) {
+                                                    textContent = "Lỗi tải ghi chú."
+                                                }
+                                            }
+                                            Text(
+                                                text = "• $textContent",
+                                                textAlign = TextAlign.Justify,
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                modifier = Modifier.padding(start = 8.dp, top = 2.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            HorizontalDivider(
+                                color = Color.Gray.copy(alpha = 0.5f),
+                                thickness = 1.dp,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (isToolbarVisible.value) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 4.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color.White)
+                            .align(Alignment.BottomCenter)
+                    ) {
+                        Button(
+                            onClick = { onHomePage() },
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .wrapContentSize(),
+                            contentPadding = PaddingValues(0.dp),
+                            shape = RoundedCornerShape(4.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.LightGray.copy(0.3f),
+                                contentColor = Color.Black
+                            ),
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(imageVector = Icons.Outlined.Home, contentDescription = "Trang đầu", modifier = Modifier.size(20.dp))
+                                Text(text = "Trang đầu", fontSize = 10.sp, fontWeight = FontWeight.Light, color = Color.Black)
+                            }
+                        }
+                        Button(
+                            onClick = onBack,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .wrapContentSize(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.LightGray.copy(0.3f),
+                                contentColor = Color.Black
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Quay lại"
                             )
                         }

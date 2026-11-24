@@ -5,12 +5,9 @@ import com.exam.quizapp.model.*
 import com.exam.quizapp.shared.resources.Res
 import com.exam.quizapp.shared.resources.*
 
-
-expect val quizQuestions1: Map<String, List<Question>>
-expect val quizQuestions2: Map<String, List<Question>>
 val quizQuestions3: Map<String, List<Question>> by lazy {
     mapOf(
-        "Bài kiểm thử phần mềm 01" to listOf(
+        "Bài kiểm thử phần mềm 03" to listOf(
             Question(
                 mainContent = QuestionContent.Text("Dạng text thông thường, ngay trong code phần mềm nhé"),
                 //correctAnswer = 3 // Đáp án đúng là D
@@ -145,31 +142,19 @@ val quizQuestions3: Map<String, List<Question>> by lazy {
                 correctAnswer = 1 // Đáp án đúng là B
             ),
         ),
-        "Thử nghiệm 02" to listOf(
+        "Bài kiểm tra dữ liệu video" to listOf(
             Question(//câu 9
                 mainContent = QuestionContent.ClipUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/I+%E1%BB%91t+th%C4%83ng+hoa.mp4"),
-                //ClipUrl("https://drive.google.com/uc?export=download&id=1NV5HHPo4MYMiGf7fXcICKTuWSBX-msw7"),
-                //correctAnswer = 3 // Đáp án đúng là D
                 answers = listOf(
-                    AnswerOption.Text("Nhiệt kế y tế"),
-                    AnswerOption.Text("Nhiệt kế, lưỡng; kim"),
-                    AnswerOption.Text("Nhiệt kế thủy ngân"),
-                    AnswerOption.Text("Nhiệt kế rượu")
-                ),
-                correctAnswer = 1 // Đáp án đúng là B
-            ),
-            Question( // câu 7
-                mainContent = QuestionContent.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/TXTTH/NH6C2.txt"),
-                answers = listOf(
-                    AnswerOption.Text("Xuân"),
-                    AnswerOption.TextRes(Res.string.mau_1),
-                    AnswerOption.Text("Thu"),
-                    AnswerOption.Text("Đông")
+                    AnswerOption.Text("Ngưng tụ"),
+                    AnswerOption.Text("Thăng hoa"),
+                    AnswerOption.Text("Bay hơi"),
+                    AnswerOption.Text("Hóa lỏng")
                 ),
                 correctAnswer = 1 // Đáp án đúng là B
             ),
         ),
-        "Thử nghiệm 03" to listOf( //audio ok nhé
+        "Kiểm tra dữ liệu audio" to listOf( //audio ok nhé
             Question( // câu 4
                 mainContent = QuestionContent.AudioUrl("https://drive.google.com/uc?export=download&id=1fhUf0joDFAiGtg2ou3Mks0aD_6YQiHm4"),
                 answers = listOf(
@@ -186,7 +171,7 @@ val quizQuestions3: Map<String, List<Question>> by lazy {
                 )// Đáp án đúng là B
             )
         ),
-        "Thử nghiệm 04" to listOf(  // hình ảnh từ url gây ra lỗi nhé
+        "Kiểm tra hình ảnh url" to listOf(  // hình ảnh từ url gây ra lỗi nhé
             Question( // câu 4
                 mainContent = QuestionContent.ImageUrl("https://lirizhang.github.io/C17.jpg"),
                 answers = listOf(
@@ -202,31 +187,6 @@ val quizQuestions3: Map<String, List<Question>> by lazy {
                     AnswerOption.ImageRes(Res.drawable.anhmau),
                 )// Đáp án đúng là B
             )
-        ),
-        "Thử nghiệm 05" to listOf(
-            Question( // văn bản từ url gây ra lỗi nhé
-                mainContent = QuestionContent.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/TXTTH/NH6C1.txt"),
-                //correctAnswer = 3 // Đáp án đúng là D
-                extraContents = listOf(
-                    QuestionContent.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/TXTTH/NH6C1.txt"),
-                    QuestionContent.Text("Xuân trên là texturl nhé"),
-
-                    QuestionContent.TextRes(Res.string.mau_1),
-                    QuestionContent.ImageRes(Res.drawable.anhmau),
-                ),
-                correctTextAnswers = listOf(
-                    AnswerOption.Text("Thu"),
-                    AnswerOption.TextRes(Res.string.mau_2),
-
-                    ),
-                detailedCorrectAnswers = listOf(
-                    AnswerOption.TextRes(Res.string.mau_1),
-                    AnswerOption.ImageRes(Res.drawable.anhmau),
-                    AnswerOption.Text("Thu"),
-                    AnswerOption.Text("Đông"),
-                    AnswerOption.Text("Xuân"),
-                )
-            ),
         ),
         "Lực từ tác dụng lên dây dẫn mang dòng điện (lý thuyết)" to listOf(
             Question(
@@ -295,6 +255,8 @@ val quizQuestions3: Map<String, List<Question>> by lazy {
                 correctAnswer = 2
             ),
         ),
+
+
     )
 }
 

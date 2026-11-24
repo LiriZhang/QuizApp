@@ -42,6 +42,7 @@ actual fun QuizApp(
             TheoryAndExerciseScreen(
                 onTheorySelected = {
                     playVoice(isCorrect = true)
+                    navController.navigate("theory_chapter_selection")
                 },
                 onExerciseSelected = {
                     playVoice(isCorrect = true)
@@ -54,6 +55,54 @@ actual fun QuizApp(
                 onStudentSubmissionsSelected = {
                     playVoice(isCorrect = true)
                     navController.navigate("student_submissions")
+                }
+            )
+        }
+        composable("theory_chapter_selection") {
+            TheoryChapterSelectionScreen(
+                onChapterSelected = { chapter ->
+                    playVoice(isCorrect = true)
+                    viewModel.startChapter(chapter)
+                    navController.navigate("theory_lesson_selection/$chapter")
+                },
+                onBackApp = {
+                    playVoice(isCorrect = false)
+                    viewModel.resetTest()
+                    navController.navigate("theory_and_exercise") {
+                        popUpTo("theory_and_exercise") { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable("theory_lesson_selection/{chapter}") { backStackEntry ->
+            val chapter = backStackEntry.arguments?.getString("chapter") ?: ""
+            viewModel.selectChapter(chapter)
+            TheoryLessonSelectionScreen(
+                chapter = chapter,
+                onTheoryReviewSelected = { quiz ->
+                    playVoice(isCorrect = true)
+                    viewModel.selectLesson(quiz)
+                    navController.navigate("theory_review/$quiz")
+                },
+                onBack = {
+                    playVoice(isCorrect = false)
+                    viewModel.resetChapter()
+                    navController.navigate("theory_chapter_selection")
+                }
+            )
+        }
+        composable("theory_review/{quiz}") {
+            TheoryReviewScreen(
+                lessonName = viewModel.selectedLesson ?: "Bài lý thuyết",
+                questions = viewModel.questions,
+                onHomePage = {
+                    playVoice(isCorrect = false)
+                    viewModel.goToHome()
+                    navController.navigate("theory_chapter_selection")
+                },
+                onBack = {
+                    playVoice(isCorrect = false)
+                    navController.navigateUp()
                 }
             )
         }

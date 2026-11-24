@@ -667,9 +667,10 @@ fun SubmissionResultView(
 }
 
 // Phân quyền hiển thị bài làm học sinh theo SĐT Giáo viên đăng nhập
+// bằng mã code (không được ưu tiên) và mang tính dự phòng, nếu kết nối mạng tốt thì mã code vô hiệu
 private val TEACHER_STUDENT_PERMISSIONS: Map<String, Set<String>> = mapOf(
-    "0972712415" to setOf("0972712415", "0987057417"),
-    "0976037854" to setOf("0364634010", "0384801966"),
+    //"0972712415" to setOf("0972712415", "0987057417"),
+    //"0976037854" to setOf("0364634010", "0384801966"),
     "0666666666" to setOf("0555555555", "0444444444")
 )
 
