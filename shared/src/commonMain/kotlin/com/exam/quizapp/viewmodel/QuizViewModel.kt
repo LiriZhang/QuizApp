@@ -22,6 +22,9 @@ class QuizViewModel : ViewModel() {
     val questions: List<Question>
         get() = allQuizQuestions[selectedLesson] ?: emptyList()
 
+    val theoryQuestions: List<Question>
+        get() = allQuizContents[selectedLesson] ?: emptyList()
+
     fun selectChapter(chapter: String) {
         selectedChapter = chapter
     }

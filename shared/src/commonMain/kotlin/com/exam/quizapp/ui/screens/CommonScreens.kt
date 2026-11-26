@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.exam.quizapp.model.*
+import com.exam.quizapp.data.allQuizQuestions
 import com.exam.quizapp.platform.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -2111,7 +2112,8 @@ fun TheoryReviewScreen(
     lessonName: String,
     questions: List<Question>,
     onHomePage: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onStartQuiz: (() -> Unit)? = null
 ) {
     val topPadding = getBannerAdHeight()
     val bottomPadding = getNavigationBarHeight()
@@ -2424,6 +2426,27 @@ fun TheoryReviewScreen(
                             .background(Color.White)
                             .align(Alignment.BottomCenter)
                     ) {
+                        val hasExercise = allQuizQuestions.containsKey(lessonName) && allQuizQuestions[lessonName]?.isNotEmpty() == true
+                        if (hasExercise && onStartQuiz != null) {
+                            Button(
+                                onClick = { onStartQuiz() },
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .wrapContentSize(),
+                                contentPadding = PaddingValues(0.dp),
+                                shape = RoundedCornerShape(4.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color.LightGray.copy(0.3f),
+                                    contentColor = Color.Black
+                                ),
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(imageVector = Icons.Default.PlayArrow, contentDescription = "Bài tập", modifier = Modifier.size(20.dp))
+                                    Text(text = "Bài tập", fontSize = 10.sp, fontWeight = FontWeight.Light, color = Color.Black)
+                                }
+                            }
+                        }
+
                         Button(
                             onClick = { onHomePage() },
                             modifier = Modifier

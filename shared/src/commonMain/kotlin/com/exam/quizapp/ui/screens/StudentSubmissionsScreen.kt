@@ -155,7 +155,15 @@ class StudentSubmissionsRepository {
 
     suspend fun getStudents(): DriveStudentsResponse = withContext(Dispatchers.Default) {
         val response = fetchTextFromUrl3(buildUrl(action = "getStudents"))
-        json.decodeFromString<DriveStudentsResponse>(response)
+        if (response.isBlank() || response.contains("NETWORK ERROR") || !response.trim().startsWith("{")) {
+            DriveStudentsResponse(status = "error", message = "Lỗi kết nối hoặc phản hồi không hợp lệ từ máy chủ.")
+        } else {
+            try {
+                json.decodeFromString<DriveStudentsResponse>(response)
+            } catch (e: Exception) {
+                DriveStudentsResponse(status = "error", message = "Lỗi phân tích dữ liệu: ${e.message}")
+            }
+        }
     }
 
     suspend fun getStudentFiles(
@@ -168,7 +176,15 @@ class StudentSubmissionsRepository {
                 parameterValue = folderId
             )
         )
-        json.decodeFromString<DriveFilesResponse>(response)
+        if (response.isBlank() || response.contains("NETWORK ERROR") || !response.trim().startsWith("{")) {
+            DriveFilesResponse(status = "error", message = "Lỗi kết nối hoặc phản hồi không hợp lệ từ máy chủ.")
+        } else {
+            try {
+                json.decodeFromString<DriveFilesResponse>(response)
+            } catch (e: Exception) {
+                DriveFilesResponse(status = "error", message = "Lỗi phân tích dữ liệu: ${e.message}")
+            }
+        }
     }
 
     suspend fun getFileContent(
@@ -181,7 +197,15 @@ class StudentSubmissionsRepository {
                 parameterValue = fileId
             )
         )
-        json.decodeFromString<DriveFileContentResponse>(response)
+        if (response.isBlank() || response.contains("NETWORK ERROR") || !response.trim().startsWith("{")) {
+            DriveFileContentResponse(status = "error", message = "Lỗi kết nối hoặc phản hồi không hợp lệ từ máy chủ.")
+        } else {
+            try {
+                json.decodeFromString<DriveFileContentResponse>(response)
+            } catch (e: Exception) {
+                DriveFileContentResponse(status = "error", message = "Lỗi phân tích dữ liệu: ${e.message}")
+            }
+        }
     }
 }
 

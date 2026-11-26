@@ -91,10 +91,11 @@ actual fun QuizApp(
                 }
             )
         }
-        composable("theory_review/{quiz}") {
+        composable("theory_review/{quiz}") { backStackEntry ->
+            val quiz = backStackEntry.arguments?.getString("quiz") ?: ""
             TheoryReviewScreen(
                 lessonName = viewModel.selectedLesson ?: "Bài lý thuyết",
-                questions = viewModel.questions,
+                questions = viewModel.theoryQuestions,
                 onHomePage = {
                     playVoice(isCorrect = false)
                     viewModel.goToHome()
@@ -103,6 +104,11 @@ actual fun QuizApp(
                 onBack = {
                     playVoice(isCorrect = false)
                     navController.navigateUp()
+                },
+                onStartQuiz = {
+                    playVoice(isCorrect = true)
+                    viewModel.startQuiz(viewModel.selectedLesson ?: quiz)
+                    navController.navigate("question/${viewModel.selectedLesson ?: quiz}")
                 }
             )
         }

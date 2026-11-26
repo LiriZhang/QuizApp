@@ -409,7 +409,7 @@ actual suspend fun fetchTextFromUrl(url: String): String {
 
     val request = NSMutableURLRequest.requestWithURL(nsUrl).apply {
         setHTTPMethod("GET")
-        setTimeoutInterval(30.0)
+        setTimeoutInterval(60.0)
     }
 
     return suspendCancellableCoroutine { continuation ->
@@ -498,7 +498,7 @@ actual suspend fun fetchTextFromUrl2(url: String): String = withContext(Dispatch
 
     val request = NSMutableURLRequest.requestWithURL(nsUrl).apply {
         setHTTPMethod("GET")
-        setTimeoutInterval(30.0)
+        setTimeoutInterval(60.0)
     }
 
     suspendCancellableCoroutine { continuation ->

@@ -114,7 +114,7 @@ actual fun QuizApp(
             is IosScreen.TheoryReview -> {
                 TheoryReviewScreen(
                     lessonName = viewModel.selectedLesson ?: screen.quiz,
-                    questions = viewModel.questions,
+                    questions = viewModel.theoryQuestions,
                     onHomePage = {
                         playVoice(isCorrect = false)
                         viewModel.goToHome()
@@ -123,6 +123,11 @@ actual fun QuizApp(
                     onBack = {
                         playVoice(isCorrect = false)
                         currentScreen = IosScreen.TheoryLessonSelection(viewModel.selectedChapter ?: "")
+                    },
+                    onStartQuiz = {
+                        playVoice(isCorrect = true)
+                        viewModel.startQuiz(viewModel.selectedLesson ?: screen.quiz)
+                        currentScreen = IosScreen.Question(viewModel.selectedLesson ?: screen.quiz)
                     }
                 )
             }

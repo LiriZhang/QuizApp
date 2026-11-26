@@ -444,8 +444,8 @@ actual suspend fun fetchTextFromUrl3(url: String): String {
             var connection = URL(currentUrl).openConnection() as HttpURLConnection
             connection.instanceFollowRedirects = true
             connection.requestMethod = "GET"
-            connection.connectTimeout = 15000
-            connection.readTimeout = 15000
+            connection.connectTimeout = 60000
+            connection.readTimeout = 60000
 
             var status = connection.responseCode
             var redirectCount = 0
@@ -459,8 +459,8 @@ actual suspend fun fetchTextFromUrl3(url: String): String {
                 connection = URL(currentUrl).openConnection() as HttpURLConnection
                 connection.instanceFollowRedirects = true
                 connection.requestMethod = "GET"
-                connection.connectTimeout = 15000
-                connection.readTimeout = 15000
+                connection.connectTimeout = 60000
+                connection.readTimeout = 60000
                 status = connection.responseCode
                 redirectCount++
             }
@@ -475,12 +475,12 @@ actual suspend fun fetchTextFromUrl3(url: String): String {
             result
         }
     } catch (e: Exception) {
-        ""
+        "NETWORK ERROR: ${e.message}"
     }
 }
 
 actual suspend fun fetchTextFromUrl2(url: String): String {
-    return fetchTextFromUrl(url)
+    return fetchTextFromUrl3(url)
 }
 
 @Composable
