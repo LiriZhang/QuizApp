@@ -99,21 +99,39 @@ fun TheoryAndExerciseScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Dòng 1: Nút Làm bài tập
-            Button(
+            // 1. Nút Lý Thuyết
+            OutlinedButton(
+                onClick = { onTheorySelected() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 5.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Book,
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = 8.dp)
+                )
+                Text(
+                    text = "Lý Thuyết",
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+
+            // 2. Nút Làm Bài Tập (OutlinedButton - không có nền xanh)
+            OutlinedButton(
                 onClick = {
                     val phone = getLoggedInPhone()
                     if (isVipAccount(phone)) {
                         onExerciseSelected()
-                        return@Button
+                        return@OutlinedButton
                     }
-                    if (isChecking) return@Button
+                    if (isChecking) return@OutlinedButton
                     isChecking = true
                     coroutineScope.launch {
                         try {
                             val checkResult = checkAccountAccessStatus(phone, expiredCheckScriptUrl)
                             when (checkResult) {
-                                AccountCheckResult.AUTHORIZED -> { // Tài khoản còn hạn, mở màn hình chọn chượng
+                                AccountCheckResult.AUTHORIZED -> {
                                     onExerciseSelected()
                                 }
                                 AccountCheckResult.EXPIRED -> {
@@ -133,17 +151,13 @@ fun TheoryAndExerciseScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 5.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
                 enabled = !isChecking
             ) {
                 if (isChecking) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
                         strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -163,25 +177,7 @@ fun TheoryAndExerciseScreen(
                 }
             }
 
-            // Dòng 2: Nút Lý thuyết
-            OutlinedButton(
-                onClick = { onTheorySelected() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 5.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Book,
-                    contentDescription = null,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-                Text(
-                    text = "Lý Thuyết",
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
-
-            // Dòng 3: Nút Bài đã lưu
+            // 3. Nút Bài Đã Lưu
             OutlinedButton(
                 onClick = { onSavedResultsSelected() },
                 modifier = Modifier
@@ -199,7 +195,7 @@ fun TheoryAndExerciseScreen(
                 )
             }
 
-            // Dòng 4 (Chỉ hiển thị đối với tài khoản Giáo Viên có kết nối mạng): Nút Bài làm học sinh
+            // 4. Nút Bài Làm Học Sinh (Căn giữa icon và chữ)
             if (isTeacherRole) {
                 OutlinedButton(
                     onClick = { onStudentSubmissionsSelected() },
@@ -207,26 +203,31 @@ fun TheoryAndExerciseScreen(
                         .fillMaxWidth()
                         .padding(vertical = 5.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Edit,
-                        contentDescription = null,
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.Start
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = "Bài Làm Học Sinh",
-                            style = MaterialTheme.typography.titleMedium
+                        Icon(
+                            imageVector = Icons.Outlined.Edit,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 8.dp)
                         )
-                        val phone = getLoggedInPhone()
-                        if (phone.isNotBlank()) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
                             Text(
-                                text = "SĐT: $phone",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                text = "Bài Làm Học Sinh",
+                                style = MaterialTheme.typography.titleMedium
                             )
+                            val phone = getLoggedInPhone()
+                            if (phone.isNotBlank()) {
+                                Text(
+                                    text = "SĐT: $phone",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                )
+                            }
                         }
                     }
                 }
