@@ -131,7 +131,7 @@ fun TheoryAndExerciseScreen(
                         try {
                             val checkResult = checkAccountAccessStatus(phone, expiredCheckScriptUrl)
                             when (checkResult) {
-                                AccountCheckResult.AUTHORIZED -> {
+                                AccountCheckResult.AUTHORIZED -> {// DANH SÁCH TÀI KHOẢN SDT VIP Ở TRONG PLATFORM
                                     onExerciseSelected()
                                 }
                                 AccountCheckResult.EXPIRED -> {
