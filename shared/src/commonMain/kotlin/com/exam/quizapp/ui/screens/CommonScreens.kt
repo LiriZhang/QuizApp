@@ -131,10 +131,10 @@ fun TheoryAndExerciseScreen(
                         try {
                             val checkResult = checkAccountAccessStatus(phone, expiredCheckScriptUrl)
                             when (checkResult) {
-                                AccountCheckResult.AUTHORIZED -> {// DANH SÁCH TÀI KHOẢN SDT VIP Ở TRONG PLATFORM
+                                AccountCheckResult.AUTHORIZED -> {// DANH SÁCH TÀI KHOẢN SDT VIP Ở TRONG PLATFORM VÀ CÓ TRONG DANH SÁCH
                                     onExerciseSelected()
                                 }
-                                AccountCheckResult.EXPIRED -> {
+                                AccountCheckResult.EXPIRED -> {// TÀI KHOẢN HẾT HẠN LÀ TÀI KHOẢN KHÔNG CÓ TRONG DANH SÁCH
                                     expiredDialogMessage = "Tài khoản của bạn đã hết hạn, liên hệ 0972712415 để được gia hạn"
                                 }
                                 AccountCheckResult.NO_NETWORK -> {
