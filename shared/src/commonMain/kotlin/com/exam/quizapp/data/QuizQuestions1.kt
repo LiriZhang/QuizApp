@@ -41,7 +41,7 @@ val quizQuestions1: Map<String, List<Question>> by lazy {
             Question(
                 mainContent = QuestionContent.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/TXTTH/NH6C1.txt"),
                 extraContents = listOf(
-                    QuestionContent.ClipUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/I+%E1%BB%91t+th%C4%83ng+hoa.mp4"),
+                    QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/I%20%E1%BB%91t%20th%C4%83ng%20hoa.mp4"),
                 ),
                 correctTextAnswers = listOf(
                     AnswerOption.Text("你好"),
@@ -53,9 +53,9 @@ val quizQuestions1: Map<String, List<Question>> by lazy {
                 )
             ),
             Question( // câu 5
-                mainContent = QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/ThangHoaNgam.mp4"),
+                mainContent = QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/AQN-DNg2aZQkmx7-NWIowrSNk5OmNLCCogsLIbnKp9cMT2gZ-jqZdf69EiWkdRJ60PpswaKuvqfVFkLpTagFoErFKTZ6BiJVsW14maoruQ.mp4"),
                 extraContents = listOf(
-                    QuestionContent.AudioUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/GhitarAudio.mp3"),
+                    QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/I%20%E1%BB%91t%20th%C4%83ng%20hoa.mp4"),
                     QuestionContent.Text("Video trên đã xảy ra hai hiện tượng dễ thấy nhất của I-ốt là hai hiên tượng nào?"),
                 ),
                 answers = listOf(
@@ -76,7 +76,7 @@ val quizQuestions1: Map<String, List<Question>> by lazy {
                 mainContent = QuestionContent.Text("Từ \"Xin chào\" trong tiếng trung được viết như thế nào"),
                 extraContents = listOf(
                     QuestionContent.Text("Đáp án bằng chữ trung quốc giản thể, phồn thể hoăc là phiên âm đều được chấp nhận nhé"),
-                    QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/TuanLamAppGrad.mp4"),
+                    QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/Tu%E1%BA%A5n.mp4"),
                 ),
                 correctTextAnswers = listOf(
                     AnswerOption.Text("你好"),
@@ -88,7 +88,7 @@ val quizQuestions1: Map<String, List<Question>> by lazy {
                 )
             ),
             Question(//câu10
-                mainContent = QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/SuRaDoiCuaRust.mp4"),
+                mainContent = QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/rust.mp4"),
                 extraContents = listOf(
                     QuestionContent.Text("Bài hát trên là bài dùng cho dữ liệu âm thanh lưu ở cloud, bài hát trên là bài hát của nước nào"),
                 ),

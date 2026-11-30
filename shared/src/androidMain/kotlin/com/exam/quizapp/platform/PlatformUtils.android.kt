@@ -48,6 +48,7 @@ import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
+import androidx.media3.ui.AspectRatioFrameLayout
 import java.io.File
 import android.os.Build
 import android.os.VibrationEffect
@@ -108,11 +109,7 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
             addListener(object : Player.Listener {
                 override fun onVideoSizeChanged(videoSize: VideoSize) {
                     if (videoSize.width > 0 && videoSize.height > 0) {
-                        aspectRatio = when {
-                            videoSize.width > videoSize.height -> 16f / 9f
-                            videoSize.width == videoSize.height -> 1f
-                            else -> 9f / 16f
-                        }
+                        aspectRatio = videoSize.width.toFloat() / videoSize.height.toFloat()
                     }
                 }
 
@@ -156,6 +153,7 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
                 PlayerView(ctx).apply {
                     player = exoPlayer
                     useController = true
+                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                 }
             },
             update = { playerView ->
