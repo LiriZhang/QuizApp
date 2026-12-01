@@ -118,7 +118,7 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
                 }
             })
             prepare()
-            playWhenReady = true
+            playWhenReady = false
         }
     }
 
@@ -126,7 +126,6 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> exoPlayer.pause()
-                Lifecycle.Event.ON_RESUME -> exoPlayer.playWhenReady = true
                 else -> {}
             }
         }
@@ -188,7 +187,7 @@ actual fun PlatformAudioPlayer(audioUrl: String, modifier: Modifier) {
             .setMediaSourceFactory(mediaSourceFactory)
             .build().apply {
                 setMediaItem(MediaItem.fromUri(Uri.parse(audioUrl)))
-                prepare()
+                // Không gọi prepare() ở đây để tránh tải mạng ngay khi vừa lướt tới
             }
     }
 
@@ -253,6 +252,9 @@ actual fun PlatformAudioPlayer(audioUrl: String, modifier: Modifier) {
                     if (exoPlayer.isPlaying) {
                         exoPlayer.pause()
                     } else {
+                        if (exoPlayer.playbackState == Player.STATE_IDLE) {
+                            exoPlayer.prepare()
+                        }
                         if (exoPlayer.playbackState == Player.STATE_ENDED) {
                             exoPlayer.seekTo(0)
                         }

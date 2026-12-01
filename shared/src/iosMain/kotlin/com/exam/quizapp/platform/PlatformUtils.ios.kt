@@ -110,7 +110,6 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
     }
 
     DisposableEffect(player) {
-        player?.play()
         onDispose {
             player?.pause()
         }

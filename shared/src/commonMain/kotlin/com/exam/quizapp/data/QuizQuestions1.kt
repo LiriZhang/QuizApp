@@ -55,7 +55,7 @@ val quizQuestions1: Map<String, List<Question>> by lazy {
             Question( // câu 5
                 mainContent = QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/AQN-DNg2aZQkmx7-NWIowrSNk5OmNLCCogsLIbnKp9cMT2gZ-jqZdf69EiWkdRJ60PpswaKuvqfVFkLpTagFoErFKTZ6BiJVsW14maoruQ.mp4"),
                 extraContents = listOf(
-                    QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/I%20%E1%BB%91t%20th%C4%83ng%20hoa.mp4"),
+                    QuestionContent.AudioUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/GhitarAudio.mp3"),
                     QuestionContent.Text("Video trên đã xảy ra hai hiện tượng dễ thấy nhất của I-ốt là hai hiên tượng nào?"),
                 ),
                 answers = listOf(
