@@ -223,7 +223,7 @@ fun TheoryAndExerciseScreen(
                             val phone = getLoggedInPhone()
                             if (phone.isNotBlank()) {
                                 Text(
-                                    text = "SĐT: $phone",
+                                    text = "SĐT giáo viên: $phone",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                 )
@@ -422,19 +422,7 @@ fun LessonSelectionScreen(
     val bottomPadding = getNavigationBarHeight()
     val quizzes = when (chapter) {
         "VẬT LÍ NHIỆT" -> listOf(
-            "Bài kiểm tra các dạng dữ liệu bài tập",
-            "Lực từ tác dụng lên dây dẫn mang dòng điện (lý thuyết)",
-            "Bài kiểm thử phần mềm 01",
-            "Bài kiểm tra dữ liệu video",
-            "Kiểm tra dữ liệu audio",
-            "Kiểm tra hình ảnh url",
-            "Thử nghiệm 05",
-            "Ôn lại Nhiệt học 8 (1)","Ôn lại Nhiệt học 8 (2)",
-            "Nhiệt kế","Thang nhiệt độ",
-            "Cấu tạo vật chất","Mô hình động học phân tử",
-            "Cấu trúc chất rắn, lỏng, khí", "Hiện tượng chuyển thể",
-            "Điểm ba và hiện tượng chuyển thể của nước",
-            "Nội năng và biến thiên nội năng", "Nhiệt dung riêng, nhiệt nóng chảy riêng và nhiệt hóa hơi riêng",
+            "Bài giới thiệu các dạng dữ liệu bài tập",
         )
         "ÔN TẬP CHƯƠNG I" -> listOf (
             "Bài kiểm tra 1.1","Bài kiểm tra 1.2","Bài kiểm tra 1.3",
@@ -1904,6 +1892,7 @@ fun TheoryLessonSelectionScreen(
 
     val theoryQuizzes = when (chapter) {
         "VẬT LÍ NHIỆT" -> listOf(
+            "Bài giới thiệu các dạng dữ liệu bài tập",
             "Lực từ tác dụng lên dây dẫn mang dòng điện (lý thuyết)",
             "Nhiệt kế",
             "Thang nhiệt độ",

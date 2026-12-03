@@ -1,11 +1,11 @@
 <resources>
     <string name="app_name">Luyện Thi Vật Lí 12</string>
     <string name="mau_1">Trắc nghiệm, Vật Lí 12, nhé 1 </string>
-    <string name="test_res_string">Dạng dữ liệu tài nguyên chuỗi </string>
-    <string name="test_res_string_dap_an">Dạng dữ liệu tài nguyên chuỗi cho đáp án trắc nghiệm đúng </string>
-    <string name="test_res_string_dap_an1">Dạng dữ liệu tài nguyên chuỗi cho đáp án trắc nghiệm sai </string>
-    <string name="test_res_string_dap_an2">Dạng dữ liệu tài nguyên chuỗi cho đáp án trắc nghiệm sai </string>
-    <string name="test_res_string_dap_an3">Dạng dữ liệu tài nguyên chuỗi cho đáp án trắc nghiệm sai </string>
+    <string name="test_res_string">Đây là dạng dữ liệu chuỗi string được lấy từ tài nguyên </string>
+    <string name="test_res_string_dap_an">Dạng dữ liệu tài nguyên chuỗi cho đáp án trắc nghiệm đúng B </string>
+    <string name="test_res_string_dap_an1">Dạng dữ liệu tài nguyên chuỗi cho đáp án trắc nghiệm sai A </string>
+    <string name="test_res_string_dap_an2">Dạng dữ liệu tài nguyên chuỗi cho đáp án trắc nghiệm sai C</string>
+    <string name="test_res_string_dap_an3">Dạng dữ liệu tài nguyên chuỗi cho đáp án trắc nghiệm sai D</string>
 
 
     <string name="mau_2">Hè </string>

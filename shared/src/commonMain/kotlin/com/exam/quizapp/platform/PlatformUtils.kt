@@ -51,6 +51,7 @@ enum class AccountCheckResult {
 val VIP_PHONE_NUMBERS = setOf(
     "0972712415",
     "0555555555",
+    "0797037777",
 )
 
 fun isVipAccount(phone: String = getLoggedInPhone()): Boolean {
@@ -104,6 +105,7 @@ suspend fun checkAccountAccessStatus(
 val TEACHER_PHONE_NUMBERS = setOf(
     "0972712415",
     "0987057417",
+    "0797037777",
 )
 
 // Hàm kiểm tra tài khoản có phải là tài khoản giáo viên hay không

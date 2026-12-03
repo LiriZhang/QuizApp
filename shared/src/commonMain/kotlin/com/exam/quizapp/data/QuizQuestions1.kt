@@ -7,14 +7,14 @@ import com.exam.quizapp.shared.resources.*
 
 val quizQuestions1: Map<String, List<Question>> by lazy {
     mapOf(
-        "Bài kiểm tra các dạng dữ liệu bài tập" to listOf(
+        "Bài giới thiệu các dạng dữ liệu bài tập" to listOf(
             Question(
-                mainContent = QuestionContent.Text("Dạng text thông thường, ngay trong code phần mềm nhé"),
+                mainContent = QuestionContent.Text("Đây là dạng văn bản chuỗi (tring) thông thường, ngay trong code phần mềm nhé"),
                 answers = listOf(
-                    AnswerOption.Text("Dạng text đáp án sai"),
-                    AnswerOption.Text("Dạng text đáp án đúng"),
-                    AnswerOption.Text("Dạng text đáp án sai"),
-                    AnswerOption.Text("Dạng text đáp án sai")
+                    AnswerOption.Text("Dạng text trặc nghiệm đáp án sai câu A"),
+                    AnswerOption.Text("Dạng text trặc nghiệm đáp án đúng câu B"),
+                    AnswerOption.Text("Dạng text trặc nghiệm đáp án sai câu C"),
+                    AnswerOption.Text("Dạng text trặc nghiệm đáp án sai câu D")
                 ),
                 correctAnswer = 1 // Đáp án đúng là B
             ),
@@ -30,6 +30,10 @@ val quizQuestions1: Map<String, List<Question>> by lazy {
             ),
             Question(
                 mainContent = QuestionContent.ImageRes(Res.drawable.anhmau),
+                extraContents = listOf(
+                    QuestionContent.Text("Câu hỏi này thì phần câu hỏi phía trên và 4 đáp án dưới đây đều là hình ảnh " +
+                            "lấy từ tài nguyên hình ảnh ngay trong mã code, có thể làm offline không cần kết nối mạng."),
+                ),
                 answers = listOf(
                     AnswerOption.ImageRes(Res.drawable.anhmau),
                     AnswerOption.ImageRes(Res.drawable.anhmau),
@@ -39,64 +43,62 @@ val quizQuestions1: Map<String, List<Question>> by lazy {
                 correctAnswer = 1 // Đáp án đúng là B
             ),
             Question(
-                mainContent = QuestionContent.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/TXTTH/NH6C1.txt"),
+                mainContent = QuestionContent.TextUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/test%20v%C4%83n%20b%E1%BA%A3n%20nh%C3%A9.txt"),
                 extraContents = listOf(
-                    QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/I%20%E1%BB%91t%20th%C4%83ng%20hoa.mp4"),
+                    QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/AQN-DNg2aZQkmx7-NWIowrSNk5OmNLCCogsLIbnKp9cMT2gZ-jqZdf69EiWkdRJ60PpswaKuvqfVFkLpTagFoErFKTZ6BiJVsW14maoruQ.mp4"),
                 ),
                 correctTextAnswers = listOf(
-                    AnswerOption.Text("你好"),
-                    AnswerOption.Text("Hè"),
+                    AnswerOption.Text("红楼梦"),
+                    AnswerOption.Text("Hồng lâu mộng"),
                 ),
                 detailedCorrectAnswers = listOf(
-                    AnswerOption.Text("你好"),
-                    AnswerOption.Text("Xuân"),
+                    AnswerOption.Text("Đây là phần lời giải chi tiêt, chú thích đáp án, thưởng xuất hiện với các câu khó, dạng dữ liệu có thể là văn bản, hình ảnh... âm thanh"),
+                    AnswerOption.Text("Dang dữ liệu có thể online, offline, tùy vào trường hợp mà sử dụng dữ liệu cho phù hợp, tối ưu với hoàn cảnh"),
                 )
             ),
             Question( // câu 5
-                mainContent = QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/AQN-DNg2aZQkmx7-NWIowrSNk5OmNLCCogsLIbnKp9cMT2gZ-jqZdf69EiWkdRJ60PpswaKuvqfVFkLpTagFoErFKTZ6BiJVsW14maoruQ.mp4"),
+                mainContent = QuestionContent.AudioUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/GhitarAudio.mp3"),
                 extraContents = listOf(
-                    QuestionContent.AudioUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/GhitarAudio.mp3"),
-                    QuestionContent.Text("Video trên đã xảy ra hai hiện tượng dễ thấy nhất của I-ốt là hai hiên tượng nào?"),
+                    QuestionContent.Text("Phía trên là dữ liệu dạng âm thanh, audio phù hợp cho việc dạy học, luyên tập bài tập ngoại ngữ"),
                 ),
                 answers = listOf(
-                    AnswerOption.Text("Hiện tượng tan chảy và hóa hơi"),
-                    AnswerOption.Text("Hiện tượng thăng hoa và ngưng kết"),
-                    AnswerOption.Text("Hiện tượng bay hơi và ngưng tụ"),
-                    AnswerOption.Text("Hiện tượng nóng chảy và đông đặc")
+                    AnswerOption.Text("Đáp án A sai"),
+                    AnswerOption.Text("Đáp án B đúng"),
+                    AnswerOption.Text("Đáp án C sai"),
+                    AnswerOption.Text("Đáp án Đ đúng")
                 ),
                 correctAnswer = 1,
                 detailedCorrectAnswers = listOf(
-                    AnswerOption.Text("Clip ở phía trên là clip thăng hoa và ngưng kết của I-ốt. " +
-                            "Sự chuyển thể của I-ốt từ thể rắn sang thể hơi là hiện tượng thăng hoa, " +
-                            "còn từ thể hơi sang thể rắn là hiện tượng ngưng kết. " +
-                            "Hiện tượng thăng hoa và ngưng kết của I-ốt có thể xảy ra ở áp suất khí quyển thông thường"),
+                    AnswerOption.Text("Đây là phần giải thích cho đáp án, phần này có thể có dữ liệu dạng văn bản, hình ảnh, âm thanh...online hoặc offline"),
                 )
             ),
             Question(// câu 6
                 mainContent = QuestionContent.Text("Từ \"Xin chào\" trong tiếng trung được viết như thế nào"),
                 extraContents = listOf(
-                    QuestionContent.Text("Đáp án bằng chữ trung quốc giản thể, phồn thể hoăc là phiên âm đều được chấp nhận nhé"),
+                    QuestionContent.Text("Đáp án bằng chữ trung quốc giản thể, phồn thể hoăc là phiên âm đều được chấp nhận nhé. " +
+                            "Vì câu hỏi dạng tự luận, điện câu trả lời có thể có nhiều đáp án đúng để so sánh"),
                     QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/Tu%E1%BA%A5n.mp4"),
                 ),
                 correctTextAnswers = listOf(
                     AnswerOption.Text("你好"),
-                    AnswerOption.Text("Ní hăo"),
+                    AnswerOption.Text("Ni hao"),
                 ),
                 detailedCorrectAnswers = listOf(
-                    AnswerOption.Text("Phiên âm (pin yin) là \"Ní hăo\""),
+                    AnswerOption.Text("Phiên âm (pin yin) là \"Ni hao\"" ),
                     AnswerOption.Text("Giản thể và phồn thể đều là 你好"),
                 )
             ),
             Question(//câu10
                 mainContent = QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/rust.mp4"),
                 extraContents = listOf(
-                    QuestionContent.Text("Bài hát trên là bài dùng cho dữ liệu âm thanh lưu ở cloud, bài hát trên là bài hát của nước nào"),
+                    QuestionContent.Text("Ngôn ngữ lập trình Rust thỏa mãn được hai tính chất khó dung hợp tính năng của ngôn ngữ lập trình " +
+                            "là \"Nhanh\" và ... ?"),
                 ),
                 answers = listOf(
-                    AnswerOption.Text("Hàn Quốc"),
-                    AnswerOption.Text("Nhật Bản"),
-                    AnswerOption.Text("Trung Quốc"),
-                    AnswerOption.Text("Việt Nam"),
+                    AnswerOption.Text("An toàn"),
+                    AnswerOption.Text("Dễ biên dịch"),
+                    AnswerOption.Text("Đa dụng"),
+                    AnswerOption.Text("Dễ nâng cấp"),
                 ),
                 correctAnswer = 0
             ),
@@ -105,14 +107,14 @@ val quizQuestions1: Map<String, List<Question>> by lazy {
 }
 val quizContents1: Map<String, List<Question>> by lazy {
     mapOf(
-        "Bài kiểm tra các dạng dữ liệu bài tập" to listOf(
+        "Bài giới thiệu các dạng dữ liệu bài tập" to listOf(
             Question(
-                mainContent = QuestionContent.Text("Dạng text thông thường, ngay trong code phần mềm nhé"),
+                mainContent = QuestionContent.Text("Đây là dạng văn bản chuỗi (tring) thông thường, ngay trong code phần mềm nhé"),
                 answers = listOf(
-                    AnswerOption.Text("Dạng text đáp án sai"),
-                    AnswerOption.Text("Dạng text đáp án đúng"),
-                    AnswerOption.Text("Dạng text đáp án sai"),
-                    AnswerOption.Text("Dạng text đáp án sai")
+                    AnswerOption.Text("Dạng text trặc nghiệm đáp án sai câu A"),
+                    AnswerOption.Text("Dạng text trặc nghiệm đáp án đúng câu B"),
+                    AnswerOption.Text("Dạng text trặc nghiệm đáp án sai câu C"),
+                    AnswerOption.Text("Dạng text trặc nghiệm đáp án sai câu D")
                 ),
                 correctAnswer = 1 // Đáp án đúng là B
             ),
@@ -128,6 +130,10 @@ val quizContents1: Map<String, List<Question>> by lazy {
             ),
             Question(
                 mainContent = QuestionContent.ImageRes(Res.drawable.anhmau),
+                extraContents = listOf(
+                    QuestionContent.Text("Câu hỏi này thì phần câu hỏi phía trên và 4 đáp án dưới đây đều là hình ảnh " +
+                            "lấy từ tài nguyên hình ảnh ngay trong mã code, có thể làm offline không cần kết nối mạng."),
+                ),
                 answers = listOf(
                     AnswerOption.ImageRes(Res.drawable.anhmau),
                     AnswerOption.ImageRes(Res.drawable.anhmau),
@@ -136,65 +142,63 @@ val quizContents1: Map<String, List<Question>> by lazy {
                 ),
                 correctAnswer = 1 // Đáp án đúng là B
             ),
-            Question(//c4
-                mainContent = QuestionContent.TextUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/TXTTH/NH6C1.txt"),
+            Question(
+                mainContent = QuestionContent.TextUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/test%20v%C4%83n%20b%E1%BA%A3n%20nh%C3%A9.txt"),
                 extraContents = listOf(
-                    QuestionContent.ClipUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/I+%E1%BB%91t+th%C4%83ng+hoa.mp4"),
+                    QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/AQN-DNg2aZQkmx7-NWIowrSNk5OmNLCCogsLIbnKp9cMT2gZ-jqZdf69EiWkdRJ60PpswaKuvqfVFkLpTagFoErFKTZ6BiJVsW14maoruQ.mp4"),
                 ),
                 correctTextAnswers = listOf(
-                    AnswerOption.Text("你好"),
-                    AnswerOption.Text("Hè"),
+                    AnswerOption.Text("红楼梦"),
+                    AnswerOption.Text("Hồng lâu mộng"),
                 ),
                 detailedCorrectAnswers = listOf(
-                    AnswerOption.Text("你好"),
-                    AnswerOption.Text("Xuân"),
+                    AnswerOption.Text("Đây là phần lời giải chi tiêt, chú thích đáp án, thưởng xuất hiện với các câu khó, dạng dữ liệu có thể là văn bản, hình ảnh... âm thanh"),
+                    AnswerOption.Text("Dang dữ liệu có thể online, offline, tùy vào trường hợp mà sử dụng dữ liệu cho phù hợp, tối ưu với hoàn cảnh"),
                 )
             ),
             Question( // câu 5
-                mainContent = QuestionContent.ClipUrl("https://s3.ap-southeast-1.amazonaws.com/com.exam.quizapp/I+%E1%BB%91t+th%C4%83ng+hoa.mp4"),
+                mainContent = QuestionContent.AudioUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/GhitarAudio.mp3"),
                 extraContents = listOf(
-                    QuestionContent.AudioUrl("https://drive.google.com/uc?export=download&id=1fhUf0joDFAiGtg2ou3Mks0aD_6YQiHm4"),
-                    QuestionContent.Text("Video trên đã xảy ra hai hiện tượng dễ thấy nhất của I-ốt là hai hiên tượng nào?"),
+                    QuestionContent.Text("Phía trên là dữ liệu dạng âm thanh, audio phù hợp cho việc dạy học, luyên tập bài tập ngoại ngữ"),
                 ),
                 answers = listOf(
-                    AnswerOption.Text("Hiện tượng tan chảy và hóa hơi"),
-                    AnswerOption.Text("Hiện tượng thăng hoa và ngưng kết"),
-                    AnswerOption.Text("Hiện tượng bay hơi và ngưng tụ"),
-                    AnswerOption.Text("Hiện tượng nóng chảy và đông đặc")
+                    AnswerOption.Text("Đáp án A sai"),
+                    AnswerOption.Text("Đáp án B đúng"),
+                    AnswerOption.Text("Đáp án C sai"),
+                    AnswerOption.Text("Đáp án Đ đúng")
                 ),
                 correctAnswer = 1,
                 detailedCorrectAnswers = listOf(
-                    AnswerOption.Text("Clip ở phía trên là clip thăng hoa và ngưng kết của I-ốt. " +
-                            "Sự chuyển thể của I-ốt từ thể rắn sang thể hơi là hiện tượng thăng hoa, " +
-                            "còn từ thể hơi sang thể rắn là hiện tượng ngưng kết. " +
-                            "Hiện tượng thăng hoa và ngưng kết của I-ốt có thể xảy ra ở áp suất khí quyển thông thường"),
+                    AnswerOption.Text("Đây là phần giải thích cho đáp án, phần này có thể có dữ liệu dạng văn bản, hình ảnh, âm thanh...online hoặc offline"),
                 )
             ),
             Question(// câu 6
                 mainContent = QuestionContent.Text("Từ \"Xin chào\" trong tiếng trung được viết như thế nào"),
                 extraContents = listOf(
-                    QuestionContent.Text("Đáp án bằng chữ trung quốc giản thể, phồn thể hoăc là phiên âm đều được chấp nhận nhé"),
-                    QuestionContent.ImageRes(Res.drawable.anhmau),
+                    QuestionContent.Text("Đáp án bằng chữ trung quốc giản thể, phồn thể hoăc là phiên âm đều được chấp nhận nhé. " +
+                            "Vì câu hỏi dạng tự luận, điện câu trả lời có thể có nhiều đáp án đúng để so sánh"),
+                    QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/Tu%E1%BA%A5n.mp4"),
                 ),
                 correctTextAnswers = listOf(
                     AnswerOption.Text("你好"),
-                    AnswerOption.Text("Ní hăo"),
+                    AnswerOption.Text("Ni hao"),
                 ),
                 detailedCorrectAnswers = listOf(
-                    AnswerOption.Text("Phiên âm (pin yin) là \"Ní hăo\""),
+                    AnswerOption.Text("Phiên âm (pin yin) là \"Ni hao\"" ),
                     AnswerOption.Text("Giản thể và phồn thể đều là 你好"),
                 )
             ),
             Question(//câu10
-                mainContent = QuestionContent.AudioUrl("https://drive.google.com/uc?export=download&id=1fhUf0joDFAiGtg2ou3Mks0aD_6YQiHm4"),
+                mainContent = QuestionContent.ClipUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/rust.mp4"),
                 extraContents = listOf(
-                    QuestionContent.Text("Bài hát trên là bài dùng cho dữ liệu âm thanh lưu ở cloud, bài hát trên là bài hát của nước nào"),
+                    QuestionContent.Text("Ngôn ngữ lập trình Rust thỏa mãn được hai tính chất khó dung hợp tính năng của ngôn ngữ lập trình " +
+                            "là \"Nhanh\" và ... ?"),
                 ),
                 answers = listOf(
-                    AnswerOption.Text("Hàn Quốc"),
-                    AnswerOption.Text("Nhật Bản"),
-                    AnswerOption.Text("Trung Quốc"),
-                    AnswerOption.Text("Việt Nam"),
+                    AnswerOption.Text("An toàn"),
+                    AnswerOption.Text("Dễ biên dịch"),
+                    AnswerOption.Text("Đa dụng"),
+                    AnswerOption.Text("Dễ nâng cấp"),
                 ),
                 correctAnswer = 0
             ),
