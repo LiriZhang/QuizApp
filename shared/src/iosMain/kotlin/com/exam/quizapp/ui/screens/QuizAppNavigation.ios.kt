@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.exam.quizapp.viewmodel.QuizViewModel
 import com.exam.quizapp.viewmodel.ResultViewModel
-import com.exam.quizapp.db.initQuizDatabase
 import com.exam.quizapp.platform.*
 
 sealed interface IosScreen {
@@ -33,13 +32,6 @@ actual fun QuizApp(
     viewModel: QuizViewModel,
     onQuizCompleted: () -> Unit
 ) {
-    LaunchedEffect(Unit) {
-        try {
-            initQuizDatabase()
-        } catch (e: Throwable) {
-            println("Lỗi khởi tạo DB: ${e.message}")
-        }
-    }
     var currentScreen by remember {
         mutableStateOf<IosScreen>(if (isUserLoggedIn()) IosScreen.TheoryAndExercise else IosScreen.Login)
     }

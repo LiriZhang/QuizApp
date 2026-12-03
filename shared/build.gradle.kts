@@ -1,5 +1,7 @@
+@file:OptIn(ExperimentalWasmDsl::class)
+
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
     alias(libs.plugins.jetbrains.kotlin.multiplatform)
@@ -7,7 +9,6 @@ plugins {
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
-    id("com.google.devtools.ksp") version "2.3.6"
     //id("org.jetbrains.kotlin.native.cocoapods")
 }
 
@@ -41,6 +42,15 @@ kotlin {
         }
     }
 
+    wasmJs {
+        browser {
+            commonWebpackConfig {
+                outputFileName = "quizapp.js"
+            }
+        }
+        binaries.executable()
+    }
+
     sourceSets {
         val iosArm64Main by getting {
             kotlin.srcDir("build/generated/ksp/iosArm64/iosArm64Main/kotlin")
@@ -72,9 +82,6 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.kotlinx.serialization.json)
-            implementation(libs.androidx.room.runtime)
-            implementation(libs.androidx.room.common)
-            implementation("androidx.sqlite:sqlite-bundled:2.7.1")
         }
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)
@@ -83,28 +90,15 @@ kotlin {
             implementation(libs.media3.exoplayer)
             implementation(libs.media3.ui)
             implementation(libs.google.admob)
-            implementation(libs.androidx.room.runtime)
-            implementation(libs.androidx.room.ktx)
             implementation(libs.ktor.client.okhttp)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }
-    }
-}
-
-dependencies {
-    "kspAndroid"(libs.room.compiler)
-    "kspIosArm64"(libs.room.compiler)
-    "kspIosSimulatorArm64"(libs.room.compiler)
-}
-
-tasks.withType<KotlinCompilationTask<*>>().configureEach {
-    if (name.contains("Ios")) {
-        val targetName = name.removePrefix("compile").removeSuffix("Kotlin")
-        val kspTask = tasks.findByName("ksp$targetName")
-        if (kspTask != null) {
-            dependsOn(kspTask)
+        val wasmJsMain by getting {
+            dependencies {
+                implementation(libs.ktor.client.js)
+            }
         }
     }
 }

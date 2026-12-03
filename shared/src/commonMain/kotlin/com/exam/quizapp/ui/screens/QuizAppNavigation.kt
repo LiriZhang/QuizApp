@@ -2167,9 +2167,9 @@ fun ResultScreen(
                                     val json = Json.parseToJsonElement(responseText).jsonObject
                                     val status = json["status"]?.jsonPrimitive?.content ?: "error"
                                     val msg = json["message"]?.jsonPrimitive?.content ?: "Lỗi"
-                                    submitDialogMessage = if (status == "success") "Lưu máy & Nộp bài Google Drive thành công!" else msg
+                                    submitDialogMessage = if (status == "success") "Nộp bài Google Drive thành công!" else msg
                                 } catch (e: Exception) {
-                                    submitDialogMessage = "Đã lưu máy nhưng nộp Drive thất bại: ${e.message}"
+                                    submitDialogMessage = "Nộp bài Google Drive thất bại: ${e.message}"
                                 } finally {
                                     isSubmitting = false
                                 }

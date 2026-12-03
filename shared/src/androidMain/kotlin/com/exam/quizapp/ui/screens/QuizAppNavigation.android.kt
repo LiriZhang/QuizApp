@@ -9,7 +9,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.exam.quizapp.db.*
 import com.exam.quizapp.viewmodel.*
 import com.exam.quizapp.platform.*
 
@@ -18,13 +17,6 @@ actual fun QuizApp(
     viewModel: QuizViewModel,
     onQuizCompleted: () -> Unit
 ) {
-    LaunchedEffect(Unit) {
-        try {
-            initQuizDatabase()
-        } catch (e: Exception) {
-            println("Lỗi khởi tạo DB: ${e.message}")
-        }
-    }
     val navController = rememberNavController()
     val resultViewModel: ResultViewModel = viewModel()
     val startDestination = if (isUserLoggedIn()) "theory_and_exercise" else "login"

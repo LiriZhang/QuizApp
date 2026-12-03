@@ -177,9 +177,10 @@ fun TheoryAndExerciseScreen(
                 }
             }
 
-            // 3. Nút Bài Đã Lưu
+            // 3. Nút Bài Đã Lưu (Nút trống, không trỏ đi đâu cả)
             OutlinedButton(
-                onClick = { onSavedResultsSelected() },
+                //onClick = { onSavedResultsSelected() },
+                onClick = { /* Nút trống, không trỏ đi đâu cả */ },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 5.dp)
