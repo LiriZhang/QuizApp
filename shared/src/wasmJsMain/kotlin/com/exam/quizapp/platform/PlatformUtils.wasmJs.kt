@@ -91,7 +91,7 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
         DisposableEffect(videoUrl) {
             val element = window.document.createElement("div").apply {
                 id = uniqueId
-                setAttribute("style", "position: fixed; z-index: 9999; background: black; display: flex; align-items: center; justify-content: center;")
+                setAttribute("style", "position: absolute; z-index: 10; background: black; display: flex; align-items: center; justify-content: center; overflow: hidden;")
                 if (videoUrl.contains("youtube.com") || videoUrl.contains("youtu.be") || videoUrl.contains("embed")) {
                     val videoId = when {
                         videoUrl.contains("watch?v=") -> videoUrl.substringAfter("watch?v=").substringBefore("&")
@@ -99,9 +99,11 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
                         videoUrl.contains("/embed/") -> videoUrl.substringAfter("/embed/").substringBefore("?")
                         else -> videoUrl
                     }
-                    innerHTML = """<iframe src="https://www.youtube.com/embed/$videoId" style="width:100%; height:100%; border:none;" allowfullscreen></iframe>"""
+                    // Thêm playsinline=1 để hỗ trợ trình duyệt di động (đặc biệt là Safari/iOS)
+                    innerHTML = """<iframe src="https://www.youtube.com/embed/$videoId?playsinline=1" style="width:100%; height:100%; border:none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>"""
                 } else {
-                    innerHTML = """<video src="$videoUrl" controls style="width:100%; height:100%; object-fit:contain;"></video>"""
+                    // Thêm playsinline và webkit-playsinline để tránh bị màn hình đen hoặc bắt buộc fullscreen trên iOS/Android
+                    innerHTML = """<video src="$videoUrl" controls playsinline webkit-playsinline style="width:100%; height:100%; object-fit:contain; background:black;"></video>"""
                 }
             }
             window.document.body?.appendChild(element)
@@ -115,7 +117,7 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
             layoutCoords?.let { coords ->
                 val bounds = coords.boundsInWindow()
                 val el = window.document.getElementById(uniqueId)
-                el?.setAttribute("style", "position: fixed; left: ${bounds.left}px; top: ${bounds.top}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 9999; background: black;")
+                el?.setAttribute("style", "position: absolute; left: ${bounds.left}px; top: ${bounds.top}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 10; background: black; max-height: 250px;")
             }
         }
     }
@@ -139,7 +141,7 @@ actual fun PlatformAudioPlayer(audioUrl: String, modifier: Modifier) {
         DisposableEffect(audioUrl) {
             val element = window.document.createElement("div").apply {
                 id = uniqueId
-                setAttribute("style", "position: fixed; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 5px; background: #f1f3f4; border-radius: 4px;")
+                setAttribute("style", "position: absolute; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 5px; background: #f1f3f4; border-radius: 4px;")
                 innerHTML = """<audio src="$audioUrl" controls style="width:100%; height:40px;"></audio>"""
             }
             window.document.body?.appendChild(element)
@@ -153,7 +155,7 @@ actual fun PlatformAudioPlayer(audioUrl: String, modifier: Modifier) {
             layoutCoords?.let { coords ->
                 val bounds = coords.boundsInWindow()
                 val el = window.document.getElementById(uniqueId)
-                el?.setAttribute("style", "position: fixed; left: ${bounds.left}px; top: ${bounds.top}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 9999; display: flex; align-items: center; justify-content: center; background: #f1f3f4; border-radius: 4px;")
+                el?.setAttribute("style", "position: fixed; left: ${bounds.left}px; top: ${bounds.top}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 10; display: flex; align-items: center; justify-content: center; background: #f1f3f4; border-radius: 4px;")
             }
         }
     }
