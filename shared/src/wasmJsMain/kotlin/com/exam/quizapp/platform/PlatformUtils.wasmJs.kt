@@ -6,11 +6,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.browser.window
-import com.exam.quizapp.shared.resources.Res
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material3.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
@@ -131,6 +134,10 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
 @Composable
 actual fun PlatformAudioPlayer(audioUrl: String, modifier: Modifier) {
     var isPlaying by remember(audioUrl) { mutableStateOf(false) }
+    var currentSpeed by remember(audioUrl) { mutableFloatStateOf(1.0f) }
+    var progress by remember(audioUrl) { mutableFloatStateOf(0f) }
+    var durationMs by remember(audioUrl) { mutableLongStateOf(0L) }
+    var currentPositionMs by remember(audioUrl) { mutableLongStateOf(0L) }
 
     val audioElement = remember(audioUrl) {
         window.document.createElement("audio").unsafeCast<HTMLAudioElement>().apply {
@@ -139,34 +146,148 @@ actual fun PlatformAudioPlayer(audioUrl: String, modifier: Modifier) {
         }
     }
 
-    DisposableEffect(audioUrl) {
+    DisposableEffect(audioElement) {
+        val timeUpdateHandler: (Event) -> Unit = {
+            if (!audioElement.paused) {
+                currentPositionMs = (audioElement.currentTime * 1000).toLong()
+                if (!audioElement.duration.isNaN() && audioElement.duration > 0) {
+                    durationMs = (audioElement.duration * 1000).toLong()
+                    progress = (currentPositionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+                }
+            }
+        }
+        val endedHandler: (Event) -> Unit = {
+            isPlaying = false
+            progress = 1f
+            currentPositionMs = durationMs
+        }
+        audioElement.addEventListener("timeupdate", timeUpdateHandler)
+        audioElement.addEventListener("ended", endedHandler)
+
         onDispose {
+            audioElement.removeEventListener("timeupdate", timeUpdateHandler)
+            audioElement.removeEventListener("ended", endedHandler)
             audioElement.pause()
             audioElement.currentTime = 0.0
         }
     }
 
-    Box(
+    val speeds = listOf(0.8f, 1.0f, 1.25f, 1.5f)
+
+    Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(60.dp)
-            .background(Color(0xFFEFEFEF)),
-        contentAlignment = Alignment.Center
+            .padding(vertical = 4.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 3.dp,
+        shadowElevation = 1.dp
     ) {
-        Button(
-            onClick = {
-                if (isPlaying) {
-                    audioElement.pause()
-                    isPlaying = false
-                } else {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // Nút Play / Pause
+            IconButton(
+                onClick = {
+                    if (isPlaying) {
+                        audioElement.pause()
+                        isPlaying = false
+                    } else {
+                        audioElement.play()
+                        isPlaying = true
+                    }
+                },
+                modifier = Modifier.size(40.dp)
+            ) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+
+            // Nút Replay
+            IconButton(
+                onClick = {
+                    audioElement.currentTime = 0.0
                     audioElement.play()
                     isPlaying = true
+                },
+                modifier = Modifier.size(36.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Replay,
+                    contentDescription = "Replay",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            // Thanh tiến trình & thời gian phát
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.outlineVariant
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = formatAudioTime(currentPositionMs),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = formatAudioTime(durationMs),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
-        ) {
-            Text(if (isPlaying) "⏸ Dừng phát âm thanh" else "▶ Phát âm thanh (Audio)")
+
+            // Nút điều chỉnh tốc độ
+            Surface(
+                onClick = {
+                    val currentIndex = speeds.indexOf(currentSpeed)
+                    val nextIndex = (if (currentIndex != -1) currentIndex + 1 else 0) % speeds.size
+                    val nextSpeed = speeds[nextIndex]
+                    currentSpeed = nextSpeed
+                    audioElement.playbackRate = nextSpeed.toDouble()
+                },
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.padding(start = 2.dp)
+            ) {
+                Text(
+                    text = "${if (currentSpeed % 1.0f == 0f) currentSpeed.toInt().toString() else currentSpeed.toString()}x",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                )
+            }
         }
     }
+}
+
+private fun formatAudioTime(millis: Long): String {
+    val totalSeconds = (millis / 1000).coerceAtLeast(0)
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
 }
 
 @Composable
