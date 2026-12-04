@@ -108,7 +108,7 @@ val quizQuestions1: Map<String, List<Question>> by lazy {
 val quizContents1: Map<String, List<Question>> by lazy {
     mapOf(
         "Bài giới thiệu các dạng dữ liệu bài tập" to listOf(
-            Question(
+            Question( //1
                 mainContent = QuestionContent.Text("Đây là dạng văn bản chuỗi (tring) thông thường, ngay trong code phần mềm nhé"),
                 answers = listOf(
                     AnswerOption.Text("Dạng text trặc nghiệm đáp án sai câu A"),
@@ -118,7 +118,7 @@ val quizContents1: Map<String, List<Question>> by lazy {
                 ),
                 correctAnswer = 1 // Đáp án đúng là B
             ),
-            Question(
+            Question( //2
                 mainContent = QuestionContent.TextRes(Res.string.test_res_string),
                 answers = listOf(
                     AnswerOption.TextRes(Res.string.test_res_string_dap_an1),
@@ -128,7 +128,7 @@ val quizContents1: Map<String, List<Question>> by lazy {
                 ),
                 correctAnswer = 1 // Đáp án đúng là B
             ),
-            Question(
+            Question( //3
                 mainContent = QuestionContent.ImageRes(Res.drawable.anhmau),
                 extraContents = listOf(
                     QuestionContent.Text("Câu hỏi này thì phần câu hỏi phía trên và 4 đáp án dưới đây đều là hình ảnh " +
@@ -141,6 +141,28 @@ val quizContents1: Map<String, List<Question>> by lazy {
                     AnswerOption.ImageRes(Res.drawable.test_res_ima),
                 ),
                 correctAnswer = 1 // Đáp án đúng là B
+            ),
+            Question(
+                mainContent = QuestionContent.Text("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/test%20v%C4%83n%20b%E1%BA%A3n%20nh%C3%A9.txt"),
+                correctTextAnswers = listOf(
+                    AnswerOption.Text("红楼梦"),
+                    AnswerOption.Text("Hồng lâu mộng"),
+                ),
+                detailedCorrectAnswers = listOf(
+                    AnswerOption.Text("Đây là phần lời giải chi tiêt, chú thích đáp án, thưởng xuất hiện với các câu khó, dạng dữ liệu có thể là văn bản, hình ảnh... âm thanh"),
+                    AnswerOption.Text("Dang dữ liệu có thể online, offline, tùy vào trường hợp mà sử dụng dữ liệu cho phù hợp, tối ưu với hoàn cảnh"),
+                )
+            ),
+            Question(
+                mainContent = QuestionContent.TextUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/test%20v%C4%83n%20b%E1%BA%A3n%20nh%C3%A9.txt"),
+                correctTextAnswers = listOf(
+                    AnswerOption.Text("红楼梦"),
+                    AnswerOption.Text("Hồng lâu mộng"),
+                ),
+                detailedCorrectAnswers = listOf(
+                    AnswerOption.Text("Đây là phần lời giải chi tiêt, chú thích đáp án, thưởng xuất hiện với các câu khó, dạng dữ liệu có thể là văn bản, hình ảnh... âm thanh"),
+                    AnswerOption.Text("Dang dữ liệu có thể online, offline, tùy vào trường hợp mà sử dụng dữ liệu cho phù hợp, tối ưu với hoàn cảnh"),
+                )
             ),
             Question(
                 mainContent = QuestionContent.TextUrl("https://pub-7d2e028cc75e44fa97b0149a76a0b459.r2.dev/test%20v%C4%83n%20b%E1%BA%A3n%20nh%C3%A9.txt"),

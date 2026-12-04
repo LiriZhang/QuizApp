@@ -424,6 +424,10 @@ fun LessonSelectionScreen(
     val quizzes = when (chapter) {
         "VẬT LÍ NHIỆT" -> listOf(
             "Bài giới thiệu các dạng dữ liệu bài tập",
+            "Bài kiểm tra dữ liệu video",
+            "Kiểm tra dữ liệu audio",
+            "Kiểm tra hình ảnh url",
+            "Lực từ tác dụng lên dây dẫn mang dòng điện (lý thuyết)"
         )
         "ÔN TẬP CHƯƠNG I" -> listOf (
             "Bài kiểm tra 1.1","Bài kiểm tra 1.2","Bài kiểm tra 1.3",
