@@ -207,6 +207,38 @@ class StudentSubmissionsRepository {
             }
         }
     }
+
+    suspend fun getMySubmissions(
+        phone: String,
+        studentScriptUrl: String = "https://script.google.com/macros/s/AKfycbzFX2mHQAzaIq4vBYbIXMr8-JQlRC9_OmM7mtk7VK96rcSaa0m1yaiCX6fw8lV3KAXY/exec"
+    ): DriveFilesResponse = withContext(Dispatchers.Default) {
+        val encodedPhone = buildString {
+            for (c in phone.trim()) {
+                if (c.isLetterOrDigit() || c in "-_.~") append(c)
+                else {
+                    val hex = c.code.toString(16).uppercase()
+                    append("%")
+                    if (hex.length < 2) append("0")
+                    append(hex)
+                }
+            }
+        }
+        val url = if (studentScriptUrl.contains("?")) {
+            "$studentScriptUrl&action=getMySubmissions&phone=$encodedPhone"
+        } else {
+            "$studentScriptUrl?action=getMySubmissions&phone=$encodedPhone"
+        }
+        val response = fetchTextFromUrl3(url)
+        if (response.isBlank() || response.contains("NETWORK ERROR") || !response.trim().startsWith("{")) {
+            DriveFilesResponse(status = "error", message = "Lỗi kết nối hoặc phản hồi không hợp lệ từ máy chủ.")
+        } else {
+            try {
+                json.decodeFromString<DriveFilesResponse>(response)
+            } catch (e: Exception) {
+                DriveFilesResponse(status = "error", message = "Lỗi phân tích dữ liệu: ${e.message}")
+            }
+        }
+    }
 }
 
 data class ParsedSubmission(

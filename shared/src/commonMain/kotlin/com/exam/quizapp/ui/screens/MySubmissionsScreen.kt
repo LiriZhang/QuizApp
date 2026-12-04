@@ -51,27 +51,12 @@ fun MySubmissionsScreen(
 
         try {
             val response = withContext(Dispatchers.Main) {
-                repository.getStudents()
+                repository.getMySubmissions(loggedInPhone)
             }
             if (response.status == "success") {
-                val myFolder = response.students.firstOrNull { student ->
-                    val cleanStudentPhone = student.phone.trim()
-                    val cleanLoggedIn = loggedInPhone.trim()
-                    cleanStudentPhone.isNotEmpty() && cleanLoggedIn.isNotEmpty() &&
-                        (cleanStudentPhone == cleanLoggedIn || cleanStudentPhone.contains(cleanLoggedIn) || cleanLoggedIn.contains(cleanStudentPhone))
-                }
-                if (myFolder != null) {
-                    val filesResponse = repository.getStudentFiles(myFolder.folderId)
-                    if (filesResponse.status == "success") {
-                        filesList = filesResponse.files
-                    } else {
-                        errorMessage = filesResponse.message ?: "Không thể tải danh sách bài đã nộp."
-                    }
-                } else {
-                    errorMessage = "Chưa tìm thấy dữ liệu bài nộp nào cho số điện thoại này ($loggedInPhone)."
-                }
+                filesList = response.files
             } else {
-                errorMessage = response.message ?: "Không thể kết nối máy chủ."
+                errorMessage = response.message ?: "Chưa có bài nộp nào trên hệ thống."
             }
         } catch (e: Exception) {
             errorMessage = "Lỗi kết nối: ${e.message}"
