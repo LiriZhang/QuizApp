@@ -20,6 +20,7 @@ sealed interface WebScreen {
     data class TheoryLessonSelection(val chapter: String) : WebScreen
     data class TheoryReview(val quiz: String) : WebScreen
     object StudentSubmissions : WebScreen
+    data class Result(val score: Int, val totalQuestions: Int, val quizName: String) : WebScreen
 }
 
 @Composable
@@ -126,6 +127,9 @@ actual fun QuizApp(
                         }
 
                         viewModel.selectAnswer(answerIndex)
+                        if (viewModel.showResult) {
+                            currentScreen = WebScreen.Result(viewModel.score, questions.size, viewModel.selectedLesson ?: "")
+                        }
                     },
                     onTextAnswerSubmitted = { userInput, isCorrect ->
                         viewModel.submitTextAnswer(userInput, isCorrect)
@@ -133,6 +137,10 @@ actual fun QuizApp(
 
                         if (!isCorrect) {
                             triggerVibration()
+                        }
+
+                        if (viewModel.showResult) {
+                            currentScreen = WebScreen.Result(viewModel.score, questions.size, viewModel.selectedLesson ?: "")
                         }
                     },
                     onBackQuestion = {
@@ -159,12 +167,57 @@ actual fun QuizApp(
                 }
             }
         }
+        is WebScreen.Result -> {
+            ResultScreen(
+                score = screen.score,
+                totalQuestions = screen.totalQuestions,
+                history = viewModel.history,
+                quizName = screen.quizName,
+                onBackTest = {
+                    playVoice(isCorrect = false)
+                    viewModel.resetTest()
+                    currentScreen = WebScreen.Question(viewModel.selectedLesson ?: "")
+                },
+                onBackTest2 = {
+                    playVoice(isCorrect = false)
+                    viewModel.resetTest()
+                    currentScreen = WebScreen.Question(screen.quizName)
+                },
+                onSaveResult = {
+                    // Trên web không dùng DB cục bộ
+                },
+                onHomePage = {
+                    playVoice(isCorrect = false)
+                    currentScreen = WebScreen.ChapterSelection
+                },
+                onQuizReviewSelected = {
+                    playVoice(isCorrect = true)
+                    currentScreen = WebScreen.ReviewQuiz(screen.quizName)
+                },
+                onQuizReviewSelected2 = {
+                    playVoice(isCorrect = true)
+                    viewModel.selectLesson(screen.quizName)
+                    currentScreen = WebScreen.ReviewQuiz(screen.quizName)
+                },
+                onBackQuiz = {
+                    playVoice(isCorrect = false)
+                    viewModel.resetLesson()
+                    currentScreen = WebScreen.LessonSelection(viewModel.selectedChapter ?: "")
+                }
+            )
+        }
         is WebScreen.AllQuestions -> {
             viewModel.selectLesson(screen.quiz)
             AllQuestionsScreen(
                 questions = viewModel.questions,
                 quizName = viewModel.selectedLesson ?: screen.quiz,
-                onSubmitQuiz = { _, _ -> },
+                onSubmitQuiz = { calculatedScore, calculatedHistory ->
+                    viewModel.score = calculatedScore
+                    viewModel.history = calculatedHistory
+                    viewModel.showResult = true
+                    currentScreen = WebScreen.Result(viewModel.score, viewModel.questions.size, viewModel.selectedLesson ?: "")
+                    onQuizCompleted()
+                },
                 onHomePage = {
                     playVoice(isCorrect = false)
                     viewModel.goToHome()
@@ -236,6 +289,7 @@ actual fun QuizApp(
                 },
                 onBack = {
                     playVoice(isCorrect = false)
+                    viewModel.goToHome()
                     currentScreen = WebScreen.TheoryLessonSelection(viewModel.selectedChapter ?: "")
                 },
                 onStartQuiz = {
