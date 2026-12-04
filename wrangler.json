@@ -1,7 +1,7 @@
 
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "quizapp-web",
+  "name": "quizapp",
   "compatibility_date": "2026-12-04",
   "assets": {
     "directory": "./shared/build/dist/wasmJs/productionExecutable",
