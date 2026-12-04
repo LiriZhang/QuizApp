@@ -78,15 +78,46 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
     var isPlayingModal by remember(videoUrl) { mutableStateOf(false) }
     val uniqueId = remember(videoUrl) { "video_modal_${Random.nextLong()}" }
 
-    Box(
+    Surface(
+        onClick = { isPlayingModal = true },
         modifier = modifier
             .fillMaxWidth()
             .height(200.dp)
-            .background(Color.Black),
-        contentAlignment = Alignment.Center
+            .padding(vertical = 4.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        tonalElevation = 2.dp
     ) {
-        Button(onClick = { isPlayingModal = true }) {
-            Text("▶ Phát Video (Xem toàn màn hình)")
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(56.dp),
+                    shadowElevation = 4.dp
+                ) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = "Play Video",
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = "Nhấn để phát video bài giảng",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         if (isPlayingModal) {
