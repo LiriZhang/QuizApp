@@ -99,11 +99,11 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
                         videoUrl.contains("/embed/") -> videoUrl.substringAfter("/embed/").substringBefore("?")
                         else -> videoUrl
                     }
-                    // Thêm playsinline=1 để hỗ trợ trình duyệt di động (đặc biệt là Safari/iOS)
-                    innerHTML = """<iframe src="https://www.youtube.com/embed/$videoId?playsinline=1" style="width:100%; height:100%; border:none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>"""
+                    // Sử dụng object-fit: cover / 100% để lấp đầy khung hình không bị viền đen 2 bên
+                    innerHTML = """<iframe src="https://www.youtube.com/embed/$videoId?playsinline=1" style="width:100%; height:100%; border:none; object-fit:cover;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>"""
                 } else {
-                    // Thêm playsinline và webkit-playsinline để tránh bị màn hình đen hoặc bắt buộc fullscreen trên iOS/Android
-                    innerHTML = """<video src="$videoUrl" controls playsinline webkit-playsinline style="width:100%; height:100%; object-fit:contain; background:black;"></video>"""
+                    // Dùng object-fit: cover để lấp đầy khung hình, không bị viền đen 2 bên trên mobile
+                    innerHTML = """<video src="$videoUrl" controls playsinline webkit-playsinline style="width:100%; height:100%; object-fit:cover; background:black;"></video>"""
                 }
             }
             window.document.body?.appendChild(element)
@@ -117,7 +117,7 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
             layoutCoords?.let { coords ->
                 val bounds = coords.boundsInWindow()
                 val el = window.document.getElementById(uniqueId)
-                el?.setAttribute("style", "position: absolute; left: ${bounds.left}px; top: ${bounds.top}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 10; background: black; max-height: 250px;")
+                el?.setAttribute("style", "position: absolute; left: ${bounds.left}px; top: ${bounds.top}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 10; background: black; overflow: hidden;")
             }
         }
     }
@@ -155,7 +155,7 @@ actual fun PlatformAudioPlayer(audioUrl: String, modifier: Modifier) {
             layoutCoords?.let { coords ->
                 val bounds = coords.boundsInWindow()
                 val el = window.document.getElementById(uniqueId)
-                el?.setAttribute("style", "position: fixed; left: ${bounds.left}px; top: ${bounds.top}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 10; display: flex; align-items: center; justify-content: center; background: #f1f3f4; border-radius: 4px;")
+                el?.setAttribute("style", "position: absolute; left: ${bounds.left}px; top: ${bounds.top}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 10; display: flex; align-items: center; justify-content: center; background: #f1f3f4; border-radius: 4px;")
             }
         }
     }
