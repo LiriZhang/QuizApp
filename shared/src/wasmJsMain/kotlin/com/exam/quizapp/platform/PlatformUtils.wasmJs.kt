@@ -3,6 +3,9 @@ package com.exam.quizapp.platform
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.browser.window
@@ -132,24 +135,39 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
 
 @Composable
 actual fun PlatformAudioPlayer(audioUrl: String, modifier: Modifier) {
+    val uniqueId = remember(audioUrl) { "audio_embed_${Random.nextLong()}" }
+    var layoutCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(60.dp)
-            .background(Color.LightGray),
+            .background(Color.LightGray)
+            .onGloballyPositioned { coords ->
+                layoutCoords = coords
+            },
         contentAlignment = Alignment.Center
     ) {
-        val uniqueId = remember(audioUrl) { "audio_modal_${Random.nextLong()}" }
         DisposableEffect(audioUrl) {
             val element = window.document.createElement("div").apply {
                 id = uniqueId
-                setAttribute("style", "width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 5px;")
-                innerHTML = """<audio src="$audioUrl" controls style="width:100%; height:40px;"></audio>"""
+                setAttribute("style", "position: absolute; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 5px; background: #f1f3f4; border-radius: 4px;")
+                innerHTML = """<audio src="$audioUrl" controls playsinline webkit-playsinline style="width:100%; height:40px;"></audio>"""
             }
             window.document.body?.appendChild(element)
 
             onDispose {
                 window.document.getElementById(uniqueId)?.remove()
+            }
+        }
+
+        LaunchedEffect(layoutCoords) {
+            layoutCoords?.let { coords ->
+                val bounds = coords.boundsInWindow()
+                val scrollX = window.scrollX
+                val scrollY = window.scrollY
+                val el = window.document.getElementById(uniqueId)
+                el?.setAttribute("style", "position: absolute; left: ${bounds.left + scrollX}px; top: ${bounds.top + scrollY}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 10; display: flex; align-items: center; justify-content: center; background: #f1f3f4; border-radius: 4px;")
             }
         }
     }
