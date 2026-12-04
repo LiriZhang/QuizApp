@@ -54,7 +54,12 @@ fun MySubmissionsScreen(
                 repository.getStudents()
             }
             if (response.status == "success") {
-                val myFolder = response.students.firstOrNull { it.phone.trim() == loggedInPhone }
+                val myFolder = response.students.firstOrNull { student ->
+                    val cleanStudentPhone = student.phone.trim()
+                    val cleanLoggedIn = loggedInPhone.trim()
+                    cleanStudentPhone.isNotEmpty() && cleanLoggedIn.isNotEmpty() &&
+                        (cleanStudentPhone == cleanLoggedIn || cleanStudentPhone.contains(cleanLoggedIn) || cleanLoggedIn.contains(cleanStudentPhone))
+                }
                 if (myFolder != null) {
                     val filesResponse = repository.getStudentFiles(myFolder.folderId)
                     if (filesResponse.status == "success") {
