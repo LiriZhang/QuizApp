@@ -115,7 +115,7 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = "Nhấn để phát video bài giảng",
+                    text = "PLAY VIDEO",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
