@@ -733,6 +733,7 @@ private val TEACHER_STUDENT_PERMISSIONS: Map<String, Set<String>> = mapOf(
 @Composable
 fun StudentSubmissionsScreen(
     onBack: () -> Unit,
+    filterPhone: String? = null,
     teacherPermissionScriptUrl: String = "https://script.google.com/macros/s/AKfycbx-UnlGqMGtKJ6UbglpRl9TlI6MX8dSnBTLUjnG4IpKEjAVy8KiATdUMtC6wImBEkzA/exec"
 ) {
     val isToolbarVisible = remember { mutableStateOf(true) }
@@ -811,35 +812,44 @@ fun StudentSubmissionsScreen(
 
             if (response.status == "success") {
                 val allStudents = response.students
-                val loggedInTeacherPhone = getLoggedInPhone().trim()
+                val cleanFilterPhone = filterPhone?.trim() ?: ""
 
-                // 1. Kiểm tra danh sách phân quyền động từ Google Sheet
-                val permissionResponse = if (teacherPermissionScriptUrl.isNotBlank()) {
-                    repository.getTeacherPermissions(loggedInTeacherPhone, teacherPermissionScriptUrl)
+                if (cleanFilterPhone.isNotEmpty()) {
+                    studentsList = allStudents.filter { student ->
+                        val cleanStudentPhone = student.phone.trim()
+                        cleanStudentPhone == cleanFilterPhone || cleanStudentPhone.contains(cleanFilterPhone) || cleanFilterPhone.contains(cleanStudentPhone)
+                    }
+                    selectedStudent = studentsList.firstOrNull()
                 } else {
-                    TeacherPermissionResponse(status = "error")
-                }
+                    val loggedInTeacherPhone = getLoggedInPhone().trim()
+                    // 1. Kiểm tra danh sách phân quyền động từ Google Sheet
+                    val permissionResponse = if (teacherPermissionScriptUrl.isNotBlank()) {
+                        repository.getTeacherPermissions(loggedInTeacherPhone, teacherPermissionScriptUrl)
+                    } else {
+                        TeacherPermissionResponse(status = "error")
+                    }
 
-                val allowedStudentPhones: Set<String>? = when {
-                    permissionResponse.status == "success" && permissionResponse.isRestricted -> {
-                        permissionResponse.allowedStudents.map { it.trim() }.toSet()
+                    val allowedStudentPhones: Set<String>? = when {
+                        permissionResponse.status == "success" && permissionResponse.isRestricted -> {
+                            permissionResponse.allowedStudents.map { it.trim() }.toSet()
+                        }
+                        permissionResponse.status == "success" && !permissionResponse.isRestricted -> {
+                            null // Không bị phân quyền giới hạn -> Được quyền xem tất cả học sinh
+                        }
+                        else -> {
+                            // Nếu không kết nối được Google Sheet phân quyền -> Dùng danh sách mã code dự phòng (Hardcoded Fallback)
+                            TEACHER_STUDENT_PERMISSIONS[loggedInTeacherPhone]
+                        }
                     }
-                    permissionResponse.status == "success" && !permissionResponse.isRestricted -> {
-                        null // Không bị phân quyền giới hạn -> Được quyền xem tất cả học sinh
-                    }
-                    else -> {
-                        // Nếu không kết nối được Google Sheet phân quyền -> Dùng danh sách mã code dự phòng (Hardcoded Fallback)
-                        TEACHER_STUDENT_PERMISSIONS[loggedInTeacherPhone]
-                    }
-                }
 
-                studentsList = if (allowedStudentPhones != null) {
-                    allStudents.filter { student ->
-                        val cleanPhone = student.phone.trim()
-                        allowedStudentPhones.contains(cleanPhone)
+                    studentsList = if (allowedStudentPhones != null) {
+                        allStudents.filter { student ->
+                            val cleanPhone = student.phone.trim()
+                            allowedStudentPhones.contains(cleanPhone)
+                        }
+                    } else {
+                        allStudents
                     }
-                } else {
-                    allStudents
                 }
             } else {
                 errorMessage = response.message ?: "Không thể tải danh sách học sinh."

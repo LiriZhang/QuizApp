@@ -70,8 +70,9 @@ actual fun QuizApp(
             )
         }
         is WebScreen.MySubmissions -> {
-            MySubmissionsScreen(
-                onBack = { currentScreen = WebScreen.TheoryAndExercise }
+            StudentSubmissionsScreen(
+                onBack = { currentScreen = WebScreen.TheoryAndExercise },
+                filterPhone = getLoggedInPhone()
             )
         }
         is WebScreen.ChapterSelection -> {
