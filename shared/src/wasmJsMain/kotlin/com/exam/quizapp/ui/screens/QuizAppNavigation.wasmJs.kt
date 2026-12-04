@@ -54,25 +54,25 @@ actual fun QuizApp(
                 onSavedResultsSelected = {
                     // Nút trống trên webapp, không trỏ đi đâu cả
                 },
+                onMySubmissionsSelected = {
+                    playVoice(isCorrect = true)
+                    currentScreen = WebScreen.MySubmissions
+                },
                 onStudentSubmissionsSelected = {
                     playVoice(isCorrect = true)
                     currentScreen = WebScreen.StudentSubmissions
                 },
-                onMySubmissionsSelected = {
-                    playVoice(isCorrect = true)
-                    currentScreen = WebScreen.MySubmissions
-                }
-            )
-        }
-        is WebScreen.StudentSubmissions -> {
-            StudentSubmissionsScreen(
-                onBack = { currentScreen = WebScreen.TheoryAndExercise }
             )
         }
         is WebScreen.MySubmissions -> {
             StudentSubmissionsScreen(
                 onBack = { currentScreen = WebScreen.TheoryAndExercise },
                 filterPhone = getLoggedInPhone()
+            )
+        }
+        is WebScreen.StudentSubmissions -> {
+            StudentSubmissionsScreen(
+                onBack = { currentScreen = WebScreen.TheoryAndExercise }
             )
         }
         is WebScreen.ChapterSelection -> {
