@@ -5,110 +5,111 @@ import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import com.exam.quizapp.viewmodel.*
 import com.exam.quizapp.platform.*
+
+sealed interface WebScreen {
+    object Login : WebScreen
+    object TheoryAndExercise : WebScreen
+    object ChapterSelection : WebScreen
+    data class LessonSelection(val chapter: String) : WebScreen
+    data class Question(val quiz: String) : WebScreen
+    data class ReviewQuiz(val quiz: String) : WebScreen
+    data class AllQuestions(val quiz: String) : WebScreen
+    object TheoryChapterSelection : WebScreen
+    data class TheoryLessonSelection(val chapter: String) : WebScreen
+    data class TheoryReview(val quiz: String) : WebScreen
+    object StudentSubmissions : WebScreen
+}
 
 @Composable
 actual fun QuizApp(
     viewModel: QuizViewModel,
     onQuizCompleted: () -> Unit
 ) {
-    val navController = rememberNavController()
-    val startDestination = if (isUserLoggedIn()) "theory_and_exercise" else "login"
-    NavHost(navController = navController, startDestination = startDestination) {
-        composable("login") {
+    var currentScreen by remember {
+        mutableStateOf<WebScreen>(if (isUserLoggedIn()) WebScreen.TheoryAndExercise else WebScreen.Login)
+    }
+
+    when (val screen = currentScreen) {
+        is WebScreen.Login -> {
             LoginScreen(
                 onLoginSuccess = {
-                    navController.navigate("theory_and_exercise") {
-                        popUpTo("login") { inclusive = true }
-                    }
+                    currentScreen = WebScreen.TheoryAndExercise
                 }
             )
         }
-        composable("theory_and_exercise") {
+        is WebScreen.TheoryAndExercise -> {
             TheoryAndExerciseScreen(
                 onTheorySelected = {
                     playVoice(isCorrect = true)
-                    navController.navigate("theory_chapter_selection")
+                    currentScreen = WebScreen.TheoryChapterSelection
                 },
                 onExerciseSelected = {
                     playVoice(isCorrect = true)
-                    navController.navigate("chapter_selection")
+                    currentScreen = WebScreen.ChapterSelection
                 },
                 onSavedResultsSelected = {
                     // Nút trống trên webapp, không trỏ đi đâu cả
                 },
                 onStudentSubmissionsSelected = {
                     playVoice(isCorrect = true)
-                    navController.navigate("student_submissions")
+                    currentScreen = WebScreen.StudentSubmissions
                 }
             )
         }
-        composable("student_submissions") {
+        is WebScreen.StudentSubmissions -> {
             StudentSubmissionsScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { currentScreen = WebScreen.TheoryAndExercise }
             )
         }
-        composable("chapter_selection") {
+        is WebScreen.ChapterSelection -> {
             ChapterSelectionScreen(
                 onChapterSelected = { chapter ->
                     playVoice(isCorrect = true)
                     viewModel.startChapter(chapter)
-                    navController.navigate("quiz_selection/$chapter")
+                    currentScreen = WebScreen.LessonSelection(chapter)
                 },
                 onList = {
                     // Không dùng trên web
                 },
                 onStudentSubmissions = {
                     playVoice(isCorrect = true)
-                    navController.navigate("student_submissions")
+                    currentScreen = WebScreen.StudentSubmissions
                 },
                 onBackApp = {
                     playVoice(isCorrect = false)
                     viewModel.resetChapter()
-                    navController.navigate("theory_and_exercise") {
-                        popUpTo("theory_and_exercise") { inclusive = true }
-                    }
+                    currentScreen = WebScreen.TheoryAndExercise
                 }
             )
         }
-        composable("quiz_selection/{chapter}") { backStackEntry ->
-            val chapter = backStackEntry.arguments?.getString("chapter") ?: ""
-            viewModel.selectChapter(chapter)
+        is WebScreen.LessonSelection -> {
             LessonSelectionScreen(
-                chapter = chapter,
+                chapter = screen.chapter,
                 onQuizSelected = { quiz ->
                     playVoice(isCorrect = true)
                     viewModel.startQuiz(quiz)
-                    navController.navigate("question/$quiz")
+                    currentScreen = WebScreen.Question(quiz)
                 },
                 onQuizSelectedAllQuestions = { quiz ->
                     playVoice(isCorrect = true)
                     viewModel.startQuiz(quiz)
-                    navController.navigate("all_questions/$quiz")
+                    currentScreen = WebScreen.AllQuestions(quiz)
                 },
                 onQuizReviewSelected = { quiz ->
                     playVoice(isCorrect = true)
                     viewModel.selectLesson(quiz)
-                    navController.navigate("review_quiz/$quiz")
+                    currentScreen = WebScreen.ReviewQuiz(quiz)
                 },
                 onBack = {
                     playVoice(isCorrect = false)
                     viewModel.resetChapter()
-                    navController.navigate("chapter_selection") {
-                        popUpTo("chapter_selection") { inclusive = true }
-                    }
+                    currentScreen = WebScreen.ChapterSelection
                 }
             )
         }
-        composable("question/{quiz}") { backStackEntry ->
-            val quiz = backStackEntry.arguments?.getString("quiz") ?: ""
-            viewModel.selectLesson(quiz)
-
+        is WebScreen.Question -> {
             val questions = viewModel.questions
             val currentIdx = viewModel.currentQuestion
             if (questions.isNotEmpty() && currentIdx in questions.indices) {
@@ -125,9 +126,6 @@ actual fun QuizApp(
                         }
 
                         viewModel.selectAnswer(answerIndex)
-                        if (viewModel.showResult) {
-                            navController.navigate("result/${viewModel.score}/${questions.size}/${viewModel.selectedLesson}")
-                        }
                     },
                     onTextAnswerSubmitted = { userInput, isCorrect ->
                         viewModel.submitTextAnswer(userInput, isCorrect)
@@ -136,10 +134,6 @@ actual fun QuizApp(
                         if (!isCorrect) {
                             triggerVibration()
                         }
-
-                        if (viewModel.showResult) {
-                            navController.navigate("result/${viewModel.score}/${questions.size}/${viewModel.selectedLesson}")
-                        }
                     },
                     onBackQuestion = {
                         playVoice(isCorrect = false)
@@ -147,13 +141,13 @@ actual fun QuizApp(
                     },
                     onHomePage = {
                         playVoice(isCorrect = false)
-                        viewModel.resetChapter()
-                        navController.navigate("chapter_selection")
+                        viewModel.goToHome()
+                        currentScreen = WebScreen.ChapterSelection
                     },
                     onBackQuiz = {
                         playVoice(isCorrect = false)
                         viewModel.resetLesson()
-                        navController.navigate("quiz_selection/${viewModel.selectedChapter}")
+                        currentScreen = WebScreen.LessonSelection(viewModel.selectedChapter ?: "")
                     }
                 )
             } else {
@@ -165,104 +159,89 @@ actual fun QuizApp(
                 }
             }
         }
-        composable("all_questions/{quiz}") { backStackEntry ->
-            val quiz = backStackEntry.arguments?.getString("quiz") ?: ""
-            viewModel.selectLesson(quiz)
-
+        is WebScreen.AllQuestions -> {
+            viewModel.selectLesson(screen.quiz)
             AllQuestionsScreen(
                 questions = viewModel.questions,
-                quizName = viewModel.selectedLesson ?: quiz,
-                onSubmitQuiz = { calculatedScore, calculatedHistory ->
-                    viewModel.score = calculatedScore
-                    viewModel.history = calculatedHistory
-                    viewModel.showResult = true
-                    navController.navigate("result/${viewModel.score}/${viewModel.questions.size}/${viewModel.selectedLesson}")
-                    onQuizCompleted()
-                },
+                quizName = viewModel.selectedLesson ?: screen.quiz,
+                onSubmitQuiz = { _, _ -> },
                 onHomePage = {
                     playVoice(isCorrect = false)
                     viewModel.goToHome()
-                    navController.navigate("chapter_selection") {
-                        popUpTo("chapter_selection") { inclusive = true }
-                    }
+                    currentScreen = WebScreen.ChapterSelection
                 },
                 onBackQuiz = {
                     playVoice(isCorrect = false)
-                    navController.navigateUp()
+                    currentScreen = WebScreen.LessonSelection(viewModel.selectedChapter ?: "")
                 }
             )
         }
-        composable("review_quiz/{quiz}") {
+        is WebScreen.ReviewQuiz -> {
             ReviewQuizScreen(
                 lessonName = viewModel.selectedLesson ?: "Bài thi",
                 questions = viewModel.questions,
                 onStartQuiz = {
                     playVoice(isCorrect = true)
                     viewModel.resetTest()
-                    navController.navigate("question/${viewModel.selectedLesson}")
+                    currentScreen = WebScreen.Question(viewModel.selectedLesson ?: "")
                 },
                 onHomePage = {
                     playVoice(isCorrect = false)
                     viewModel.goToHome()
-                    navController.navigate("chapter_selection")
+                    currentScreen = WebScreen.ChapterSelection
                 },
                 onBack = {
                     playVoice(isCorrect = false)
-                    navController.navigateUp()
+                    currentScreen = WebScreen.LessonSelection(viewModel.selectedChapter ?: "")
                 }
             )
         }
-        composable("theory_chapter_selection") {
+        is WebScreen.TheoryChapterSelection -> {
             TheoryChapterSelectionScreen(
                 onChapterSelected = { chapter ->
                     playVoice(isCorrect = true)
                     viewModel.startChapter(chapter)
-                    navController.navigate("theory_lesson_selection/$chapter")
+                    currentScreen = WebScreen.TheoryLessonSelection(chapter)
                 },
                 onBackApp = {
                     playVoice(isCorrect = false)
                     viewModel.resetChapter()
-                    navController.navigate("theory_and_exercise") {
-                        popUpTo("theory_and_exercise") { inclusive = true }
-                    }
+                    currentScreen = WebScreen.TheoryAndExercise
                 }
             )
         }
-        composable("theory_lesson_selection/{chapter}") { backStackEntry ->
-            val chapter = backStackEntry.arguments?.getString("chapter") ?: ""
-            viewModel.selectChapter(chapter)
+        is WebScreen.TheoryLessonSelection -> {
             TheoryLessonSelectionScreen(
-                chapter = chapter,
+                chapter = screen.chapter,
                 onTheoryReviewSelected = { quiz ->
                     playVoice(isCorrect = true)
                     viewModel.selectLesson(quiz)
-                    navController.navigate("theory_review/$quiz")
+                    currentScreen = WebScreen.TheoryReview(quiz)
                 },
                 onBack = {
                     playVoice(isCorrect = false)
                     viewModel.resetChapter()
-                    navController.navigate("theory_chapter_selection")
+                    currentScreen = WebScreen.TheoryChapterSelection
                 }
             )
         }
-        composable("theory_review/{quiz}") { backStackEntry ->
-            val quiz = backStackEntry.arguments?.getString("quiz") ?: ""
+        is WebScreen.TheoryReview -> {
             TheoryReviewScreen(
                 lessonName = viewModel.selectedLesson ?: "Bài lý thuyết",
                 questions = viewModel.theoryQuestions,
                 onHomePage = {
                     playVoice(isCorrect = false)
                     viewModel.goToHome()
-                    navController.navigate("theory_chapter_selection")
+                    currentScreen = WebScreen.TheoryChapterSelection
                 },
                 onBack = {
                     playVoice(isCorrect = false)
-                    navController.navigateUp()
+                    currentScreen = WebScreen.TheoryLessonSelection(viewModel.selectedChapter ?: "")
                 },
                 onStartQuiz = {
                     playVoice(isCorrect = true)
-                    viewModel.startQuiz(viewModel.selectedLesson ?: quiz)
-                    navController.navigate("question/${viewModel.selectedLesson ?: quiz}")
+                    viewModel.startQuiz(viewModel.selectedLesson ?: screen.quiz)
+                    currentScreen = WebScreen.Question(viewModel.selectedLesson ?: screen.quiz)
                 }
             )
         }
