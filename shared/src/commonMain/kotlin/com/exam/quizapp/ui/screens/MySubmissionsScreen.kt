@@ -39,11 +39,16 @@ fun MySubmissionsScreen(
     var fileContent by remember { mutableStateOf("") }
     var isContentLoading by remember { mutableStateOf(false) }
 
-    val loggedInPhone = getLoggedInPhone().trim()
-
     LaunchedEffect(Unit) {
         isLoading = true
         errorMessage = null
+        val loggedInPhone = getLoggedInPhone().trim()
+        if (loggedInPhone.isBlank()) {
+            errorMessage = "Thiếu số điện thoại học sinh. Vui lòng đăng nhập lại!"
+            isLoading = false
+            return@LaunchedEffect
+        }
+
         try {
             val response = withContext(Dispatchers.Main) {
                 repository.getStudents()
