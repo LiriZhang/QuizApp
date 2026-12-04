@@ -1,0 +1,10 @@
+
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "quizapp-web",
+  "compatibility_date": "2026-12-04",
+  "assets": {
+    "directory": "./shared/build/dist/wasmJs/productionExecutable",
+    "not_found_handling": "single-page-application"
+  }
+}
