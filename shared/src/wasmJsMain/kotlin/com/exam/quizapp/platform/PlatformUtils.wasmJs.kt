@@ -3,6 +3,9 @@ package com.exam.quizapp.platform
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.browser.window
@@ -73,19 +76,22 @@ actual fun getBannerAdHeight(): Dp = 0.dp
 @Composable
 actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
     val uniqueId = remember(videoUrl) { "video_embed_${Random.nextLong()}" }
+    var layoutCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(250.dp)
-            .background(Color.Black),
+            .background(Color.Black)
+            .onGloballyPositioned { coords ->
+                layoutCoords = coords
+            },
         contentAlignment = Alignment.Center
     ) {
         DisposableEffect(videoUrl) {
-            val container = window.document.createElement("div").apply {
+            val element = window.document.createElement("div").apply {
                 id = uniqueId
-                setAttribute("style", "position: absolute; width: 100%; height: 100%; background: black; display: flex; align-items: center; justify-content: center; z-index: 10;")
-                
+                setAttribute("style", "position: fixed; z-index: 9999; background: black; display: flex; align-items: center; justify-content: center;")
                 if (videoUrl.contains("youtube.com") || videoUrl.contains("youtu.be") || videoUrl.contains("embed")) {
                     val videoId = when {
                         videoUrl.contains("watch?v=") -> videoUrl.substringAfter("watch?v=").substringBefore("&")
@@ -98,11 +104,18 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
                     innerHTML = """<video src="$videoUrl" controls style="width:100%; height:100%; object-fit:contain;"></video>"""
                 }
             }
-
-            window.document.body?.appendChild(container)
+            window.document.body?.appendChild(element)
 
             onDispose {
                 window.document.getElementById(uniqueId)?.remove()
+            }
+        }
+
+        LaunchedEffect(layoutCoords) {
+            layoutCoords?.let { coords ->
+                val bounds = coords.boundsInWindow()
+                val el = window.document.getElementById(uniqueId)
+                el?.setAttribute("style", "position: fixed; left: ${bounds.left}px; top: ${bounds.top}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 9999; background: black;")
             }
         }
     }
@@ -111,25 +124,36 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
 @Composable
 actual fun PlatformAudioPlayer(audioUrl: String, modifier: Modifier) {
     val uniqueId = remember(audioUrl) { "audio_embed_${Random.nextLong()}" }
+    var layoutCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(60.dp)
-            .background(Color.LightGray),
+            .background(Color.LightGray)
+            .onGloballyPositioned { coords ->
+                layoutCoords = coords
+            },
         contentAlignment = Alignment.Center
     ) {
         DisposableEffect(audioUrl) {
-            val container = window.document.createElement("div").apply {
+            val element = window.document.createElement("div").apply {
                 id = uniqueId
-                setAttribute("style", "width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 5px;")
-                innerHTML = """<audio src="$audioUrl" controls style="width:100%;"></audio>"""
+                setAttribute("style", "position: fixed; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 5px; background: #f1f3f4; border-radius: 4px;")
+                innerHTML = """<audio src="$audioUrl" controls style="width:100%; height:40px;"></audio>"""
             }
-
-            window.document.body?.appendChild(container)
+            window.document.body?.appendChild(element)
 
             onDispose {
                 window.document.getElementById(uniqueId)?.remove()
+            }
+        }
+
+        LaunchedEffect(layoutCoords) {
+            layoutCoords?.let { coords ->
+                val bounds = coords.boundsInWindow()
+                val el = window.document.getElementById(uniqueId)
+                el?.setAttribute("style", "position: fixed; left: ${bounds.left}px; top: ${bounds.top}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 9999; display: flex; align-items: center; justify-content: center; background: #f1f3f4; border-radius: 4px;")
             }
         }
     }
