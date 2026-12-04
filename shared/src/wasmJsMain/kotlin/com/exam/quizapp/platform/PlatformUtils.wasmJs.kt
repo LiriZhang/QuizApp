@@ -99,10 +99,8 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
                         videoUrl.contains("/embed/") -> videoUrl.substringAfter("/embed/").substringBefore("?")
                         else -> videoUrl
                     }
-                    // Sử dụng object-fit: cover / 100% để lấp đầy khung hình không bị viền đen 2 bên
                     innerHTML = """<iframe src="https://www.youtube.com/embed/$videoId?playsinline=1" style="width:100%; height:100%; border:none; object-fit:cover;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>"""
                 } else {
-                    // Dùng object-fit: cover để lấp đầy khung hình, không bị viền đen 2 bên trên mobile
                     innerHTML = """<video src="$videoUrl" controls playsinline webkit-playsinline style="width:100%; height:100%; object-fit:cover; background:black;"></video>"""
                 }
             }
@@ -116,8 +114,10 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
         LaunchedEffect(layoutCoords) {
             layoutCoords?.let { coords ->
                 val bounds = coords.boundsInWindow()
+                val scrollX = window.scrollX
+                val scrollY = window.scrollY
                 val el = window.document.getElementById(uniqueId)
-                el?.setAttribute("style", "position: absolute; left: ${bounds.left}px; top: ${bounds.top}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 10; background: black; overflow: hidden;")
+                el?.setAttribute("style", "position: absolute; left: ${bounds.left + scrollX}px; top: ${bounds.top + scrollY}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 10; background: black; max-height: 250px;")
             }
         }
     }
@@ -154,8 +154,10 @@ actual fun PlatformAudioPlayer(audioUrl: String, modifier: Modifier) {
         LaunchedEffect(layoutCoords) {
             layoutCoords?.let { coords ->
                 val bounds = coords.boundsInWindow()
+                val scrollX = window.scrollX
+                val scrollY = window.scrollY
                 val el = window.document.getElementById(uniqueId)
-                el?.setAttribute("style", "position: absolute; left: ${bounds.left}px; top: ${bounds.top}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 10; display: flex; align-items: center; justify-content: center; background: #f1f3f4; border-radius: 4px;")
+                el?.setAttribute("style", "position: absolute; left: ${bounds.left + scrollX}px; top: ${bounds.top + scrollY}px; width: ${bounds.width}px; height: ${bounds.height}px; z-index: 10; display: flex; align-items: center; justify-content: center; background: #f1f3f4; border-radius: 4px;")
             }
         }
     }
