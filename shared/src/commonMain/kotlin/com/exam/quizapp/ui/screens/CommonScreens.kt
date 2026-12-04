@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
@@ -59,6 +60,7 @@ fun TheoryAndExerciseScreen(
     onTheorySelected: () -> Unit,
     onSavedResultsSelected: () -> Unit = {},
     onStudentSubmissionsSelected: () -> Unit = {},
+    onMySubmissionsSelected: (() -> Unit)? = null,
     expiredCheckScriptUrl: String = "https://script.google.com/macros/s/AKfycbxGbdrTZeC41zepftxa2JFXEZaqRw4ED7Mx67Qbb3l1y4UxOTM7za2Tm6IzvRUPndcI/exec",
     teacherCheckScriptUrl: String = "https://script.google.com/macros/s/AKfycbzmMJ18Yzq_Tl5Mp2vvDCmsmw9OSDMIVfQ8AGDkb8cS6qB89slkMIiWKWKChWGYcUmC/exec"
 ) {
@@ -194,6 +196,26 @@ fun TheoryAndExerciseScreen(
                     text = "Bài Đã Lưu",
                     style = MaterialTheme.typography.titleMedium
                 )
+            }
+
+            // Nút Bài Đã Nộp (Chỉ hiển thị trên web app)
+            if (onMySubmissionsSelected != null) {
+                OutlinedButton(
+                    onClick = { onMySubmissionsSelected() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.List,
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Text(
+                        text = "Bài Đã Nộp",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
             }
 
             // 4. Nút Bài Làm Học Sinh (Căn giữa icon và chữ)

@@ -701,6 +701,7 @@ private val TEACHER_STUDENT_PERMISSIONS: Map<String, Set<String>> = mapOf(
 @Composable
 fun StudentSubmissionsScreen(
     onBack: () -> Unit,
+    filterPhone: String? = null,
     teacherPermissionScriptUrl: String = "https://script.google.com/macros/s/AKfycbx-UnlGqMGtKJ6UbglpRl9TlI6MX8dSnBTLUjnG4IpKEjAVy8KiATdUMtC6wImBEkzA/exec"
 ) {
     val isToolbarVisible = remember { mutableStateOf(true) }

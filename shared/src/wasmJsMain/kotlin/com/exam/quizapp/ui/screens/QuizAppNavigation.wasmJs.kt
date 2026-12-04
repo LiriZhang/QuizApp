@@ -20,6 +20,7 @@ sealed interface WebScreen {
     data class TheoryLessonSelection(val chapter: String) : WebScreen
     data class TheoryReview(val quiz: String) : WebScreen
     object StudentSubmissions : WebScreen
+    object MySubmissions : WebScreen
     data class Result(val score: Int, val totalQuestions: Int, val quizName: String) : WebScreen
 }
 
@@ -56,11 +57,20 @@ actual fun QuizApp(
                 onStudentSubmissionsSelected = {
                     playVoice(isCorrect = true)
                     currentScreen = WebScreen.StudentSubmissions
+                },
+                onMySubmissionsSelected = {
+                    playVoice(isCorrect = true)
+                    currentScreen = WebScreen.MySubmissions
                 }
             )
         }
         is WebScreen.StudentSubmissions -> {
             StudentSubmissionsScreen(
+                onBack = { currentScreen = WebScreen.TheoryAndExercise }
+            )
+        }
+        is WebScreen.MySubmissions -> {
+            MySubmissionsScreen(
                 onBack = { currentScreen = WebScreen.TheoryAndExercise }
             )
         }
