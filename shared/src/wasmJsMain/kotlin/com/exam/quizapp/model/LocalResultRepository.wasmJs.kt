@@ -4,6 +4,9 @@ import kotlinx.browser.window
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+
+
+
 actual object LocalResultRepository {
     private const val STORAGE_KEY = "quiz_local_results_v1"
 
