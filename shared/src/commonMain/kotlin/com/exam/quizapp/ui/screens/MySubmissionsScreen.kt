@@ -1,4 +1,4 @@
-package com.exam.quizapp.ui.screens
+/*package com.exam.quizapp.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -227,3 +227,4 @@ fun MySubmissionsScreen(
         }
     }
 }
+*/
