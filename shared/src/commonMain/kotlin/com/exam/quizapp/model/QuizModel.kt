@@ -1,5 +1,10 @@
 package com.exam.quizapp.model
 
+import androidx.room.Dao
+import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
@@ -50,7 +55,9 @@ data class QuestionResult(
 )
 
 // Lớp lưu trữ kết quả làm bài tập, đây là cách tổ chức
+@Entity(tableName = "quiz_results")
 data class QuizResult(
+    @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val quizName: String,
     val score: Int,
@@ -58,3 +65,18 @@ data class QuizResult(
     val history: String,
     val timestamp: Long
 )
+
+@Dao
+interface QuizResultDao {
+    @Insert
+    suspend fun insert(quizResult: QuizResult)
+
+    @Query("SELECT * FROM quiz_results")
+    suspend fun getAllResults(): List<QuizResult>
+
+    @Query("SELECT * FROM quiz_results WHERE id = :id")
+    suspend fun getResultById(id: Int): QuizResult?
+
+    @Query("DELETE FROM quiz_results WHERE id = :id")
+    suspend fun deleteResultById(id: Int)
+}

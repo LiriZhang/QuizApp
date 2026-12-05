@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.android.application)
+    id("com.google.devtools.ksp") version "2.3.6"
     alias(libs.plugins.google.gms.google.services)
     alias(libs.plugins.jetbrains.kotlin.android)
 }
@@ -63,6 +64,10 @@ dependencies {
     implementation(libs.okhttp) // Thư viện OkHttp để tải PDF từ URL
     implementation(libs.coil.compose)
     implementation(libs.google.admob)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.room.common)
+    ksp(libs.room.compiler)
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

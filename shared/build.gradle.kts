@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
+    id("com.google.devtools.ksp") version "2.3.6"
     //id("org.jetbrains.kotlin.native.cocoapods")
 }
 
@@ -82,6 +83,7 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.androidx.room.common)
         }
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)
@@ -90,10 +92,17 @@ kotlin {
             implementation(libs.media3.exoplayer)
             implementation(libs.media3.ui)
             implementation(libs.google.admob)
+            implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.room.ktx)
+            implementation(libs.androidx.room.common)
+            implementation("androidx.sqlite:sqlite-bundled:2.7.1")
             implementation(libs.ktor.client.okhttp)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
+            implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.room.common)
+            implementation("androidx.sqlite:sqlite-bundled:2.7.1")
         }
         val wasmJsMain by getting {
             dependencies {
@@ -101,6 +110,12 @@ kotlin {
             }
         }
     }
+}
+
+dependencies {
+    "kspAndroid"(libs.room.compiler)
+    "kspIosArm64"(libs.room.compiler)
+    "kspIosSimulatorArm64"(libs.room.compiler)
 }
 
 android {
