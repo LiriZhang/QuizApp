@@ -62,6 +62,7 @@ actual fun QuizApp(
                     playVoice(isCorrect = true)
                     currentScreen = WebScreen.StudentSubmissions
                 },
+                showSavedResultsButton = false
             )
         }
         is WebScreen.MySubmissions -> {

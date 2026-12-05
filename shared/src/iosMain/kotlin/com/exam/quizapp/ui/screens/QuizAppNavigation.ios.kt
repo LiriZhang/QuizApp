@@ -25,6 +25,7 @@ sealed interface IosScreen {
     object ResultList : IosScreen
     data class ResultDetail(val resultId: Int) : IosScreen
     object StudentSubmissions : IosScreen
+    object MySubmissions : IosScreen
 }
 
 @Composable
@@ -71,6 +72,10 @@ actual fun QuizApp(
                     onStudentSubmissionsSelected = {
                         playVoice(isCorrect = true)
                         currentScreen = IosScreen.StudentSubmissions
+                    },
+                    onMySubmissionsSelected = {
+                        playVoice(isCorrect = true)
+                        currentScreen = IosScreen.MySubmissions
                     }
                 )
             }
@@ -148,6 +153,12 @@ actual fun QuizApp(
             is IosScreen.StudentSubmissions -> {
                 StudentSubmissionsScreen(
                     onBack = { currentScreen = IosScreen.TheoryAndExercise }
+                )
+            }
+            is IosScreen.MySubmissions -> {
+                StudentSubmissionsScreen(
+                    onBack = { currentScreen = IosScreen.TheoryAndExercise },
+                    filterPhone = getLoggedInPhone()
                 )
             }
             is IosScreen.LessonSelection -> {

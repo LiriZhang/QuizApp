@@ -60,7 +60,8 @@ fun TheoryAndExerciseScreen(
     onTheorySelected: () -> Unit,
     onSavedResultsSelected: () -> Unit = {},
     onStudentSubmissionsSelected: () -> Unit = {},
-    onMySubmissionsSelected: (() -> Unit)? = null,
+    onMySubmissionsSelected: () -> Unit = {},
+    showSavedResultsButton: Boolean = true,
     expiredCheckScriptUrl: String = "https://script.google.com/macros/s/AKfycbxGbdrTZeC41zepftxa2JFXEZaqRw4ED7Mx67Qbb3l1y4UxOTM7za2Tm6IzvRUPndcI/exec",
     teacherCheckScriptUrl: String = "https://script.google.com/macros/s/AKfycbzmMJ18Yzq_Tl5Mp2vvDCmsmw9OSDMIVfQ8AGDkb8cS6qB89slkMIiWKWKChWGYcUmC/exec"
 ) {
@@ -179,53 +180,52 @@ fun TheoryAndExerciseScreen(
                 }
             }
 
-            // 3. Nút Bài Đã Lưu (Nút trống, không trỏ đi đâu cả)
-            OutlinedButton(
-                //onClick = { onSavedResultsSelected() },
-                onClick = { /* Nút trống, không trỏ đi đâu cả */ },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 5.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Folder,
-                    contentDescription = null,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-                Text(
-                    text = "Bài Đã Lưu",
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
-
-            // Nút Bài Đã Nộp (Chỉ hiển thị trên web app)
-            if (onMySubmissionsSelected != null) {
+            // 3. Nút Bài Đã Lưu (Chỉ hiển thị trên Android & iOS)
+            if (showSavedResultsButton) {
                 OutlinedButton(
-                    onClick = { onMySubmissionsSelected() },
+                    onClick = { onSavedResultsSelected() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 5.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.List,
+                        imageVector = Icons.Outlined.Folder,
                         contentDescription = null,
                         modifier = Modifier.padding(end = 8.dp)
                     )
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
+                    Text(
+                        text = "Bài Đã Lưu",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            }
+
+            // Nút Bài Đã Nộp
+            OutlinedButton(
+                onClick = { onMySubmissionsSelected() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 5.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.List,
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = 8.dp)
+                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Bài Đã Nộp",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    val phone = getLoggedInPhone()
+                    if (phone.isNotBlank()) {
                         Text(
-                            text = "Bài Đã Nộp",
-                            style = MaterialTheme.typography.titleMedium
+                            text = "SĐT học sinh: $phone",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                         )
-                        val phone = getLoggedInPhone()
-                        if (phone.isNotBlank()) {
-                            Text(
-                                text = "SĐT học sinh: $phone",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                            )
-                        }
                     }
                 }
             }

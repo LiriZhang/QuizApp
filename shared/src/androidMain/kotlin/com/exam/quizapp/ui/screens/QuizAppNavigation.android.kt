@@ -47,6 +47,10 @@ actual fun QuizApp(
                 onStudentSubmissionsSelected = {
                     playVoice(isCorrect = true)
                     navController.navigate("student_submissions")
+                },
+                onMySubmissionsSelected = {
+                    playVoice(isCorrect = true)
+                    navController.navigate("my_submissions")
                 }
             )
         }
@@ -131,6 +135,12 @@ actual fun QuizApp(
         composable("student_submissions") {
             StudentSubmissionsScreen(
                 onBack = { navController.popBackStack() }
+            )
+        }
+        composable("my_submissions") {
+            StudentSubmissionsScreen(
+                onBack = { navController.popBackStack() },
+                filterPhone = getLoggedInPhone()
             )
         }
         composable("quiz_selection/{chapter}") { backStackEntry ->
