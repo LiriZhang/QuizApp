@@ -2,17 +2,28 @@ package com.exam.quizapp.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.exam.quizapp.db.QuizDatabase
 import com.exam.quizapp.model.*
 import com.exam.quizapp.shared.resources.Res
 import com.exam.quizapp.shared.resources.allDrawableResources
 import com.exam.quizapp.shared.resources.allStringResources
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ResultViewModel : ViewModel() {
+    private val quizDao: QuizResultDao? by lazy {
+        try {
+            QuizDatabase.getDatabase().quizResultDao()
+        } catch (e: Throwable) {
+            println("QuizDatabase không khả dụng: ${e.message}")
+            null
+        }
+    }
+
     private val _allResults = MutableStateFlow<List<QuizResult>>(emptyList())
     val allResults: StateFlow<List<QuizResult>> = _allResults.asStateFlow()
 
@@ -21,9 +32,10 @@ class ResultViewModel : ViewModel() {
     }
 
     fun loadAllResults() {
-        viewModelScope.launch(Dispatchers.Default) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val dao = quizDao ?: return@launch
             try {
-                _allResults.value = LocalResultRepository.getAllResults()
+                _allResults.value = dao.getAllResults()
             } catch (e: Exception) {
                 println("Lỗi đọc danh sách kết quả: ${e.message}")
             }
@@ -45,9 +57,9 @@ class ResultViewModel : ViewModel() {
             history = historyString,
             timestamp = timestamp
         )
-        viewModelScope.launch(Dispatchers.Default) {
+        viewModelScope.launch(Dispatchers.IO) {
             try {
-                LocalResultRepository.insertResult(quizResult)
+                quizDao?.insert(quizResult)
                 loadAllResults()
             } catch (e: Exception) {
                 println("Lỗi lưu kết quả: ${e.message}")
@@ -167,7 +179,6 @@ class ResultViewModel : ViewModel() {
     }
 
     private fun String.toAnswerOption(): AnswerOption {
-        AnswerOption.Text(this)
         return AnswerOption.Text(this)
     }
 
@@ -189,9 +200,9 @@ class ResultViewModel : ViewModel() {
     }
 
     fun deleteResultById(id: Int) {
-        viewModelScope.launch(Dispatchers.Default) {
+        viewModelScope.launch(Dispatchers.IO) {
             try {
-                LocalResultRepository.deleteResultById(id)
+                quizDao?.deleteResultById(id)
                 loadAllResults()
             } catch (e: Exception) {
                 println("Lỗi xóa kết quả: ${e.message}")

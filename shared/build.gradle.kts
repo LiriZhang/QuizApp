@@ -43,15 +43,6 @@ kotlin {
         }
     }
 
-    wasmJs {
-        browser {
-            commonWebpackConfig {
-                outputFileName = "quizapp.js"
-            }
-        }
-        binaries.executable()
-    }
-
     sourceSets {
         val iosArm64Main by getting {
             kotlin.srcDir("build/generated/ksp/iosArm64/iosArm64Main/kotlin")
@@ -83,7 +74,9 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.room.common)
+            implementation("androidx.sqlite:sqlite-bundled:2.7.1")
         }
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)
@@ -103,11 +96,6 @@ kotlin {
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.room.common)
             implementation("androidx.sqlite:sqlite-bundled:2.7.1")
-        }
-        val wasmJsMain by getting {
-            dependencies {
-                implementation(libs.ktor.client.js)
-            }
         }
     }
 }
