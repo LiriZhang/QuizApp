@@ -1,28 +1,41 @@
 package com.exam.quizapp.db
 
 import android.content.Context
+import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.exam.quizapp.model.QuizResult
+import com.exam.quizapp.model.QuizResultDao
 import com.exam.quizapp.platform.AppContextHolder
-import kotlinx.coroutines.Dispatchers
 
-fun getDatabaseBuilder(context: Context): RoomDatabase.Builder<QuizDatabase> {
-    AppContextHolder.context = context.applicationContext
-    val dbFile = context.applicationContext.getDatabasePath("quiz_database")
-    return Room.databaseBuilder(
-        context.applicationContext,
-        QuizDatabase::class.java,
-        dbFile.absolutePath
-    )
-        .fallbackToDestructiveMigration(dropAllTables = true)
-        .setQueryCoroutineContext(Dispatchers.IO)
-}
+@Database(entities = [QuizResult::class], version = 2)
+actual abstract class QuizDatabase : RoomDatabase() {
+    actual abstract fun quizResultDao(): QuizResultDao
 
-fun initQuizDatabase(context: Context): QuizDatabase {
-    return QuizDatabase.getDatabase(getDatabaseBuilder(context))
+    actual companion object {
+        @Volatile
+        private var INSTANCE: QuizDatabase? = null
+
+        fun setInstance(database: QuizDatabase) {
+            INSTANCE = database
+        }
+
+        actual fun getDatabase(): QuizDatabase {
+            val current = INSTANCE
+            if (current != null) return current
+            val context = AppContextHolder.context ?: throw IllegalStateException("AppContextHolder.context is not initialized")
+            val dbFile = context.applicationContext.getDatabasePath("quiz_database")
+            val newDb = Room.databaseBuilder(
+                context.applicationContext,
+                QuizDatabase::class.java,
+                dbFile.absolutePath
+            ).build()
+            INSTANCE = newDb
+            return newDb
+        }
+    }
 }
 
 actual fun initQuizDatabase(): QuizDatabase {
-    val context = AppContextHolder.context ?: throw IllegalStateException("AppContextHolder.context is not initialized")
-    return initQuizDatabase(context)
+    return QuizDatabase.getDatabase()
 }
