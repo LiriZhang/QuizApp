@@ -43,7 +43,7 @@ kotlin {
         }
     }
 
-
+/*
     wasmJs {
         browser {
             commonWebpackConfig {
@@ -52,6 +52,8 @@ kotlin {
         }
         binaries.executable()
     }
+
+ */
 
     sourceSets {
         val iosArm64Main by getting {
