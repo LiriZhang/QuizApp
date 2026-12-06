@@ -42,7 +42,7 @@ kotlin {
             isStatic = true
         }
     }
-
+/*
     wasmJs {
         browser {
             commonWebpackConfig {
@@ -51,7 +51,7 @@ kotlin {
         }
         binaries.executable()
     }
-
+*/
     sourceSets {
         val iosArm64Main by getting {
             kotlin.srcDir("build/generated/ksp/iosArm64/iosArm64Main/kotlin")
