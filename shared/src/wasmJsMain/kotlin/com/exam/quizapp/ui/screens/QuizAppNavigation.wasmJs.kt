@@ -52,7 +52,7 @@ actual fun QuizApp(
                     currentScreen = WebScreen.ChapterSelection
                 },
                 onSavedResultsSelected = {
-                    // Ẩn trên webapp
+                    // //Ẩn trên webapp
                 },
                 onMySubmissionsSelected = {
                     playVoice(isCorrect = true)
