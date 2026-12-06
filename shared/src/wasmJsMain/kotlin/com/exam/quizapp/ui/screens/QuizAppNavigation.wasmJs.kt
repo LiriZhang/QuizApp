@@ -21,8 +21,6 @@ sealed interface WebScreen {
     data class TheoryReview(val quiz: String) : WebScreen
     object StudentSubmissions : WebScreen
     object MySubmissions : WebScreen
-    object ResultList : WebScreen
-    data class ResultDetail(val resultId: Int) : WebScreen
     data class Result(val score: Int, val totalQuestions: Int, val quizName: String) : WebScreen
 }
 
@@ -34,7 +32,6 @@ actual fun QuizApp(
     var currentScreen by remember {
         mutableStateOf<WebScreen>(if (isUserLoggedIn()) WebScreen.TheoryAndExercise else WebScreen.Login)
     }
-    val resultViewModel = remember { ResultViewModel() }
 
     when (val screen = currentScreen) {
         is WebScreen.Login -> {
@@ -55,8 +52,7 @@ actual fun QuizApp(
                     currentScreen = WebScreen.ChapterSelection
                 },
                 onSavedResultsSelected = {
-                    playVoice(isCorrect = true)
-                    currentScreen = WebScreen.ResultList
+                    // Ẩn trên webapp
                 },
                 onMySubmissionsSelected = {
                     playVoice(isCorrect = true)
@@ -66,28 +62,7 @@ actual fun QuizApp(
                     playVoice(isCorrect = true)
                     currentScreen = WebScreen.StudentSubmissions
                 },
-                showSavedResultsButton = true
-            )
-        }
-        is WebScreen.ResultList -> {
-            ResultListScreen(
-                onResultClick = { resultId ->
-                    currentScreen = WebScreen.ResultDetail(resultId)
-                },
-                onBack = { currentScreen = WebScreen.TheoryAndExercise },
-                onHomePage = { currentScreen = WebScreen.TheoryAndExercise }
-            )
-        }
-        is WebScreen.ResultDetail -> {
-            ResultDetailScreen(
-                resultId = screen.resultId,
-                onBackTest = { quizName ->
-                    playVoice(isCorrect = true)
-                    viewModel.startQuiz(quizName)
-                    currentScreen = WebScreen.Question(quizName)
-                },
-                onHomePage = { currentScreen = WebScreen.TheoryAndExercise },
-                onBack = { currentScreen = WebScreen.ResultList }
+                showSavedResultsButton = false
             )
         }
         is WebScreen.MySubmissions -> {
@@ -109,8 +84,7 @@ actual fun QuizApp(
                     currentScreen = WebScreen.LessonSelection(chapter)
                 },
                 onList = {
-                    playVoice(isCorrect = true)
-                    currentScreen = WebScreen.ResultList
+                    // Không dùng trên web
                 },
                 onStudentSubmissions = {
                     playVoice(isCorrect = true)
@@ -166,12 +140,6 @@ actual fun QuizApp(
 
                         viewModel.selectAnswer(answerIndex)
                         if (viewModel.showResult) {
-                            resultViewModel.saveResult(
-                                quizName = viewModel.selectedLesson ?: "Bài thi",
-                                score = viewModel.score,
-                                totalQuestions = questions.size,
-                                history = viewModel.history
-                            )
                             currentScreen = WebScreen.Result(viewModel.score, questions.size, viewModel.selectedLesson ?: "")
                         }
                     },
@@ -184,12 +152,6 @@ actual fun QuizApp(
                         }
 
                         if (viewModel.showResult) {
-                            resultViewModel.saveResult(
-                                quizName = viewModel.selectedLesson ?: "Bài thi",
-                                score = viewModel.score,
-                                totalQuestions = questions.size,
-                                history = viewModel.history
-                            )
                             currentScreen = WebScreen.Result(viewModel.score, questions.size, viewModel.selectedLesson ?: "")
                         }
                     },
@@ -234,13 +196,7 @@ actual fun QuizApp(
                     currentScreen = WebScreen.Question(screen.quizName)
                 },
                 onSaveResult = {
-                    resultViewModel.saveResult(
-                        quizName = screen.quizName,
-                        score = screen.score,
-                        totalQuestions = screen.totalQuestions,
-                        history = viewModel.history
-                    )
-                    currentScreen = WebScreen.ResultList
+                    // Trên web không dùng lưu cục bộ, không chuyển màn hình khi bấm OK
                 },
                 onHomePage = {
                     playVoice(isCorrect = false)
@@ -271,12 +227,6 @@ actual fun QuizApp(
                     viewModel.score = calculatedScore
                     viewModel.history = calculatedHistory
                     viewModel.showResult = true
-                    resultViewModel.saveResult(
-                        quizName = viewModel.selectedLesson ?: screen.quiz,
-                        score = calculatedScore,
-                        totalQuestions = viewModel.questions.size,
-                        history = calculatedHistory
-                    )
                     currentScreen = WebScreen.Result(viewModel.score, viewModel.questions.size, viewModel.selectedLesson ?: "")
                     onQuizCompleted()
                 },
