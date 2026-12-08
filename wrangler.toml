@@ -1,0 +1,5 @@
+name = "quizapp-web"
+compatibility_date = "2024-01-01"
+
+[assets]
+directory = "shared/build/dist/wasmJs/productionExecutable"
