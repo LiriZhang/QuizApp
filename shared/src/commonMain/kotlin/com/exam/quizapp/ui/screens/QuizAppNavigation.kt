@@ -930,104 +930,53 @@ fun AllQuestionsScreen(
         // =========================================================
 
         if (isToolbarVisible.value) {
-
-            Box(
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 6.dp,
+                shadowElevation = 6.dp,
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
             ) {
-
-                Box(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White)
-                        .align(Alignment.BottomCenter)
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-
-                    // -------------------------------------------------
-                    // TRANG CHỦ
-                    // -------------------------------------------------
-
-                    Button(
-                        onClick = {
-                            onHomePage()
-                        },
-
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .wrapContentSize(),
-
-                        contentPadding =
-                            PaddingValues(0.dp),
-
-                        shape =
-                            RoundedCornerShape(4.dp),
-
-                        colors =
-                            ButtonDefaults.buttonColors(
-                                containerColor =
-                                    Color.LightGray.copy(
-                                        alpha = 0.3f
-                                    ),
-                                contentColor =
-                                    Color.Black
-                            )
-                    ) {
-
-                        Column(
-                            horizontalAlignment =
-                                Alignment.CenterHorizontally
-                        ) {
-
+                    TextButton(onClick = { onHomePage() }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector =
-                                    Icons.Outlined.Home,
-                                contentDescription =
-                                    "Trang đầu",
-                                modifier =
-                                    Modifier.size(20.dp)
+                                imageVector = Icons.Filled.Home,
+                                contentDescription = "Trang chủ",
+                                tint = Color(0xFF00668C),
+                                modifier = Modifier.size(20.dp)
                             )
-
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Trang đầu",
-                                fontSize = 10.sp,
-                                fontWeight =
-                                    FontWeight.Light,
-                                color = Color.Black
+                                text = "Trang chủ",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                color = Color(0xFF00668C)
                             )
                         }
                     }
 
-                    // -------------------------------------------------
-                    // QUAY LẠI
-                    // -------------------------------------------------
-
-                    Button(
-                        onClick = {
-                            onBackQuiz()
-                        },
-
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(end = 4.dp)
-                            .wrapContentSize(),
-
-                        colors =
-                            ButtonDefaults.buttonColors(
-                                containerColor =
-                                    Color.LightGray.copy(
-                                        alpha = 0.3f
-                                    ),
-                                contentColor =
-                                    Color.Black
+                    TextButton(onClick = { onBackQuiz() }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Quay lại",
+                                tint = Color(0xFF00668C),
+                                modifier = Modifier.size(20.dp)
                             )
-                    ) {
-
-                        Icon(
-                            imageVector =
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription =
-                                "Quay lại"
-                        )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Quay lại",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                color = Color(0xFF00668C)
+                            )
+                        }
                     }
                 }
             }
@@ -1124,7 +1073,6 @@ fun ResultScreen(
     onHomePage: () -> Unit,
     onQuizReviewSelected: () -> Unit,
     onQuizReviewSelected2: () -> Unit,
-
     ) {
     // Lấy khoảng đệm theo chiều cao thành trạng thái và thanh điều khiển
     val bottomPadding = getNavigationBarHeight()
@@ -1155,200 +1103,134 @@ fun ResultScreen(
     }
     // Ẩn nút khi danh sách lịch sử rỗng hoặc điểm số chưa có
     val testShowButtons = history.isNotEmpty() && score > 0
-    Column(
+    Box (
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = topPadding, bottom = bottomPadding)
-            .nestedScroll(nestedScrollConnection), // Theo dõi sự kiện cuộn
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+            //.padding(top = topPadding, bottom = bottomPadding)
+            .imePadding()
     ) {
-        // Hiển thị tiêu đề và điểm số nếu isToolbarVisible là true
-        if (isToolbarVisible.value) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.LightGray.copy(alpha = 0.5f))
-                    .padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = buildAnnotatedString {
-                        withStyle(style = SpanStyle(color = Color.Black)) {
-                            append(quizName) // Phần quizName có màu đen
-                        }
-                        withStyle(style = SpanStyle(color = Color.Red)) {
-                            append(" (đúng: $score / $totalQuestions)") // Phần kết quả có màu đỏ
-                        }
-                    },
-                    style = MaterialTheme
-                        .typography
-                        .headlineSmall
-                        .copy(fontWeight = FontWeight.Bold),
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = topPadding, bottom = bottomPadding)
+                .nestedScroll(nestedScrollConnection), // Theo dõi sự kiện cuộn
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Hiển thị tiêu đề và điểm số nếu isToolbarVisible là true
+            if (isToolbarVisible.value) {
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 8.dp, end = 4.dp)
-                )
-
-                IconButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            listState.animateScrollToItem(0)
-                        }
-                    },
-                    modifier = Modifier.padding(end = 4.dp)
+                        .fillMaxWidth()
+                        .background(Color.LightGray.copy(alpha = 0.5f))
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(text = "Top", fontSize = 10.sp, fontWeight = FontWeight.Light)
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowUp,
-                            contentDescription = "Lên đầu trang",
-                            tint = Color.Black
-                        )
-                    }
-
-                }
-            }
-        }
-        LazyColumn(state = listState) {
-            if (history.isNotEmpty()) {
-                item {
-                    QuestionGridButtons(
-                        questionResults = history,
-                        onQuestionClick = { index ->
-                            coroutineScope.launch {
-                                listState.animateScrollToItem(index + 1)
-                            }
-                        }
-                    )
-                }
-            }
-            items(history) { result ->
-                Column(
-                    modifier = Modifier
-                        .padding(
-                            start = 8.dp,
-                            end = 8.dp,
-                            top = 8.dp
-                        )
-                ) {
-
-                    // ==============================
-                    // MÀU SẮC PHẦN CÂU HỎI
-                    // ==============================
-                    val questionBackground = Color(0xFFE8F1F8)
-                    val questionTextColor = Color(0xFF172B3A)
-                    val questionTitleColor = Color(0xFF0D47A1)
-
-                    // Hiển thị số câu
-                    val currentQuestionIndex = history.indexOf(result) + 1
-
                     Text(
-                        text = "Câu $currentQuestionIndex",
-                        color = questionTitleColor,
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        modifier = Modifier.padding(
-                            bottom = 4.dp
-                        )
+                        text = buildAnnotatedString {
+                            withStyle(style = SpanStyle(color = Color.Black)) {
+                                append(quizName) // Phần quizName có màu đen
+                            }
+                            withStyle(style = SpanStyle(color = Color.Red)) {
+                                append(" (đúng: $score / $totalQuestions)") // Phần kết quả có màu đỏ
+                            }
+                        },
+                        style = MaterialTheme
+                            .typography
+                            .headlineSmall
+                            .copy(fontWeight = FontWeight.Bold),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 8.dp, end = 4.dp)
                     )
 
-                    // ==============================
-                    // HIỂN THỊ CÂU HỎI CHÍNH
-                    // ==============================
-                    when (val question = result.mainQuestion) {
-
-                        is QuestionContent.AudioUrl -> {
-                            AudioPlayerFromUrl(
-                                audioUrl = question.audioUrl,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
-                        is QuestionContent.ClipUrl -> {
-                            VideoPlayerFromUrl(
-                                videoUrl = question.clipUrl,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
-                        is QuestionContent.TextRes -> {
-                            Text(
-                                text = org.jetbrains.compose.resources.stringResource(question.textRes),
-                                color = questionTextColor,
-                                textAlign = TextAlign.Justify,
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(questionBackground)
-                                    .padding(
-                                        horizontal = 10.dp,
-                                        vertical = 10.dp
-                                    )
-                            )
-                        }
-
-                        is QuestionContent.Text -> {
-                            Text(
-                                text = question.text,
-                                color = questionTextColor,
-                                textAlign = TextAlign.Justify,
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(questionBackground)
-                                    .padding(
-                                        horizontal = 10.dp,
-                                        vertical = 10.dp
-                                    )
-                            )
-                        }
-
-                        is QuestionContent.ImageRes -> {
-                            Image(
-                                painter = painterResource(question.imageRes),
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxWidth(),
-                                contentScale = ContentScale.FillWidth
-                            )
-                        }
-
-                        is QuestionContent.ImageUrl -> {
-                            ImageFromUrl(
-                                imageUrl = question.imageUrl,
-                                contentDescription = "Hình ảnh câu hỏi",
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
-                        is QuestionContent.TextUrl -> {
-
-                            var textContent by remember {
-                                mutableStateOf("Đang tải...")
+                    IconButton(
+                        onClick = {
+                            coroutineScope.launch {
+                                listState.animateScrollToItem(0)
                             }
+                        },
+                        modifier = Modifier.padding(end = 4.dp)
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(text = "Top", fontSize = 10.sp, fontWeight = FontWeight.Light)
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowUp,
+                                contentDescription = "Lên đầu trang",
+                                tint = Color.Black
+                            )
+                        }
 
-                            var isError by remember {
-                                mutableStateOf(false)
-                            }
-
-                            LaunchedEffect(question.textUrl) {
-                                try {
-                                    textContent =
-                                        fetchTextFromUrl(question.textUrl)
-                                    isError = false
-                                } catch (e: Exception) {
-                                    textContent =
-                                        "Không thể tải nội dung"
-                                    isError = true
+                    }
+                }
+            }
+            LazyColumn(state = listState) {
+                if (history.isNotEmpty()) {
+                    item {
+                        QuestionGridButtons(
+                            questionResults = history,
+                            onQuestionClick = { index ->
+                                coroutineScope.launch {
+                                    listState.animateScrollToItem(index + 1)
                                 }
                             }
+                        )
+                    }
+                }
+                items(history) { result ->
+                    Column(
+                        modifier = Modifier
+                            .padding(
+                                start = 8.dp,
+                                end = 8.dp,
+                                top = 8.dp
+                            )
+                    ) {
 
-                            if (!isError) {
+                        // ==============================
+                        // MÀU SẮC PHẦN CÂU HỎI
+                        // ==============================
+                        val questionBackground = Color(0xFFE8F1F8)
+                        val questionTextColor = Color(0xFF172B3A)
+                        val questionTitleColor = Color(0xFF0D47A1)
 
+                        // Hiển thị số câu
+                        val currentQuestionIndex = history.indexOf(result) + 1
+
+                        Text(
+                            text = "Câu $currentQuestionIndex",
+                            color = questionTitleColor,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontWeight = FontWeight.Bold
+                            ),
+                            modifier = Modifier.padding(
+                                bottom = 4.dp
+                            )
+                        )
+
+                        // ==============================
+                        // HIỂN THỊ CÂU HỎI CHÍNH
+                        // ==============================
+                        when (val question = result.mainQuestion) {
+
+                            is QuestionContent.AudioUrl -> {
+                                AudioPlayerFromUrl(
+                                    audioUrl = question.audioUrl,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+
+                            is QuestionContent.ClipUrl -> {
+                                VideoPlayerFromUrl(
+                                    videoUrl = question.clipUrl,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+
+                            is QuestionContent.TextRes -> {
                                 Text(
-                                    text = textContent,
+                                    text = org.jetbrains.compose.resources.stringResource(question.textRes),
                                     color = questionTextColor,
                                     textAlign = TextAlign.Justify,
                                     style = MaterialTheme.typography.bodyLarge,
@@ -1360,145 +1242,129 @@ fun ResultScreen(
                                             vertical = 10.dp
                                         )
                                 )
+                            }
 
-                            } else {
-
+                            is QuestionContent.Text -> {
                                 Text(
-                                    text = "Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!",
-                                    color = Color(0xFF8A4B00),
+                                    text = question.text,
+                                    color = questionTextColor,
+                                    textAlign = TextAlign.Justify,
                                     style = MaterialTheme.typography.bodyLarge,
-                                    textAlign = TextAlign.Center,
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .background(questionBackground)
                                         .padding(
                                             horizontal = 10.dp,
                                             vertical = 10.dp
                                         )
                                 )
                             }
+
+                            is QuestionContent.ImageRes -> {
+                                Image(
+                                    painter = painterResource(question.imageRes),
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    contentScale = ContentScale.FillWidth
+                                )
+                            }
+
+                            is QuestionContent.ImageUrl -> {
+                                ImageFromUrl(
+                                    imageUrl = question.imageUrl,
+                                    contentDescription = "Hình ảnh câu hỏi",
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+
+                            is QuestionContent.TextUrl -> {
+
+                                var textContent by remember {
+                                    mutableStateOf("Đang tải...")
+                                }
+
+                                var isError by remember {
+                                    mutableStateOf(false)
+                                }
+
+                                LaunchedEffect(question.textUrl) {
+                                    try {
+                                        textContent =
+                                            fetchTextFromUrl(question.textUrl)
+                                        isError = false
+                                    } catch (e: Exception) {
+                                        textContent =
+                                            "Không thể tải nội dung"
+                                        isError = true
+                                    }
+                                }
+
+                                if (!isError) {
+
+                                    Text(
+                                        text = textContent,
+                                        color = questionTextColor,
+                                        textAlign = TextAlign.Justify,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(questionBackground)
+                                            .padding(
+                                                horizontal = 10.dp,
+                                                vertical = 10.dp
+                                            )
+                                    )
+
+                                } else {
+
+                                    Text(
+                                        text = "Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!",
+                                        color = Color(0xFF8A4B00),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(
+                                                horizontal = 10.dp,
+                                                vertical = 10.dp
+                                            )
+                                    )
+                                }
+                            }
                         }
-                    }
 
 
-                    // ==============================
-                    // HIỂN THỊ EXTRA QUESTIONS
-                    // ==============================
-                    result.extraQuestions.forEachIndexed { extraTextIndex, extraText ->
+                        // ==============================
+                        // HIỂN THỊ EXTRA QUESTIONS
+                        // ==============================
+                        result.extraQuestions.forEachIndexed { extraTextIndex, extraText ->
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
 
-                            when (extraText) {
+                                when (extraText) {
 
-                                is QuestionContent.AudioUrl -> {
-                                    AudioPlayerFromUrl(
-                                        audioUrl = extraText.audioUrl,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-
-                                is QuestionContent.ClipUrl -> {
-                                    VideoPlayerFromUrl(
-                                        videoUrl = extraText.clipUrl,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-
-                                is QuestionContent.TextRes -> {
-                                    Text(
-                                        text = org.jetbrains.compose.resources.stringResource(extraText.textRes),
-                                        color = questionTextColor,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        textAlign = TextAlign.Justify,
-                                        modifier = Modifier
-                                            .background(questionBackground)
-                                            .padding(
-                                                horizontal = 10.dp,
-                                                vertical = 10.dp
-                                            )
-                                            .fillMaxWidth()
-                                    )
-                                }
-
-                                is QuestionContent.Text -> {
-                                    Text(
-                                        text = extraText.text,
-                                        color = questionTextColor,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        textAlign = TextAlign.Justify,
-                                        modifier = Modifier
-                                            .background(questionBackground)
-                                            .padding(
-                                                horizontal = 10.dp,
-                                                vertical = 10.dp
-                                            )
-                                            .fillMaxWidth()
-                                    )
-                                }
-
-                                is QuestionContent.ImageRes -> {
-                                    Image(
-                                        painter = painterResource(extraText.imageRes),
-                                        contentDescription = "Hình ảnh câu hỏi",
-                                        modifier = Modifier.fillMaxWidth(),
-                                        contentScale = ContentScale.FillWidth
-                                    )
-                                }
-
-                                is QuestionContent.ImageUrl -> {
-
-                                    if (
-                                        extraText.imageUrl.contains("long") ||
-                                        extraText.imageUrl.contains("big")
-                                    ) {
-
-                                        ImageFromUrl(
-                                            imageUrl = extraText.imageUrl,
-                                            contentDescription = "Hình ảnh câu hỏi"
-                                        )
-
-                                    } else {
-
-                                        ZoomableImageFromUrl(
-                                            imageUrl = extraText.imageUrl,
-                                            contentDescription = "Hình ảnh câu hỏi"
+                                    is QuestionContent.AudioUrl -> {
+                                        AudioPlayerFromUrl(
+                                            audioUrl = extraText.audioUrl,
+                                            modifier = Modifier.fillMaxWidth()
                                         )
                                     }
-                                }
 
-                                is QuestionContent.TextUrl -> {
-
-                                    var textContent by remember {
-                                        mutableStateOf("Đang tải...")
+                                    is QuestionContent.ClipUrl -> {
+                                        VideoPlayerFromUrl(
+                                            videoUrl = extraText.clipUrl,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
                                     }
 
-                                    var isError by remember {
-                                        mutableStateOf(false)
-                                    }
-
-                                    LaunchedEffect(extraText.textUrl) {
-                                        try {
-                                            textContent =
-                                                fetchTextFromUrl(extraText.textUrl)
-                                            isError = false
-                                        } catch (e: Exception) {
-                                            textContent =
-                                                "Không thể tải nội dung, chưa được kết nối mạng hoặc " +
-                                                        "nội dung bị lỗi. Nếu nội dung bị lỗi phản hồi qua Zalo: " +
-                                                        "0972712415 để khắc phục"
-
-                                            isError = true
-                                        }
-                                    }
-
-                                    if (!isError) {
-
+                                    is QuestionContent.TextRes -> {
                                         Text(
-                                            text = textContent,
+                                            text = org.jetbrains.compose.resources.stringResource(extraText.textRes),
                                             color = questionTextColor,
                                             style = MaterialTheme.typography.bodyLarge,
                                             textAlign = TextAlign.Justify,
@@ -1510,22 +1376,16 @@ fun ResultScreen(
                                                 )
                                                 .fillMaxWidth()
                                         )
+                                    }
 
-                                    } else {
-
+                                    is QuestionContent.Text -> {
                                         Text(
-                                            text =
-                                                "Lỗi khi tải nội dung, chưa được kết nối mạng " +
-                                                        "hoặc nội dung bị lỗi. Nếu nội dung bị lỗi " +
-                                                        "phản hồi qua Zalo: 0972712415 để khắc phục",
-
-                                            color = Color(0xFF8A4B00),
-
+                                            text = extraText.text,
+                                            color = questionTextColor,
                                             style = MaterialTheme.typography.bodyLarge,
-
-                                            textAlign = TextAlign.Center,
-
+                                            textAlign = TextAlign.Justify,
                                             modifier = Modifier
+                                                .background(questionBackground)
                                                 .padding(
                                                     horizontal = 10.dp,
                                                     vertical = 10.dp
@@ -1533,123 +1393,39 @@ fun ResultScreen(
                                                 .fillMaxWidth()
                                         )
                                     }
-                                }
-                            }
-                        }
-                    }
-                    // Hiển thị danh sách đáp án trắc nghiệm
-                    if (result.answers.isNotEmpty()) {
-                        val selectedAnswer = result.selectedAnswer
-                        val correctAnswer = result.correctAnswer
 
-                        result.answers.forEach { answer ->
+                                    is QuestionContent.ImageRes -> {
+                                        Image(
+                                            painter = painterResource(extraText.imageRes),
+                                            contentDescription = "Hình ảnh câu hỏi",
+                                            modifier = Modifier.fillMaxWidth(),
+                                            contentScale = ContentScale.FillWidth
+                                        )
+                                    }
 
-                            val isCorrectAnswer = answer == correctAnswer
-                            val isSelected = answer == selectedAnswer
+                                    is QuestionContent.ImageUrl -> {
 
-                            // 4 trạng thái:
-                            // 1. Đúng + đã chọn
-                            // 2. Sai + đã chọn
-                            // 3. Đúng nhưng không chọn
-                            // 4. Không đúng + không chọn
+                                        if (
+                                            extraText.imageUrl.contains("long") ||
+                                            extraText.imageUrl.contains("big")
+                                        ) {
 
-                            val backgroundColor = when {
-                                // 1. Người dùng chọn đúng
-                                isSelected && isCorrectAnswer ->
-                                    Color(0xFF1565C0) // Xanh dương đậm
-
-                                // 2. Người dùng chọn sai
-                                isSelected && !isCorrectAnswer ->
-                                    Color(0xFFA04B00) // Cam/nâu đậm
-
-                                // 3. Đáp án đúng nhưng người dùng không chọn
-                                !isSelected && isCorrectAnswer ->
-                                    Color(0xFFD6E8FF) // Xanh dương rất nhạt
-
-                                // 4. Không đúng và cũng không chọn
-                                else ->
-                                    Color(0xFFF2F2F2) // Xám rất nhạt
-                            }
-
-                            val textColor = when {
-                                // Nền đậm → chữ trắng
-                                isSelected && isCorrectAnswer ->
-                                    Color.White
-
-                                isSelected && !isCorrectAnswer ->
-                                    Color.White
-
-                                // Nền sáng → chữ tối
-                                !isSelected && isCorrectAnswer ->
-                                    Color(0xFF0D47A1)
-
-                                else ->
-                                    Color(0xFF333333)
-                            }
-
-                            val statusIcon = when {
-                                // Đúng + đã chọn
-                                isSelected && isCorrectAnswer -> "✓"
-
-                                // Sai + đã chọn
-                                isSelected && !isCorrectAnswer -> "✕"
-
-                                // Đúng nhưng không chọn
-                                !isSelected && isCorrectAnswer -> "✓"
-
-                                // Không đúng + không chọn
-                                else -> "—"
-                            }
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 2.dp)
-                                    .background(backgroundColor)
-                                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-
-                                // Biểu tượng trạng thái
-                                Text(
-                                    text = statusIcon,
-                                    color = textColor,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(end = 8.dp)
-                                )
-
-                                when (answer) {
-
-                                    is AnswerOption.Text -> Text(
-                                        text = answer.text,
-                                        color = textColor,
-                                        textAlign = TextAlign.Justify
-                                    )
-
-                                    is AnswerOption.TextRes -> Text(
-                                        text = org.jetbrains.compose.resources.stringResource(answer.textRes),
-                                        color = textColor,
-                                        textAlign = TextAlign.Justify
-                                    )
-
-                                    is AnswerOption.ImageUrl -> {
-                                        if (answer.imageUrl.contains("long") || answer.imageUrl.contains("big")) {
-                                            // Nếu url chứa từ "long" hoặc "big", gọi hàm ImageFromUrl để tải và hiển thị ảnh không có phóng to
                                             ImageFromUrl(
-                                                imageUrl = answer.imageUrl,
+                                                imageUrl = extraText.imageUrl,
                                                 contentDescription = "Hình ảnh câu hỏi"
                                             )
-                                        } else
-                                        {
-                                            // Các trường hợp còn lại, dùng ZoomableImageFromUrl để tải và hiển thị ảnh có thể phóng to
+
+                                        } else {
+
                                             ZoomableImageFromUrl(
-                                                imageUrl = answer.imageUrl,
+                                                imageUrl = extraText.imageUrl,
                                                 contentDescription = "Hình ảnh câu hỏi"
                                             )
                                         }
                                     }
 
-                                    is AnswerOption.TextUrl -> {
+                                    is QuestionContent.TextUrl -> {
+
                                         var textContent by remember {
                                             mutableStateOf("Đang tải...")
                                         }
@@ -1658,91 +1434,229 @@ fun ResultScreen(
                                             mutableStateOf(false)
                                         }
 
-                                        LaunchedEffect(answer.textUrl) {
+                                        LaunchedEffect(extraText.textUrl) {
                                             try {
                                                 textContent =
-                                                    fetchTextFromUrl(answer.textUrl)
+                                                    fetchTextFromUrl(extraText.textUrl)
                                                 isError = false
                                             } catch (e: Exception) {
                                                 textContent =
-                                                    "Không thể tải nội dung, kiểm tra kết nối mạng hoặc phản hồi nội dung lỗi qua Zalo: 0972721415"
+                                                    "Không thể tải nội dung, chưa được kết nối mạng hoặc " +
+                                                            "nội dung bị lỗi. Nếu nội dung bị lỗi phản hồi qua Zalo: " +
+                                                            "0972712415 để khắc phục"
+
                                                 isError = true
                                             }
                                         }
 
-                                        Text(
-                                            text = textContent,
-                                            color = textColor,
-                                            textAlign = TextAlign.Justify
-                                        )
-                                    }
+                                        if (!isError) {
 
-                                    is AnswerOption.ImageRes -> Box(
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Image(
-                                            painter = painterResource(answer.imageRes),
-                                            contentDescription = "Hình ảnh đáp án",
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .align(Alignment.Center),
-                                            contentScale = ContentScale.FillWidth
-                                        )
+                                            Text(
+                                                text = textContent,
+                                                color = questionTextColor,
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                textAlign = TextAlign.Justify,
+                                                modifier = Modifier
+                                                    .background(questionBackground)
+                                                    .padding(
+                                                        horizontal = 10.dp,
+                                                        vertical = 10.dp
+                                                    )
+                                                    .fillMaxWidth()
+                                            )
+
+                                        } else {
+
+                                            Text(
+                                                text =
+                                                    "Lỗi khi tải nội dung, chưa được kết nối mạng " +
+                                                            "hoặc nội dung bị lỗi. Nếu nội dung bị lỗi " +
+                                                            "phản hồi qua Zalo: 0972712415 để khắc phục",
+
+                                                color = Color(0xFF8A4B00),
+
+                                                style = MaterialTheme.typography.bodyLarge,
+
+                                                textAlign = TextAlign.Center,
+
+                                                modifier = Modifier
+                                                    .padding(
+                                                        horizontal = 10.dp,
+                                                        vertical = 10.dp
+                                                    )
+                                                    .fillMaxWidth()
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
-                    } else if (result.correctTextAnswers.isNotEmpty()) {
+                        // Hiển thị danh sách đáp án trắc nghiệm
+                        if (result.answers.isNotEmpty()) {
+                            val selectedAnswer = result.selectedAnswer
+                            val correctAnswer = result.correctAnswer
 
-                        // hiện đáp án và tính đúng sai của câu tự luận
-                        val userInput = result.userInputText
-                        val isCorrect = result.isCorrect
-                        if (isCorrect) {
-                            // ==========================================
-                            // TRƯỜNG HỢP ĐÚNG: Chỉ hiện đáp án của người dùng
-                            // ==========================================
-                            Surface(
-                                color = Color(0xFF1565C0), // Xanh dương đậm
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp)
-                            ) {
+                            result.answers.forEach { answer ->
+
+                                val isCorrectAnswer = answer == correctAnswer
+                                val isSelected = answer == selectedAnswer
+
+                                // 4 trạng thái:
+                                // 1. Đúng + đã chọn
+                                // 2. Sai + đã chọn
+                                // 3. Đúng nhưng không chọn
+                                // 4. Không đúng + không chọn
+
+                                val backgroundColor = when {
+                                    // 1. Người dùng chọn đúng
+                                    isSelected && isCorrectAnswer ->
+                                        Color(0xFF1565C0) // Xanh dương đậm
+
+                                    // 2. Người dùng chọn sai
+                                    isSelected && !isCorrectAnswer ->
+                                        Color(0xFFA04B00) // Cam/nâu đậm
+
+                                    // 3. Đáp án đúng nhưng người dùng không chọn
+                                    !isSelected && isCorrectAnswer ->
+                                        Color(0xFFD6E8FF) // Xanh dương rất nhạt
+
+                                    // 4. Không đúng và cũng không chọn
+                                    else ->
+                                        Color(0xFFF2F2F2) // Xám rất nhạt
+                                }
+
+                                val textColor = when {
+                                    // Nền đậm → chữ trắng
+                                    isSelected && isCorrectAnswer ->
+                                        Color.White
+
+                                    isSelected && !isCorrectAnswer ->
+                                        Color.White
+
+                                    // Nền sáng → chữ tối
+                                    !isSelected && isCorrectAnswer ->
+                                        Color(0xFF0D47A1)
+
+                                    else ->
+                                        Color(0xFF333333)
+                                }
+
+                                val statusIcon = when {
+                                    // Đúng + đã chọn
+                                    isSelected && isCorrectAnswer -> "✓"
+
+                                    // Sai + đã chọn
+                                    isSelected && !isCorrectAnswer -> "✕"
+
+                                    // Đúng nhưng không chọn
+                                    !isSelected && isCorrectAnswer -> "✓"
+
+                                    // Không đúng + không chọn
+                                    else -> "—"
+                                }
+
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(vertical = 2.dp)
-                                        //.background(backgroundColor)
+                                        .background(backgroundColor)
                                         .padding(horizontal = 8.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
 
                                     // Biểu tượng trạng thái
                                     Text(
-                                        text = "✓",
-                                        color = Color.White,
+                                        text = statusIcon,
+                                        color = textColor,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(end = 8.dp)
                                     )
-                                    Text(
-                                        text = "Đáp án của bạn: $userInput",
-                                        style = MaterialTheme.typography.bodyLarge.copy(
-                                            color = Color.White
-                                        ),
-                                        modifier = Modifier.padding(12.dp)
-                                    )
+
+                                    when (answer) {
+
+                                        is AnswerOption.Text -> Text(
+                                            text = answer.text,
+                                            color = textColor,
+                                            textAlign = TextAlign.Justify
+                                        )
+
+                                        is AnswerOption.TextRes -> Text(
+                                            text = org.jetbrains.compose.resources.stringResource(answer.textRes),
+                                            color = textColor,
+                                            textAlign = TextAlign.Justify
+                                        )
+
+                                        is AnswerOption.ImageUrl -> {
+                                            if (answer.imageUrl.contains("long") || answer.imageUrl.contains("big")) {
+                                                // Nếu url chứa từ "long" hoặc "big", gọi hàm ImageFromUrl để tải và hiển thị ảnh không có phóng to
+                                                ImageFromUrl(
+                                                    imageUrl = answer.imageUrl,
+                                                    contentDescription = "Hình ảnh câu hỏi"
+                                                )
+                                            } else
+                                            {
+                                                // Các trường hợp còn lại, dùng ZoomableImageFromUrl để tải và hiển thị ảnh có thể phóng to
+                                                ZoomableImageFromUrl(
+                                                    imageUrl = answer.imageUrl,
+                                                    contentDescription = "Hình ảnh câu hỏi"
+                                                )
+                                            }
+                                        }
+
+                                        is AnswerOption.TextUrl -> {
+                                            var textContent by remember {
+                                                mutableStateOf("Đang tải...")
+                                            }
+
+                                            var isError by remember {
+                                                mutableStateOf(false)
+                                            }
+
+                                            LaunchedEffect(answer.textUrl) {
+                                                try {
+                                                    textContent =
+                                                        fetchTextFromUrl(answer.textUrl)
+                                                    isError = false
+                                                } catch (e: Exception) {
+                                                    textContent =
+                                                        "Không thể tải nội dung, kiểm tra kết nối mạng hoặc phản hồi nội dung lỗi qua Zalo: 0972721415"
+                                                    isError = true
+                                                }
+                                            }
+
+                                            Text(
+                                                text = textContent,
+                                                color = textColor,
+                                                textAlign = TextAlign.Justify
+                                            )
+                                        }
+
+                                        is AnswerOption.ImageRes -> Box(
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Image(
+                                                painter = painterResource(answer.imageRes),
+                                                contentDescription = "Hình ảnh đáp án",
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .align(Alignment.Center),
+                                                contentScale = ContentScale.FillWidth
+                                            )
+                                        }
+                                    }
                                 }
                             }
-                        } else {
-                            val randomCorrect = remember(result) { // nếu ưu tiên lấy đáp án đầu tiên thì đổi thành firstCorrect
-                                result.correctTextAnswers.randomOrNull() // nếu ưu tiên lấy đáp án đầu tiên thì lấy firstOrNull()
-                            }
+                        } else if (result.correctTextAnswers.isNotEmpty()) {
 
-                            if (randomCorrect != null) {
-                                val backgroundColor = Color(0xFFA04B00) // Nâu xám
-
+                            // hiện đáp án và tính đúng sai của câu tự luận
+                            val userInput = result.userInputText
+                            val isCorrect = result.isCorrect
+                            if (isCorrect) {
+                                // ==========================================
+                                // TRƯỜNG HỢP ĐÚNG: Chỉ hiện đáp án của người dùng
+                                // ==========================================
                                 Surface(
-                                    color = backgroundColor,
+                                    color = Color(0xFF1565C0), // Xanh dương đậm
                                     shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -1752,102 +1666,143 @@ fun ResultScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(vertical = 2.dp)
-                                            .background(backgroundColor)
+                                            //.background(backgroundColor)
                                             .padding(horizontal = 8.dp, vertical = 8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
 
                                         // Biểu tượng trạng thái
                                         Text(
-                                            text = "✕",
+                                            text = "✓",
                                             color = Color.White,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(end = 8.dp)
                                         )
-                                        // Xử lý lấy nội dung chữ tùy theo kiểu dữ liệu của AnswerOption
-                                        when (randomCorrect) {
-                                            is AnswerOption.Text -> {
-                                                Text(
-                                                    text = "$userInput (Đáp án đúng là: ${randomCorrect.text})",
-                                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                                        color = Color.White
-                                                    ),
-                                                    textAlign = TextAlign.Justify,
-                                                    modifier = Modifier.padding(12.dp)
-                                                )
-                                            }
+                                        Text(
+                                            text = "Đáp án của bạn: $userInput",
+                                            style = MaterialTheme.typography.bodyLarge.copy(
+                                                color = Color.White
+                                            ),
+                                            modifier = Modifier.padding(12.dp)
+                                        )
+                                    }
+                                }
+                            } else {
+                                val randomCorrect = remember(result) { // nếu ưu tiên lấy đáp án đầu tiên thì đổi thành firstCorrect
+                                    result.correctTextAnswers.randomOrNull() // nếu ưu tiên lấy đáp án đầu tiên thì lấy firstOrNull()
+                                }
 
-                                            is AnswerOption.TextRes -> {
-                                                Text(
-                                                    text = "$userInput (Đáp án đúng là: ${
-                                                        org.jetbrains.compose.resources.stringResource(randomCorrect.textRes)
-                                                    })",
-                                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                                        color = Color.White
-                                                    ),
-                                                    textAlign = TextAlign.Justify,
-                                                    modifier = Modifier.padding(12.dp)
-                                                )
-                                            }
+                                if (randomCorrect != null) {
+                                    val backgroundColor = Color(0xFFA04B00) // Nâu xám
 
-                                            is AnswerOption.TextUrl -> {
-                                                var textContent by remember(randomCorrect.textUrl) {
-                                                    mutableStateOf("Đang tải...")
-                                                }
-                                                var isError by remember(randomCorrect.textUrl) {
-                                                    mutableStateOf(false)
-                                                }
+                                    Surface(
+                                        color = backgroundColor,
+                                        shape = RoundedCornerShape(8.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 4.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 2.dp)
+                                                .background(backgroundColor)
+                                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
 
-                                                LaunchedEffect(randomCorrect.textUrl) {
-                                                    try {
-                                                        textContent =
-                                                            fetchTextFromUrl(randomCorrect.textUrl)
-                                                        isError = false
-                                                    } catch (e: Exception) {
-                                                        textContent =
-                                                            "Không thể tải nội dung, kiểm tra kết nối mạng!"
-                                                        isError = true
-                                                    }
-                                                }
-
-                                                Text(
-                                                    text = if (!isError) {
-                                                        "$userInput (Đáp án đúng là: ${textContent})"
-                                                    } else {
-                                                        "Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!"
-                                                    },
-                                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                                        color = Color.White
-                                                    ),
-                                                    textAlign = TextAlign.Justify,
-                                                    modifier = Modifier.padding(12.dp)
-                                                )
-                                            }
-
-                                            else -> {
-                                                Row(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .padding(vertical = 2.dp)
-                                                        .background(backgroundColor)
-                                                        .padding(horizontal = 8.dp, vertical = 8.dp),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-
-                                                    // Biểu tượng trạng thái
+                                            // Biểu tượng trạng thái
+                                            Text(
+                                                text = "✕",
+                                                color = Color.White,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(end = 8.dp)
+                                            )
+                                            // Xử lý lấy nội dung chữ tùy theo kiểu dữ liệu của AnswerOption
+                                            when (randomCorrect) {
+                                                is AnswerOption.Text -> {
                                                     Text(
-                                                        text = "✕",
-                                                        color = Color.White,
-                                                        fontWeight = FontWeight.Bold,
-                                                        modifier = Modifier.padding(end = 8.dp)
-                                                    )
-                                                    Text(
-                                                        text = "Dạng đáp án tự luận không hỗ trợ kiểu này.",
-                                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                                            color = Color.Red
+                                                        text = "$userInput (Đáp án đúng là: ${randomCorrect.text})",
+                                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                                            color = Color.White
                                                         ),
+                                                        textAlign = TextAlign.Justify,
                                                         modifier = Modifier.padding(12.dp)
                                                     )
+                                                }
+
+                                                is AnswerOption.TextRes -> {
+                                                    Text(
+                                                        text = "$userInput (Đáp án đúng là: ${
+                                                            org.jetbrains.compose.resources.stringResource(randomCorrect.textRes)
+                                                        })",
+                                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                                            color = Color.White
+                                                        ),
+                                                        textAlign = TextAlign.Justify,
+                                                        modifier = Modifier.padding(12.dp)
+                                                    )
+                                                }
+
+                                                is AnswerOption.TextUrl -> {
+                                                    var textContent by remember(randomCorrect.textUrl) {
+                                                        mutableStateOf("Đang tải...")
+                                                    }
+                                                    var isError by remember(randomCorrect.textUrl) {
+                                                        mutableStateOf(false)
+                                                    }
+
+                                                    LaunchedEffect(randomCorrect.textUrl) {
+                                                        try {
+                                                            textContent =
+                                                                fetchTextFromUrl(randomCorrect.textUrl)
+                                                            isError = false
+                                                        } catch (e: Exception) {
+                                                            textContent =
+                                                                "Không thể tải nội dung, kiểm tra kết nối mạng!"
+                                                            isError = true
+                                                        }
+                                                    }
+
+                                                    Text(
+                                                        text = if (!isError) {
+                                                            "$userInput (Đáp án đúng là: ${textContent})"
+                                                        } else {
+                                                            "Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!"
+                                                        },
+                                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                                            color = Color.White
+                                                        ),
+                                                        textAlign = TextAlign.Justify,
+                                                        modifier = Modifier.padding(12.dp)
+                                                    )
+                                                }
+
+                                                else -> {
+                                                    Row(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .padding(vertical = 2.dp)
+                                                            .background(backgroundColor)
+                                                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+
+                                                        // Biểu tượng trạng thái
+                                                        Text(
+                                                            text = "✕",
+                                                            color = Color.White,
+                                                            fontWeight = FontWeight.Bold,
+                                                            modifier = Modifier.padding(end = 8.dp)
+                                                        )
+                                                        Text(
+                                                            text = "Dạng đáp án tự luận không hỗ trợ kiểu này.",
+                                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                                color = Color.Red
+                                                            ),
+                                                            modifier = Modifier.padding(12.dp)
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
@@ -1855,192 +1810,192 @@ fun ResultScreen(
                                 }
                             }
                         }
-                    }
-                    var showDetail by remember { mutableStateOf(false) }
+                        var showDetail by remember { mutableStateOf(false) }
 
-                    if (result.detailedCorrectAnswers.isNotEmpty()) {
+                        if (result.detailedCorrectAnswers.isNotEmpty()) {
 
-                        // Màu sắc phần giải thích
-                        val explanationBackground = Color(0xFFFFF7E6)
-                        val explanationTextColor = Color(0xFF3A3025)
-                        val explanationTitleColor = Color(0xFF8A4B00)
+                            // Màu sắc phần giải thích
+                            val explanationBackground = Color(0xFFFFF7E6)
+                            val explanationTextColor = Color(0xFF3A3025)
+                            val explanationTitleColor = Color(0xFF8A4B00)
 
-                        Column(
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-
-                            // ==============================
-                            // NÚT HIỂN THỊ / ẨN ĐÁP ÁN CHI TIẾT
-                            // ==============================
-                            TextButton(
-                                onClick = {
-                                    showDetail = !showDetail
-                                }
+                            Column(
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(
-                                    text = if (showDetail)
-                                        "Ẩn đáp án chi tiết"
-                                    else
-                                        "Đáp án chi tiết",
 
-                                    color = explanationTitleColor,
-
-                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                )
-                            }
-
-                            // ==============================
-                            // HIỂN THỊ ĐÁP ÁN CHI TIẾT
-                            // ==============================
-                            if (showDetail) {
-
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(explanationBackground)
-                                        .padding(
-                                            horizontal = 10.dp,
-                                            vertical = 10.dp
-                                        )
+                                // ==============================
+                                // NÚT HIỂN THỊ / ẨN ĐÁP ÁN CHI TIẾT
+                                // ==============================
+                                TextButton(
+                                    onClick = {
+                                        showDetail = !showDetail
+                                    }
                                 ) {
-
-                                    // Tiêu đề phần giải thích
                                     Text(
-                                        text = "Giải thích",
+                                        text = if (showDetail)
+                                            "Ẩn đáp án chi tiết"
+                                        else
+                                            "Đáp án chi tiết",
+
                                         color = explanationTitleColor,
+
                                         style = MaterialTheme.typography.bodyLarge.copy(
                                             fontWeight = FontWeight.Bold
-                                        ),
+                                        )
+                                    )
+                                }
+
+                                // ==============================
+                                // HIỂN THỊ ĐÁP ÁN CHI TIẾT
+                                // ==============================
+                                if (showDetail) {
+
+                                    Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(bottom = 6.dp)
-                                    )
+                                            .background(explanationBackground)
+                                            .padding(
+                                                horizontal = 10.dp,
+                                                vertical = 10.dp
+                                            )
+                                    ) {
 
-                                    result.detailedCorrectAnswers.forEachIndexed { index,
-                                                                                   detailedCorrectAnswer ->
-
-                                        Row(
+                                        // Tiêu đề phần giải thích
+                                        Text(
+                                            text = "Giải thích",
+                                            color = explanationTitleColor,
+                                            style = MaterialTheme.typography.bodyLarge.copy(
+                                                fontWeight = FontWeight.Bold
+                                            ),
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(vertical = 4.dp),
-                                            verticalAlignment = Alignment.Top
-                                        ) {
+                                                .padding(bottom = 6.dp)
+                                        )
 
-                                            when (detailedCorrectAnswer) {
+                                        result.detailedCorrectAnswers.forEachIndexed { index,
+                                                                                       detailedCorrectAnswer ->
 
-                                                // ==============================
-                                                // TEXT
-                                                // ==============================
-                                                is AnswerOption.Text -> {
-                                                    Text(
-                                                        text = detailedCorrectAnswer.text,
-                                                        color = explanationTextColor,
-                                                        textAlign = TextAlign.Justify,
-                                                        style = MaterialTheme.typography.bodyLarge,
-                                                        modifier = Modifier.fillMaxWidth()
-                                                    )
-                                                }
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(vertical = 4.dp),
+                                                verticalAlignment = Alignment.Top
+                                            ) {
 
-                                                // ==============================
-                                                // TEXT RESOURCE
-                                                // ==============================
-                                                is AnswerOption.TextRes -> {
-                                                    Text(
-                                                        text = org.jetbrains.compose.resources.stringResource(detailedCorrectAnswer.textRes),
-                                                        color = explanationTextColor,
-                                                        textAlign = TextAlign.Justify,
-                                                        style = MaterialTheme.typography.bodyLarge,
-                                                        modifier = Modifier.fillMaxWidth()
-                                                    )
-                                                }
+                                                when (detailedCorrectAnswer) {
 
-                                                // ==============================
-                                                // IMAGE RESOURCE
-                                                // ==============================
-                                                is AnswerOption.ImageRes -> {
-                                                    Image(
-                                                        painter = painterResource(detailedCorrectAnswer.imageRes),
-                                                        contentDescription = "Hình ảnh đáp án",
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        contentScale = ContentScale.FillWidth
-                                                    )
-                                                }
-
-                                                // ==============================
-                                                // IMAGE URL
-                                                // ==============================
-                                                is AnswerOption.ImageUrl -> {
-                                                    if (detailedCorrectAnswer.imageUrl.contains("long") || detailedCorrectAnswer.imageUrl.contains("big")) {
-                                                        // Nếu url chứa từ "long" hoặc "big", gọi hàm ImageFromUrl để tải và hiển thị ảnh không có phóng to
-                                                        ImageFromUrl(
-                                                            imageUrl = detailedCorrectAnswer.imageUrl,
-                                                            contentDescription = "Hình ảnh câu hỏi"
-                                                        )
-                                                    } else
-                                                    {
-                                                        // Các trường hợp còn lại, dùng ZoomableImageFromUrl để tải và hiển thị ảnh có thể phóng to
-                                                        ZoomableImageFromUrl(
-                                                            imageUrl = detailedCorrectAnswer.imageUrl,
-                                                            contentDescription = "Hình ảnh câu hỏi"
-                                                        )
-                                                    }
-                                                }
-
-                                                // ==============================
-                                                // TEXT URL
-                                                // ==============================
-                                                is AnswerOption.TextUrl -> {
-
-                                                    var textContent by remember(index) {
-                                                        mutableStateOf("Đang tải...")
-                                                    }
-
-                                                    var isError by remember(index) {
-                                                        mutableStateOf(false)
-                                                    }
-
-                                                    LaunchedEffect(
-                                                        detailedCorrectAnswer.textUrl
-                                                    ) {
-                                                        try {
-                                                            textContent =
-                                                                fetchTextFromUrl(
-                                                                    detailedCorrectAnswer.textUrl
-                                                                )
-
-                                                            isError = false
-
-                                                        } catch (e: Exception) {
-
-                                                            textContent =
-                                                                "Không thể tải nội dung, kiểm tra kết nối mạng hoặc " +
-                                                                        "phản hồi nội dung lỗi qua Zalo: 0972712415"
-
-                                                            isError = true
-                                                        }
-                                                    }
-
-                                                    if (!isError) {
-
+                                                    // ==============================
+                                                    // TEXT
+                                                    // ==============================
+                                                    is AnswerOption.Text -> {
                                                         Text(
-                                                            text = textContent,
+                                                            text = detailedCorrectAnswer.text,
                                                             color = explanationTextColor,
                                                             textAlign = TextAlign.Justify,
                                                             style = MaterialTheme.typography.bodyLarge,
                                                             modifier = Modifier.fillMaxWidth()
                                                         )
+                                                    }
 
-                                                    } else {
-
+                                                    // ==============================
+                                                    // TEXT RESOURCE
+                                                    // ==============================
+                                                    is AnswerOption.TextRes -> {
                                                         Text(
-                                                            text = "Lỗi khi tải nội dung, kiểm tra kết nối mạng!",
-                                                            color = explanationTitleColor,
-                                                            textAlign = TextAlign.Center,
+                                                            text = org.jetbrains.compose.resources.stringResource(detailedCorrectAnswer.textRes),
+                                                            color = explanationTextColor,
+                                                            textAlign = TextAlign.Justify,
                                                             style = MaterialTheme.typography.bodyLarge,
                                                             modifier = Modifier.fillMaxWidth()
                                                         )
+                                                    }
+
+                                                    // ==============================
+                                                    // IMAGE RESOURCE
+                                                    // ==============================
+                                                    is AnswerOption.ImageRes -> {
+                                                        Image(
+                                                            painter = painterResource(detailedCorrectAnswer.imageRes),
+                                                            contentDescription = "Hình ảnh đáp án",
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            contentScale = ContentScale.FillWidth
+                                                        )
+                                                    }
+
+                                                    // ==============================
+                                                    // IMAGE URL
+                                                    // ==============================
+                                                    is AnswerOption.ImageUrl -> {
+                                                        if (detailedCorrectAnswer.imageUrl.contains("long") || detailedCorrectAnswer.imageUrl.contains("big")) {
+                                                            // Nếu url chứa từ "long" hoặc "big", gọi hàm ImageFromUrl để tải và hiển thị ảnh không có phóng to
+                                                            ImageFromUrl(
+                                                                imageUrl = detailedCorrectAnswer.imageUrl,
+                                                                contentDescription = "Hình ảnh câu hỏi"
+                                                            )
+                                                        } else
+                                                        {
+                                                            // Các trường hợp còn lại, dùng ZoomableImageFromUrl để tải và hiển thị ảnh có thể phóng to
+                                                            ZoomableImageFromUrl(
+                                                                imageUrl = detailedCorrectAnswer.imageUrl,
+                                                                contentDescription = "Hình ảnh câu hỏi"
+                                                            )
+                                                        }
+                                                    }
+
+                                                    // ==============================
+                                                    // TEXT URL
+                                                    // ==============================
+                                                    is AnswerOption.TextUrl -> {
+
+                                                        var textContent by remember(index) {
+                                                            mutableStateOf("Đang tải...")
+                                                        }
+
+                                                        var isError by remember(index) {
+                                                            mutableStateOf(false)
+                                                        }
+
+                                                        LaunchedEffect(
+                                                            detailedCorrectAnswer.textUrl
+                                                        ) {
+                                                            try {
+                                                                textContent =
+                                                                    fetchTextFromUrl(
+                                                                        detailedCorrectAnswer.textUrl
+                                                                    )
+
+                                                                isError = false
+
+                                                            } catch (e: Exception) {
+
+                                                                textContent =
+                                                                    "Không thể tải nội dung, kiểm tra kết nối mạng hoặc " +
+                                                                            "phản hồi nội dung lỗi qua Zalo: 0972712415"
+
+                                                                isError = true
+                                                            }
+                                                        }
+
+                                                        if (!isError) {
+
+                                                            Text(
+                                                                text = textContent,
+                                                                color = explanationTextColor,
+                                                                textAlign = TextAlign.Justify,
+                                                                style = MaterialTheme.typography.bodyLarge,
+                                                                modifier = Modifier.fillMaxWidth()
+                                                            )
+
+                                                        } else {
+
+                                                            Text(
+                                                                text = "Lỗi khi tải nội dung, kiểm tra kết nối mạng!",
+                                                                color = explanationTitleColor,
+                                                                textAlign = TextAlign.Center,
+                                                                style = MaterialTheme.typography.bodyLarge,
+                                                                modifier = Modifier.fillMaxWidth()
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             }
@@ -2052,199 +2007,215 @@ fun ResultScreen(
                     }
                 }
             }
+            //Spacer(modifier = Modifier.height(48.dp)) // Hàm này có khi dùng tới
         }
-        Spacer(modifier = Modifier.height(48.dp))
-    }
 
-    // Hiển thị nút khi cuộn lên (isToolbarVisible == true)
-    if (isToolbarVisible.value) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 4.dp)
-        ) {
+        if (isToolbarVisible.value) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.White)
-                    .padding(horizontal = 0.dp)
-                    .align(Alignment.BottomCenter)
+                    .fillMaxSize()
+                    .padding(horizontal = 4.dp)
             ) {
-                Row(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = bottomPadding),
-                    horizontalArrangement = Arrangement.SpaceBetween, // Căn đều các nút
-                    verticalAlignment = Alignment.Bottom
-                ) { // Nút "Thi lại" (bên trái)
-                    Button(
-                        onClick = { if (testShowButtons) {
-                            onBackTest()
-                        } else {onBackTest2()}
-                        },
-                        modifier = Modifier.weight(1f), // Cân bằng khoảng cách
-                        contentPadding = PaddingValues(0.dp),
-                        shape = RoundedCornerShape(4.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.LightGray.copy(0.3f),
-                            contentColor = Color.Black
-                        ),
+                        .background(MaterialTheme.colorScheme.surface)
+                        .align(Alignment.BottomCenter)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                horizontal = 8.dp,
+                                vertical = 0.dp
+                            )
+                            .padding(bottom = bottomPadding),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Bottom
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(imageVector = Icons.Outlined.Edit, contentDescription = "Thi lại", modifier = Modifier.size(20.dp))
-                            Text(text = "Thi lại", fontSize = 10.sp, fontWeight = FontWeight.Light)
+                        // Nút Thi lại
+                        TextButton(onClick = { if (testShowButtons) onBackTest() else onBackTest2() }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Edit,
+                                    contentDescription = "Thi lại",
+                                    tint = Color(0xFF00668C),
+                                    modifier = Modifier.size(10.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Thi lại",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = Color(0xFF00668C)
+                                )
+                            }
                         }
-                    }
-                    // Nút "Lưu & Nộp" (vừa lưu local vừa nộp lên Google Drive cho giáo viên)
-                    Button(
-                        onClick = {
-                            if (!testShowButtons) return@Button
 
-                            // Nộp bài lên Google Drive cho giáo viên trước, sau khi xong/đóng thông báo mới gọi onSaveResult()
-                            if (isSubmitting) return@Button
-                            isSubmitting = true
-                            coroutineScope.launch {
-                                try {
-                                    val phone = getLoggedInPhone()
-                                    if (phone.isBlank()) {
-                                        submitDialogMessage = "Lỗi: Không tìm thấy số điện thoại đăng nhập. Vui lòng đăng nhập lại!"
+                        // Nút Lưu & Nộp
+                        TextButton(
+                            onClick = {
+                                if (!testShowButtons) return@TextButton
+                                if (isSubmitting) return@TextButton
+                                isSubmitting = true
+                                coroutineScope.launch {
+                                    try {
+                                        val phone = getLoggedInPhone()
+                                        if (phone.isBlank()) {
+                                            submitDialogMessage =
+                                                "Lỗi: Không tìm thấy số điện thoại đăng nhập. Vui lòng đăng nhập lại!"
+                                            isSubmitting = false
+                                            return@launch
+                                        }
+                                        val rawContent = buildString {
+                                            appendLine("=== KẾT QUẢ BÀI LÀM ===")
+                                            appendLine("Quiz: $quizName")
+                                            appendLine("Điểm số: $score / $totalQuestions")
+                                            appendLine("----------------------------------------")
+                                            history.forEachIndexed { index, qr ->
+                                                val status =
+                                                    if (qr.isCorrect) "ĐÚNG (✓)" else "SAI (✕)"
+                                                appendLine("Câu ${index + 1}: $status")
+                                                if (!qr.userInputText.isNullOrBlank()) {
+                                                    appendLine("  - Học sinh điền (Tự luận): ${qr.userInputText.trim()}")
+                                                } else if (qr.answers.isNotEmpty()) {
+                                                    val selectedIdx =
+                                                        qr.answers.indexOf(qr.selectedAnswer)
+                                                    val selectedStr =
+                                                        if (selectedIdx >= 0) "$selectedIdx" else "Chưa chọn"
+
+                                                    val correctIdx =
+                                                        qr.answers.indexOf(qr.correctAnswer)
+                                                    val correctStr =
+                                                        if (correctIdx >= 0) "$correctIdx" else "N/A"
+
+                                                    appendLine("  - Đã chọn: $selectedStr | Đáp án đúng: $correctStr")
+                                                }
+                                                appendLine()
+                                            }
+                                        }
+                                        val rawFileName = "KetQua_${quizName}.txt"
+                                        val contentText = buildString {
+                                            for (c in rawContent) {
+                                                when {
+                                                    c.isLetterOrDigit() || c in "-_.~" -> append(c)
+                                                    c == ' ' -> append("%20")
+                                                    else -> {
+                                                        val hex = c.code.toString(16).uppercase()
+                                                        append("%")
+                                                        if (hex.length < 2) append("0")
+                                                        append(hex)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        val fileNameText = buildString {
+                                            for (c in rawFileName) {
+                                                when {
+                                                    c.isLetterOrDigit() || c in "-_.~" -> append(c)
+                                                    c == ' ' -> append("%20")
+                                                    else -> {
+                                                        val hex = c.code.toString(16).uppercase()
+                                                        append("%")
+                                                        if (hex.length < 2) append("0")
+                                                        append(hex)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        val url =
+                                            "https://script.google.com/macros/s/AKfycbxxde1KsjDnLl-7EoOLmDtsi9WU0ECbY8Yxi8s-vnR7kZn4bL7cKOMJmxvXUjS64fr3/exec?phone=$phone&content=$contentText&fileName=$fileNameText"
+                                        val responseText = fetchTextFromUrl2(url)
+                                        val json = Json.parseToJsonElement(responseText).jsonObject
+                                        val status =
+                                            json["status"]?.jsonPrimitive?.content ?: "error"
+                                        val msg = json["message"]?.jsonPrimitive?.content ?: "Lỗi"
+                                        submitDialogMessage =
+                                            if (status == "success") "Nộp bài Google Drive thành công!" else msg
+                                    } catch (e: Exception) {
+                                        submitDialogMessage =
+                                            "Nộp bài Google Drive thất bại: ${e.message}"
+                                    } finally {
                                         isSubmitting = false
-                                        return@launch
                                     }
-                                    val rawContent = buildString {
-                                        appendLine("=== KẾT QUẢ BÀI LÀM ===")
-                                        appendLine("Quiz: $quizName")
-                                        appendLine("Điểm số: $score / $totalQuestions")
-                                        appendLine("----------------------------------------")
-                                        history.forEachIndexed { index, qr ->
-                                            val status = if (qr.isCorrect) "ĐÚNG (✓)" else "SAI (✕)"
-                                            appendLine("Câu ${index + 1}: $status")
-                                            if (!qr.userInputText.isNullOrBlank()) {
-                                                appendLine("  - Học sinh điền (Tự luận): ${qr.userInputText.trim()}")
-                                            } else if (qr.answers.isNotEmpty()) {
-                                                val selectedIdx = qr.answers.indexOf(qr.selectedAnswer)
-                                                val selectedStr = if (selectedIdx >= 0) "$selectedIdx" else "Chưa chọn"
-
-                                                val correctIdx = qr.answers.indexOf(qr.correctAnswer)
-                                                val correctStr = if (correctIdx >= 0) "$correctIdx" else "N/A"
-
-                                                appendLine("  - Đã chọn: $selectedStr | Đáp án đúng: $correctStr")
-                                            }
-                                            appendLine()
-                                        }
-                                    }
-                                    val rawFileName = "KetQua_${quizName}.txt"
-                                    val contentText = buildString {
-                                        for (c in rawContent) {
-                                            when {
-                                                c.isLetterOrDigit() || c in "-_.~" -> append(c)
-                                                c == ' ' -> append("%20")
-                                                else -> {
-                                                    val hex = c.code.toString(16).uppercase()
-                                                    append("%")
-                                                    if (hex.length < 2) append("0")
-                                                    append(hex)
-                                                }
-                                            }
-                                        }
-                                    }
-                                    val fileNameText = buildString {
-                                        for (c in rawFileName) {
-                                            when {
-                                                c.isLetterOrDigit() || c in "-_.~" -> append(c)
-                                                c == ' ' -> append("%20")
-                                                else -> {
-                                                    val hex = c.code.toString(16).uppercase()
-                                                    append("%")
-                                                    if (hex.length < 2) append("0")
-                                                    append(hex)
-                                                }
-                                            }
-                                        }
-                                    }
-                                    val url = "https://script.google.com/macros/s/AKfycbxxde1KsjDnLl-7EoOLmDtsi9WU0ECbY8Yxi8s-vnR7kZn4bL7cKOMJmxvXUjS64fr3/exec?phone=$phone&content=$contentText&fileName=$fileNameText"
-                                    val responseText = fetchTextFromUrl2(url)
-                                    val json = Json.parseToJsonElement(responseText).jsonObject
-                                    val status = json["status"]?.jsonPrimitive?.content ?: "error"
-                                    val msg = json["message"]?.jsonPrimitive?.content ?: "Lỗi"
-                                    submitDialogMessage = if (status == "success") "Nộp bài Google Drive thành công!" else msg
-                                } catch (e: Exception) {
-                                    submitDialogMessage = "Nộp bài Google Drive thất bại: ${e.message}"
-                                } finally {
-                                    isSubmitting = false
                                 }
                             }
-                        },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(0.dp),
-                        shape = RoundedCornerShape(4.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.LightGray.copy(0.3f),
-                            contentColor = Color.Black
-                        ),
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            if (isSubmitting) {
-                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                            } else {
-                                Icon(imageVector = Icons.Outlined.Save, contentDescription = "Lưu & Nộp", modifier = Modifier.size(20.dp))
-                                Text(text = "Lưu & Nộp", fontSize = 10.sp, fontWeight = FontWeight.Light, color = Color.Black)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (isSubmitting) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(10.dp),
+                                        strokeWidth = 2.dp,
+                                        color = Color(0xFF00668C)
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Save,
+                                        contentDescription = "Lưu & Nộp",
+                                        tint = Color(0xFF00668C),
+                                        modifier = Modifier.size(10.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Lưu & Nộp",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = Color(0xFF00668C)
+                                )
                             }
                         }
-                    }
-
-                    // Nút "Trang đầu" (chính giữa)
-                    Button(
-                        onClick = { onHomePage() },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(0.dp),
-                        shape = RoundedCornerShape(4.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.LightGray.copy(0.3f),
-                            contentColor = Color.Black
-                        ),
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(imageVector = Icons.Outlined.Home, contentDescription = "Trang đầu", modifier = Modifier.size(20.dp))
-                            Text(text = "Trang đầu", fontSize = 10.sp, fontWeight = FontWeight.Light, color = Color.Black)
+                        // Nút Xem review
+                        TextButton(onClick = { if (testShowButtons) onQuizReviewSelected() else onQuizReviewSelected2() }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Visibility,
+                                    contentDescription = "Xem review",
+                                    tint = Color(0xFF00668C),
+                                    modifier = Modifier.size(10.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Review",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = Color(0xFF00668C)
+                                )
+                            }
                         }
-                    }
-                    // Nút "Xem review" (khôi phục lại như cũ)
-                    Button(
-                        onClick = { if (testShowButtons) {
-                            onQuizReviewSelected()
-                        } else {onQuizReviewSelected2()}
-                        },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(0.dp),
-                        shape = RoundedCornerShape(4.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.LightGray.copy(0.3f),
-                            contentColor = Color.Black
-                        ),
-                    ) {
-                        Column (horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                imageVector = Icons.Outlined.Visibility,
-                                contentDescription = "Xem review",
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(text = "Xem review", fontSize = 10.sp, fontWeight = FontWeight.Light, color = Color.Black)
 
+                        // Nút Trang chủ
+                        TextButton(onClick = { onHomePage() }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Filled.Home,
+                                    contentDescription = "Trang chủ",
+                                    tint = Color(0xFF00668C),
+                                    modifier = Modifier.size(10.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Trang chủ",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = Color(0xFF00668C)
+                                )
+                            }
                         }
-                    }
-                    // Nút "Quay lại" (bên phải)
-                    Button(
-                        onClick = { onBackQuiz() },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(0.dp),
-                        shape = RoundedCornerShape(4.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.LightGray.copy(0.3f),
-                            contentColor = Color.Black
-                        ),
-                    ) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
+
+                        // Nút Quay lại
+                        TextButton(onClick = { onBackQuiz() }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Quay lại",
+                                    tint = Color(0xFF00668C),
+                                    modifier = Modifier.size(10.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Quay lại",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = Color(0xFF00668C)
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -2266,7 +2237,7 @@ fun ResultScreen(
                         onSaveResult()
                     }
                 ) {
-                    Text("OK")
+                    Text("ĐÃ HIỂU")
                 }
             }
         )
@@ -2371,53 +2342,53 @@ fun ResultListScreen(
             }
         }
         if (isToolbarVisible.value) {
-            Box (
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 6.dp,
+                shadowElevation = 6.dp,
                 modifier = Modifier
-                    //.padding(bottom = bottomPadding)
-                    .fillMaxSize()
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
             ) {
-                Box (
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White)
-                        .padding(horizontal = 0.dp)
-                        .align(Alignment.BottomCenter),
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Button(
-                        onClick = { onHomePage() },
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .wrapContentSize(),
-                        contentPadding = PaddingValues(0.dp), // Loại bỏ padding mặc định
-                        shape = RoundedCornerShape(4.dp), // Bo góc nhẹ
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.LightGray.copy(0.3f), // Màu nền của nút
-                            contentColor = Color.Black // Màu của icon và chữ
-                        ),
-                    ) {
-                        Column (horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(imageVector = Icons.Outlined.Home , contentDescription = "Trang chủ", modifier = Modifier.size(20.dp))
-                            Text(text = "Trang chủ", fontSize = 10.sp, fontWeight = FontWeight.Light,
-                                color = Color.Black)
+                    TextButton(onClick = { onHomePage() }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Filled.Home,
+                                contentDescription = "Trang chủ",
+                                tint = Color(0xFF00668C),
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Trang chủ",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                color = Color(0xFF00668C)
+                            )
                         }
                     }
-                    Button(
-                        onClick = {
-                            onBack()
-                        },
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .wrapContentSize(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.LightGray.copy(0.3f), // Màu nền của nút
-                            contentColor = Color.Black // Màu của icon và chữ
-                        ),
 
-                        ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack, // Sử dụng phiên bản AutoMirrored
-                            contentDescription = "Quay lại"
-                        )
+                    TextButton(onClick = { onBack() }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Quay lại",
+                                tint = Color(0xFF00668C),
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Quay lại",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                color = Color(0xFF00668C)
+                            )
+                        }
                     }
                 }
             }
@@ -2461,184 +2432,109 @@ fun ResultDetailScreen(
         }
     }
 
-    Column(
+    Box (
         modifier = Modifier
             .fillMaxSize()
-            .padding(
-                top = topPadding,
-                bottom = bottomPadding)
-            .nestedScroll(nestedScrollConnection), // Theo dõi sự kiện cuộn
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+            //.padding(top = topPadding, bottom = bottomPadding)
+            .imePadding()
     ) {
-        // Hiển thị tiêu đề và điểm số nếu isToolbarVisible là true
-        if (isToolbarVisible.value) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.LightGray.copy(alpha = 0.5f))
-                    .padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = buildAnnotatedString {
-                        withStyle(style = SpanStyle(color = Color.Black)) {
-                            append("${result?.quizName}") // Phần quizName có màu đen
-                        }
-                        withStyle(style = SpanStyle(color = Color.Blue)) {
-                            append(" (đúng: ${result?.score} / ${result?.totalQuestions})") // Phần kết quả có màu xanh/đỏ
-                        }
-                    },
-                    style = MaterialTheme
-                        .typography
-                        .headlineSmall
-                        .copy(fontWeight = FontWeight.Bold),
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    top = topPadding,
+                    bottom = bottomPadding)
+                .nestedScroll(nestedScrollConnection), // Theo dõi sự kiện cuộn
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Hiển thị tiêu đề và điểm số nếu isToolbarVisible là true
+            if (isToolbarVisible.value) {
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 8.dp, end = 4.dp)
-                )
-
-                IconButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            listState.animateScrollToItem(0)
-                        }
-                    },
-                    modifier = Modifier.padding(end = 4.dp)
+                        .fillMaxWidth()
+                        .background(Color.LightGray.copy(alpha = 0.5f))
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(text = "Top", fontSize = 10.sp, fontWeight = FontWeight.Light)
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowUp,
-                            contentDescription = "Lên đầu trang",
-                            tint = Color.Black
-                        )
+                    Text(
+                        text = buildAnnotatedString {
+                            withStyle(style = SpanStyle(color = Color.Black)) {
+                                append("${result?.quizName}") // Phần quizName có màu đen
+                            }
+                            withStyle(style = SpanStyle(color = Color.Blue)) {
+                                append(" (đúng: ${result?.score} / ${result?.totalQuestions})") // Phần kết quả có màu xanh/đỏ
+                            }
+                        },
+                        style = MaterialTheme
+                            .typography
+                            .headlineSmall
+                            .copy(fontWeight = FontWeight.Bold),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 8.dp, end = 4.dp)
+                    )
+
+                    IconButton(
+                        onClick = {
+                            coroutineScope.launch {
+                                listState.animateScrollToItem(0)
+                            }
+                        },
+                        modifier = Modifier.padding(end = 4.dp)
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(text = "Top", fontSize = 10.sp, fontWeight = FontWeight.Light)
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowUp,
+                                contentDescription = "Lên đầu trang",
+                                tint = Color.Black
+                            )
+                        }
                     }
                 }
             }
-        }
 
-        // Hiển thị lịch sử câu hỏi
-        LazyColumn(state = listState) {
-            if (questionResults.isNotEmpty()) {
-                item {
-                    QuestionGridButtons(
-                        questionResults = questionResults,
-                        onQuestionClick = { index ->
-                            coroutineScope.launch {
-                                listState.animateScrollToItem(index + 1)
+            // Hiển thị lịch sử câu hỏi
+            LazyColumn(state = listState) {
+                if (questionResults.isNotEmpty()) {
+                    item {
+                        QuestionGridButtons(
+                            questionResults = questionResults,
+                            onQuestionClick = { index ->
+                                coroutineScope.launch {
+                                    listState.animateScrollToItem(index + 1)
+                                }
                             }
-                        }
-                    )
+                        )
+                    }
                 }
-            }
-            items(questionResults) { result ->
-                Column(modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp)) {
-                    val currentQuestionIndex = questionResults.indexOf(result)
-                    // Hiển thị câu hỏi
-                    Text(
-                        text = "Câu ${currentQuestionIndex + 1}",
-                        color = Color(0xFF0D47A1),
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
-                    )
-                    val questionBackground = Color(0xFFE8F1F8) // Xanh rất nhạt
-                    val questionTextColor = Color(0xFF172B3A)   // Xanh đen
-                    val questionErrorColor = Color(0xFF8A4B00)  // Cam nâu đậm
+                items(questionResults) { result ->
+                    Column(modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp)) {
+                        val currentQuestionIndex = questionResults.indexOf(result)
+                        // Hiển thị câu hỏi
+                        Text(
+                            text = "Câu ${currentQuestionIndex + 1}",
+                            color = Color(0xFF0D47A1),
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                        )
+                        val questionBackground = Color(0xFFE8F1F8) // Xanh rất nhạt
+                        val questionTextColor = Color(0xFF172B3A)   // Xanh đen
+                        val questionErrorColor = Color(0xFF8A4B00)  // Cam nâu đậm
 
-                    when (val question = result.mainQuestion) {
-                        is QuestionContent.AudioUrl -> {}
-                        is QuestionContent.Text -> {
+                        when (val question = result.mainQuestion) {
+                            is QuestionContent.AudioUrl -> {}
+                            is QuestionContent.Text -> {
 
-                            when {
-                                // Văn bản thường
-                                question.text.startsWith("TEXTXT") -> {
+                                when {
+                                    // Văn bản thường
+                                    question.text.startsWith("TEXTXT") -> {
 
-                                    val text = question.text.removePrefix("TEXTXT")
-
-                                    Text(
-                                        text = text,
-                                        color = questionTextColor,
-                                        textAlign = TextAlign.Justify,
-                                        modifier = Modifier
-                                            .background(questionBackground),
-                                        style = MaterialTheme.typography.bodyLarge.copy(
-                                            fontWeight = if (result.isCorrect)
-                                                FontWeight.Normal
-                                            else
-                                                FontWeight.Bold
-                                        )
-                                    )
-                                }
-                                // Text Resource
-                                question.text.startsWith("RESTEX") -> {
-                                    val textId = question.text.removePrefix("RESTEX")
-                                    val stringRes = Res.allStringResources[textId]
-                                    if (stringRes != null) {
-                                        Text(
-                                            text = org.jetbrains.compose.resources.stringResource(stringRes),
-                                            color = questionTextColor,
-                                            modifier = Modifier
-                                                .background(questionBackground),
-                                            style = MaterialTheme.typography.bodyLarge.copy(
-                                                fontWeight = if (result.isCorrect)
-                                                    FontWeight.Normal
-                                                else
-                                                    FontWeight.Bold
-                                            )
-                                        )
-                                    }
-                                }
-
-                                // ==============================
-                                // Image Resource
-                                // ==============================
-                                question.text.startsWith("RESIMA") -> {
-                                    val imageKey = question.text.removePrefix("RESIMA")
-                                    val drawableRes = Res.allDrawableResources[imageKey]
-                                    if (drawableRes != null) {
-                                        Image(
-                                            painter = painterResource(drawableRes),
-                                            contentDescription = null,
-                                            modifier = Modifier.fillMaxWidth(),
-                                            contentScale = ContentScale.FillWidth
-                                        )
-                                    }
-                                }
-
-                                // ==============================
-                                // Text URL
-                                // ==============================
-                                question.text.startsWith("URLTEX") -> {
-
-                                    val textUrl = question.text
-                                        .removePrefix("URLTEX")
-
-                                    var textContent by remember {
-                                        mutableStateOf("Đang tải...")
-                                    }
-
-                                    var isError by remember {
-                                        mutableStateOf(false)
-                                    }
-
-                                    LaunchedEffect(textUrl) {
-
-                                        try {
-                                            textContent = fetchTextFromUrl(textUrl)
-                                            isError = false
-
-                                        } catch (e: Exception) {
-
-                                            textContent = "Không thể tải nội dung"
-                                            isError = true
-                                        }
-                                    }
-
-                                    if (!isError) {
+                                        val text = question.text.removePrefix("TEXTXT")
 
                                         Text(
-                                            text = textContent,
+                                            text = text,
                                             color = questionTextColor,
                                             textAlign = TextAlign.Justify,
                                             modifier = Modifier
@@ -2650,115 +2546,76 @@ fun ResultDetailScreen(
                                                     FontWeight.Bold
                                             )
                                         )
-
-                                    } else {
-
-                                        Text(
-                                            text = "Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!",
-                                            color = questionErrorColor,
-                                            style = MaterialTheme.typography.bodyLarge.copy(
-                                                fontWeight = if (result.isCorrect)
-                                                    FontWeight.Normal
-                                                else
-                                                    FontWeight.Bold
-                                            ),
-                                            textAlign = TextAlign.Center
-                                        )
                                     }
-                                }
+                                    // Text Resource
+                                    question.text.startsWith("RESTEX") -> {
+                                        val textId = question.text.removePrefix("RESTEX")
+                                        val stringRes = Res.allStringResources[textId]
+                                        if (stringRes != null) {
+                                            Text(
+                                                text = org.jetbrains.compose.resources.stringResource(stringRes),
+                                                color = questionTextColor,
+                                                modifier = Modifier
+                                                    .background(questionBackground),
+                                                style = MaterialTheme.typography.bodyLarge.copy(
+                                                    fontWeight = if (result.isCorrect)
+                                                        FontWeight.Normal
+                                                    else
+                                                        FontWeight.Bold
+                                                )
+                                            )
+                                        }
+                                    }
 
-                                // ==============================
-                                // Image URL
-                                // ==============================
-                                question.text.startsWith("URLIMA") -> {
+                                    // ==============================
+                                    // Image Resource
+                                    // ==============================
+                                    question.text.startsWith("RESIMA") -> {
+                                        val imageKey = question.text.removePrefix("RESIMA")
+                                        val drawableRes = Res.allDrawableResources[imageKey]
+                                        if (drawableRes != null) {
+                                            Image(
+                                                painter = painterResource(drawableRes),
+                                                contentDescription = null,
+                                                modifier = Modifier.fillMaxWidth(),
+                                                contentScale = ContentScale.FillWidth
+                                            )
+                                        }
+                                    }
 
-                                    val imageUrl = question.text
-                                        .removePrefix("URLIMA")
+                                    // ==============================
+                                    // Text URL
+                                    // ==============================
+                                    question.text.startsWith("URLTEX") -> {
 
-                                    ImageFromUrl(
-                                        imageUrl = imageUrl,
-                                        contentDescription = "Hình ảnh từ URL",
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
+                                        val textUrl = question.text
+                                            .removePrefix("URLTEX")
 
-                                // ==============================
-                                // Clip / Video URL
-                                // ==============================
-                                question.text.startsWith("URLCLI") -> {
+                                        var textContent by remember {
+                                            mutableStateOf("Đang tải...")
+                                        }
 
-                                    val clipUrl = question.text
-                                        .removePrefix("URLCLI")
+                                        var isError by remember {
+                                            mutableStateOf(false)
+                                        }
 
-                                    VideoPlayerFromUrl(
-                                        videoUrl = clipUrl,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-                                // ==============================
-                                // AUDIO / AUDIO URL
-                                // ==============================
-                                question.text.startsWith("URLAUD") -> {
+                                        LaunchedEffect(textUrl) {
 
-                                    val audioUrl = question.text
-                                        .removePrefix("URLAUD")
+                                            try {
+                                                textContent = fetchTextFromUrl(textUrl)
+                                                isError = false
 
-                                    AudioPlayerFromUrl(
-                                        audioUrl = audioUrl, // hoặc it.audioUrl tùy tên biến trong khối when của bạn
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
+                                            } catch (e: Exception) {
 
-                                // ==============================
-                                // Dữ liệu không xác định
-                                // ==============================
-                                else -> {
+                                                textContent = "Không thể tải nội dung"
+                                                isError = true
+                                            }
+                                        }
 
-                                    Text(
-                                        text = question.text,
-                                        textAlign = TextAlign.Justify,
-                                        modifier = Modifier
-                                            .background(Color.LightGray),
-                                        style = MaterialTheme.typography.bodyLarge.copy(
-                                            fontWeight = if (result.isCorrect)
-                                                FontWeight.Normal
-                                            else
-                                                FontWeight.Bold
-                                        )
-                                    )
-                                }
-                            }
-                        }
-                        else -> {}
-                    }
-                    // Hiển thi phần câu hỏi thêm extraQuestions
-                    result.extraQuestions.forEachIndexed { extraTextIndex, extraText ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            /*Text(
-                                text = "${'A' + answerIndex}: ",
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(end = 4.dp)
-                            )*/
-                            when (extraText) {
-
-                                is QuestionContent.Text -> {
-
-                                    when {
-
-                                        // ==============================
-                                        // 1. TEXT THƯỜNG
-                                        // ==============================
-                                        extraText.text.startsWith("TEXTXT") -> {
-
-                                            val text = extraText.text.removePrefix("TEXTXT")
+                                        if (!isError) {
 
                                             Text(
-                                                text = text,
+                                                text = textContent,
                                                 color = questionTextColor,
                                                 textAlign = TextAlign.Justify,
                                                 modifier = Modifier
@@ -2770,273 +2627,119 @@ fun ResultDetailScreen(
                                                         FontWeight.Bold
                                                 )
                                             )
-                                        }
 
-                                        // ==============================
-                                        // 2. TEXT RESOURCE
-                                        // ==============================
-                                        extraText.text.startsWith("RESTEX") -> {
-                                            val textId = extraText.text.removePrefix("RESTEX")
-                                            val stringRes = Res.allStringResources[textId]
-                                            if (stringRes != null) {
-                                                Text(
-                                                    text = org.jetbrains.compose.resources.stringResource(stringRes),
-                                                    color = questionTextColor,
-                                                    modifier = Modifier
-                                                        .background(questionBackground),
-                                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                                        fontWeight = if (result.isCorrect)
-                                                            FontWeight.Normal
-                                                        else
-                                                            FontWeight.Bold
-                                                    )
-                                                )
-                                            }
-                                        }
-
-                                        // ==============================
-                                        // 3. IMAGE RESOURCE
-                                        // ==============================
-                                        extraText.text.startsWith("RESIMA") -> {
-                                            val imageKey = extraText.text.removePrefix("RESIMA")
-                                            val drawableRes = Res.allDrawableResources[imageKey]
-                                            if (drawableRes != null) {
-                                                Image(
-                                                    painter = painterResource(drawableRes),
-                                                    contentDescription = null,
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    contentScale = ContentScale.FillWidth
-                                                )
-                                            }
-                                        }
-
-                                        // ==============================
-                                        // 4. TEXT URL
-                                        // ==============================
-                                        extraText.text.startsWith("URLTEX") -> {
-
-                                            val textUrl = extraText.text
-                                                .removePrefix("URLTEX")
-
-                                            var textContent by remember {
-                                                mutableStateOf("Đang tải...")
-                                            }
-
-                                            var isError by remember {
-                                                mutableStateOf(false)
-                                            }
-
-                                            LaunchedEffect(textUrl) {
-
-                                                try {
-                                                    textContent = fetchTextFromUrl(textUrl)
-                                                    isError = false
-
-                                                } catch (e: Exception) {
-
-                                                    textContent = "Không thể tải nội dung"
-                                                    isError = true
-                                                }
-                                            }
-
-                                            if (!isError) {
-
-                                                Text(
-                                                    text = textContent,
-                                                    color = questionTextColor,
-                                                    textAlign = TextAlign.Justify,
-                                                    modifier = Modifier
-                                                        .background(questionBackground),
-                                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                                        fontWeight = if (result.isCorrect)
-                                                            FontWeight.Normal
-                                                        else
-                                                            FontWeight.Bold
-                                                    )
-                                                )
-
-                                            } else {
-
-                                                Text(
-                                                    text = "Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!",
-                                                    color = questionErrorColor,
-                                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                                        fontWeight = if (result.isCorrect)
-                                                            FontWeight.Normal
-                                                        else
-                                                            FontWeight.Bold
-                                                    ),
-                                                    textAlign = TextAlign.Center
-                                                )
-                                            }
-                                        }
-
-                                        // ==============================
-                                        // 5. IMAGE URL
-                                        // ==============================
-                                        extraText.text.startsWith("URLIMA") -> {
-
-                                            val imageUrl = extraText.text
-                                                .removePrefix("URLIMA")
-
-                                            ImageFromUrl(
-                                                imageUrl = imageUrl,
-                                                contentDescription = "Hình ảnh từ URL",
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                        }
-
-                                        // ==============================
-                                        // 6. VIDEO / CLIP URL
-                                        // ==============================
-                                        extraText.text.startsWith("URLCLI") -> {
-
-                                            val clipUrl = extraText.text
-                                                .removePrefix("URLCLI")
-
-                                            VideoPlayerFromUrl(
-                                                videoUrl = clipUrl,
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                        }
-                                        // ==============================
-                                        // 7. AUDIO / AUDIO URL
-                                        // ==============================
-                                        extraText.text.startsWith("URLAUD") -> {
-
-                                            val audioUrl = extraText.text
-                                                .removePrefix("URLAUD")
-
-                                            AudioPlayerFromUrl(
-                                                audioUrl = audioUrl, // hoặc it.audioUrl tùy tên biến trong khối when của bạn
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                        }
-
-                                        // ==============================
-                                        // 7. DỮ LIỆU KHÔNG CÓ TIỀN TỐ
-                                        // ==============================
-                                        else -> {
+                                        } else {
 
                                             Text(
-                                                text = extraText.text,
-                                                textAlign = TextAlign.Justify,
-                                                modifier = Modifier
-                                                    .background(Color.LightGray),
+                                                text = "Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!",
+                                                color = questionErrorColor,
                                                 style = MaterialTheme.typography.bodyLarge.copy(
                                                     fontWeight = if (result.isCorrect)
                                                         FontWeight.Normal
                                                     else
                                                         FontWeight.Bold
-                                                )
+                                                ),
+                                                textAlign = TextAlign.Center
                                             )
                                         }
                                     }
+
+                                    // ==============================
+                                    // Image URL
+                                    // ==============================
+                                    question.text.startsWith("URLIMA") -> {
+
+                                        val imageUrl = question.text
+                                            .removePrefix("URLIMA")
+
+                                        ImageFromUrl(
+                                            imageUrl = imageUrl,
+                                            contentDescription = "Hình ảnh từ URL",
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+
+                                    // ==============================
+                                    // Clip / Video URL
+                                    // ==============================
+                                    question.text.startsWith("URLCLI") -> {
+
+                                        val clipUrl = question.text
+                                            .removePrefix("URLCLI")
+
+                                        VideoPlayerFromUrl(
+                                            videoUrl = clipUrl,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+                                    // ==============================
+                                    // AUDIO / AUDIO URL
+                                    // ==============================
+                                    question.text.startsWith("URLAUD") -> {
+
+                                        val audioUrl = question.text
+                                            .removePrefix("URLAUD")
+
+                                        AudioPlayerFromUrl(
+                                            audioUrl = audioUrl, // hoặc it.audioUrl tùy tên biến trong khối when của bạn
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+
+                                    // ==============================
+                                    // Dữ liệu không xác định
+                                    // ==============================
+                                    else -> {
+
+                                        Text(
+                                            text = question.text,
+                                            textAlign = TextAlign.Justify,
+                                            modifier = Modifier
+                                                .background(Color.LightGray),
+                                            style = MaterialTheme.typography.bodyLarge.copy(
+                                                fontWeight = if (result.isCorrect)
+                                                    FontWeight.Normal
+                                                else
+                                                    FontWeight.Bold
+                                            )
+                                        )
+                                    }
                                 }
-                                else -> {}
                             }
+                            else -> {}
                         }
-                    }
-
-                    // Hiển thị danh sách đáp án trắc nghiệm
-                    if (result.answers.isNotEmpty()) {
-                        val selectedAnswer = result.selectedAnswer
-                        val correctAnswer = result.correctAnswer
-
-                        result.answers.forEach { answer ->
-
-                            val isCorrectAnswer = answer == correctAnswer
-                            val isSelected = answer == selectedAnswer
-
-                            // 4 trạng thái:
-                            // 1. Đúng + đã chọn
-                            // 2. Sai + đã chọn
-                            // 3. Đúng nhưng không chọn
-                            // 4. Không đúng + không chọn
-
-                            val backgroundColor = when {
-                                // 1. Người dùng chọn đúng
-                                isSelected && isCorrectAnswer ->
-                                    Color(0xFF1565C0) // Xanh dương đậm
-
-                                // 2. Người dùng chọn sai
-                                isSelected && !isCorrectAnswer ->
-                                    Color(0xFFA04B00) // Cam/nâu đậm
-
-                                // 3. Đáp án đúng nhưng người dùng không chọn
-                                !isSelected && isCorrectAnswer ->
-                                    Color(0xFFD6E8FF) // Xanh dương rất nhạt
-
-                                // 4. Không đúng và cũng không chọn
-                                else ->
-                                    Color(0xFFF2F2F2) // Xám rất nhạt
-                            }
-
-                            val textColor = when {
-                                // Nền đậm → chữ trắng
-                                isSelected && isCorrectAnswer ->
-                                    Color.White
-
-                                isSelected && !isCorrectAnswer ->
-                                    Color.White
-
-                                // Nền sáng → chữ tối
-                                !isSelected && isCorrectAnswer ->
-                                    Color(0xFF0D47A1)
-
-                                else ->
-                                    Color(0xFF333333)
-                            }
-
-                            val statusIcon = when {
-                                // Đúng + đã chọn
-                                isSelected && isCorrectAnswer -> "✓"
-
-                                // Sai + đã chọn
-                                isSelected && !isCorrectAnswer -> "✕"
-
-                                // Đúng nhưng không chọn
-                                !isSelected && isCorrectAnswer -> "✓"
-
-                                // Không đúng + không chọn
-                                else -> "—"
-                            }
-
+                        // Hiển thi phần câu hỏi thêm extraQuestions
+                        result.extraQuestions.forEachIndexed { extraTextIndex, extraText ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 2.dp)
-                                    .background(backgroundColor)
-                                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                                    .padding(vertical = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                /*Text(
+                                    text = "${'A' + answerIndex}: ",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.padding(end = 4.dp)
+                                )*/
+                                when (extraText) {
 
-                                // Biểu tượng trạng thái
-                                Text(
-                                    text = statusIcon,
-                                    color = textColor,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(end = 8.dp)
-                                )
+                                    is QuestionContent.Text -> {
 
-                                when (answer) {
-
-                                    is AnswerOption.Text -> {
                                         when {
 
                                             // ==============================
                                             // 1. TEXT THƯỜNG
                                             // ==============================
-                                            answer.text.startsWith("TEXTXT") -> {
+                                            extraText.text.startsWith("TEXTXT") -> {
 
-                                                val text = answer.text.removePrefix("TEXTXT")
+                                                val text = extraText.text.removePrefix("TEXTXT")
 
                                                 Text(
                                                     text = text,
-                                                    color = textColor,
+                                                    color = questionTextColor,
                                                     textAlign = TextAlign.Justify,
                                                     modifier = Modifier
-                                                        .background(backgroundColor),
+                                                        .background(questionBackground),
                                                     style = MaterialTheme.typography.bodyLarge.copy(
                                                         fontWeight = if (result.isCorrect)
                                                             FontWeight.Normal
@@ -3049,15 +2752,15 @@ fun ResultDetailScreen(
                                             // ==============================
                                             // 2. TEXT RESOURCE
                                             // ==============================
-                                            answer.text.startsWith("RESTEX") -> {
-                                                val textId = answer.text.removePrefix("RESTEX")
+                                            extraText.text.startsWith("RESTEX") -> {
+                                                val textId = extraText.text.removePrefix("RESTEX")
                                                 val stringRes = Res.allStringResources[textId]
                                                 if (stringRes != null) {
                                                     Text(
                                                         text = org.jetbrains.compose.resources.stringResource(stringRes),
-                                                        color = textColor,
+                                                        color = questionTextColor,
                                                         modifier = Modifier
-                                                            .background(backgroundColor),
+                                                            .background(questionBackground),
                                                         style = MaterialTheme.typography.bodyLarge.copy(
                                                             fontWeight = if (result.isCorrect)
                                                                 FontWeight.Normal
@@ -3071,16 +2774,14 @@ fun ResultDetailScreen(
                                             // ==============================
                                             // 3. IMAGE RESOURCE
                                             // ==============================
-                                            answer.text.startsWith("RESIMA") -> {
-                                                val imageKey = answer.text.removePrefix("RESIMA")
+                                            extraText.text.startsWith("RESIMA") -> {
+                                                val imageKey = extraText.text.removePrefix("RESIMA")
                                                 val drawableRes = Res.allDrawableResources[imageKey]
                                                 if (drawableRes != null) {
                                                     Image(
                                                         painter = painterResource(drawableRes),
                                                         contentDescription = null,
-                                                        modifier = Modifier
-                                                            .background(backgroundColor)
-                                                            .fillMaxWidth(),
+                                                        modifier = Modifier.fillMaxWidth(),
                                                         contentScale = ContentScale.FillWidth
                                                     )
                                                 }
@@ -3089,9 +2790,9 @@ fun ResultDetailScreen(
                                             // ==============================
                                             // 4. TEXT URL
                                             // ==============================
-                                            answer.text.startsWith("URLTEX") -> {
+                                            extraText.text.startsWith("URLTEX") -> {
 
-                                                val textUrl = answer.text
+                                                val textUrl = extraText.text
                                                     .removePrefix("URLTEX")
 
                                                 var textContent by remember {
@@ -3119,10 +2820,10 @@ fun ResultDetailScreen(
 
                                                     Text(
                                                         text = textContent,
-                                                        color = textColor,
+                                                        color = questionTextColor,
                                                         textAlign = TextAlign.Justify,
                                                         modifier = Modifier
-                                                            .background(backgroundColor),
+                                                            .background(questionBackground),
                                                         style = MaterialTheme.typography.bodyLarge.copy(
                                                             fontWeight = if (result.isCorrect)
                                                                 FontWeight.Normal
@@ -3150,17 +2851,42 @@ fun ResultDetailScreen(
                                             // ==============================
                                             // 5. IMAGE URL
                                             // ==============================
-                                            answer.text.startsWith("URLIMA") -> {
+                                            extraText.text.startsWith("URLIMA") -> {
 
-                                                val imageUrl = answer.text
+                                                val imageUrl = extraText.text
                                                     .removePrefix("URLIMA")
 
                                                 ImageFromUrl(
                                                     imageUrl = imageUrl,
                                                     contentDescription = "Hình ảnh từ URL",
-                                                    modifier = Modifier
-                                                        .background(backgroundColor)
-                                                        .fillMaxWidth()
+                                                    modifier = Modifier.fillMaxWidth()
+                                                )
+                                            }
+
+                                            // ==============================
+                                            // 6. VIDEO / CLIP URL
+                                            // ==============================
+                                            extraText.text.startsWith("URLCLI") -> {
+
+                                                val clipUrl = extraText.text
+                                                    .removePrefix("URLCLI")
+
+                                                VideoPlayerFromUrl(
+                                                    videoUrl = clipUrl,
+                                                    modifier = Modifier.fillMaxWidth()
+                                                )
+                                            }
+                                            // ==============================
+                                            // 7. AUDIO / AUDIO URL
+                                            // ==============================
+                                            extraText.text.startsWith("URLAUD") -> {
+
+                                                val audioUrl = extraText.text
+                                                    .removePrefix("URLAUD")
+
+                                                AudioPlayerFromUrl(
+                                                    audioUrl = audioUrl, // hoặc it.audioUrl tùy tên biến trong khối when của bạn
+                                                    modifier = Modifier.fillMaxWidth()
                                                 )
                                             }
 
@@ -3170,7 +2896,7 @@ fun ResultDetailScreen(
                                             else -> {
 
                                                 Text(
-                                                    text = answer.text,
+                                                    text = extraText.text,
                                                     textAlign = TextAlign.Justify,
                                                     modifier = Modifier
                                                         .background(Color.LightGray),
@@ -3184,72 +2910,279 @@ fun ResultDetailScreen(
                                             }
                                         }
                                     }
-                                    else -> {
-                                        // viết như vậy cho gọn
-                                        Text(
-                                            text = "Logic đã bị lỗi, báo cáo Zalo 0972712415 để khắc phục nhé",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = Color.Gray
-                                        )
-                                    }
+                                    else -> {}
                                 }
                             }
                         }
-                    } else if (result.correctTextAnswers.isNotEmpty()) {
 
-                        // hiện đáp án và tính đúng sai của câu tự luận
-                        val userInput = result.userInputText
-                        val isCorrect = result.isCorrect
-                        if (isCorrect) {
-                            // ==========================================
-                            // TRƯỜNG HỢP ĐÚNG: Chỉ hiện đáp án của người dùng
-                            // ==========================================
-                            Surface(
-                                color = Color(0xFF1565C0), // Xanh dương đậm
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp)
-                            ) {
+                        // Hiển thị danh sách đáp án trắc nghiệm
+                        if (result.answers.isNotEmpty()) {
+                            val selectedAnswer = result.selectedAnswer
+                            val correctAnswer = result.correctAnswer
+
+                            result.answers.forEach { answer ->
+
+                                val isCorrectAnswer = answer == correctAnswer
+                                val isSelected = answer == selectedAnswer
+
+                                // 4 trạng thái:
+                                // 1. Đúng + đã chọn
+                                // 2. Sai + đã chọn
+                                // 3. Đúng nhưng không chọn
+                                // 4. Không đúng + không chọn
+
+                                val backgroundColor = when {
+                                    // 1. Người dùng chọn đúng
+                                    isSelected && isCorrectAnswer ->
+                                        Color(0xFF1565C0) // Xanh dương đậm
+
+                                    // 2. Người dùng chọn sai
+                                    isSelected && !isCorrectAnswer ->
+                                        Color(0xFFA04B00) // Cam/nâu đậm
+
+                                    // 3. Đáp án đúng nhưng người dùng không chọn
+                                    !isSelected && isCorrectAnswer ->
+                                        Color(0xFFD6E8FF) // Xanh dương rất nhạt
+
+                                    // 4. Không đúng và cũng không chọn
+                                    else ->
+                                        Color(0xFFF2F2F2) // Xám rất nhạt
+                                }
+
+                                val textColor = when {
+                                    // Nền đậm → chữ trắng
+                                    isSelected && isCorrectAnswer ->
+                                        Color.White
+
+                                    isSelected && !isCorrectAnswer ->
+                                        Color.White
+
+                                    // Nền sáng → chữ tối
+                                    !isSelected && isCorrectAnswer ->
+                                        Color(0xFF0D47A1)
+
+                                    else ->
+                                        Color(0xFF333333)
+                                }
+
+                                val statusIcon = when {
+                                    // Đúng + đã chọn
+                                    isSelected && isCorrectAnswer -> "✓"
+
+                                    // Sai + đã chọn
+                                    isSelected && !isCorrectAnswer -> "✕"
+
+                                    // Đúng nhưng không chọn
+                                    !isSelected && isCorrectAnswer -> "✓"
+
+                                    // Không đúng + không chọn
+                                    else -> "—"
+                                }
+
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(vertical = 2.dp)
-                                        //.background(backgroundColor)
+                                        .background(backgroundColor)
                                         .padding(horizontal = 8.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
 
                                     // Biểu tượng trạng thái
                                     Text(
-                                        text = "✓",
-                                        color = Color.White,
+                                        text = statusIcon,
+                                        color = textColor,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(end = 8.dp)
                                     )
-                                    Text(
-                                        text = "Đáp án của bạn: $userInput",
-                                        style = MaterialTheme.typography.bodyLarge.copy(
-                                            color = Color.White
-                                        ),
-                                        modifier = Modifier.padding(12.dp)
-                                    )
+
+                                    when (answer) {
+
+                                        is AnswerOption.Text -> {
+                                            when {
+
+                                                // ==============================
+                                                // 1. TEXT THƯỜNG
+                                                // ==============================
+                                                answer.text.startsWith("TEXTXT") -> {
+
+                                                    val text = answer.text.removePrefix("TEXTXT")
+
+                                                    Text(
+                                                        text = text,
+                                                        color = textColor,
+                                                        textAlign = TextAlign.Justify,
+                                                        modifier = Modifier
+                                                            .background(backgroundColor),
+                                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                                            fontWeight = if (result.isCorrect)
+                                                                FontWeight.Normal
+                                                            else
+                                                                FontWeight.Bold
+                                                        )
+                                                    )
+                                                }
+
+                                                // ==============================
+                                                // 2. TEXT RESOURCE
+                                                // ==============================
+                                                answer.text.startsWith("RESTEX") -> {
+                                                    val textId = answer.text.removePrefix("RESTEX")
+                                                    val stringRes = Res.allStringResources[textId]
+                                                    if (stringRes != null) {
+                                                        Text(
+                                                            text = org.jetbrains.compose.resources.stringResource(stringRes),
+                                                            color = textColor,
+                                                            modifier = Modifier
+                                                                .background(backgroundColor),
+                                                            style = MaterialTheme.typography.bodyLarge.copy(
+                                                                fontWeight = if (result.isCorrect)
+                                                                    FontWeight.Normal
+                                                                else
+                                                                    FontWeight.Bold
+                                                            )
+                                                        )
+                                                    }
+                                                }
+
+                                                // ==============================
+                                                // 3. IMAGE RESOURCE
+                                                // ==============================
+                                                answer.text.startsWith("RESIMA") -> {
+                                                    val imageKey = answer.text.removePrefix("RESIMA")
+                                                    val drawableRes = Res.allDrawableResources[imageKey]
+                                                    if (drawableRes != null) {
+                                                        Image(
+                                                            painter = painterResource(drawableRes),
+                                                            contentDescription = null,
+                                                            modifier = Modifier
+                                                                .background(backgroundColor)
+                                                                .fillMaxWidth(),
+                                                            contentScale = ContentScale.FillWidth
+                                                        )
+                                                    }
+                                                }
+
+                                                // ==============================
+                                                // 4. TEXT URL
+                                                // ==============================
+                                                answer.text.startsWith("URLTEX") -> {
+
+                                                    val textUrl = answer.text
+                                                        .removePrefix("URLTEX")
+
+                                                    var textContent by remember {
+                                                        mutableStateOf("Đang tải...")
+                                                    }
+
+                                                    var isError by remember {
+                                                        mutableStateOf(false)
+                                                    }
+
+                                                    LaunchedEffect(textUrl) {
+
+                                                        try {
+                                                            textContent = fetchTextFromUrl(textUrl)
+                                                            isError = false
+
+                                                        } catch (e: Exception) {
+
+                                                            textContent = "Không thể tải nội dung"
+                                                            isError = true
+                                                        }
+                                                    }
+
+                                                    if (!isError) {
+
+                                                        Text(
+                                                            text = textContent,
+                                                            color = textColor,
+                                                            textAlign = TextAlign.Justify,
+                                                            modifier = Modifier
+                                                                .background(backgroundColor),
+                                                            style = MaterialTheme.typography.bodyLarge.copy(
+                                                                fontWeight = if (result.isCorrect)
+                                                                    FontWeight.Normal
+                                                                else
+                                                                    FontWeight.Bold
+                                                            )
+                                                        )
+
+                                                    } else {
+
+                                                        Text(
+                                                            text = "Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!",
+                                                            color = questionErrorColor,
+                                                            style = MaterialTheme.typography.bodyLarge.copy(
+                                                                fontWeight = if (result.isCorrect)
+                                                                    FontWeight.Normal
+                                                                else
+                                                                    FontWeight.Bold
+                                                            ),
+                                                            textAlign = TextAlign.Center
+                                                        )
+                                                    }
+                                                }
+
+                                                // ==============================
+                                                // 5. IMAGE URL
+                                                // ==============================
+                                                answer.text.startsWith("URLIMA") -> {
+
+                                                    val imageUrl = answer.text
+                                                        .removePrefix("URLIMA")
+
+                                                    ImageFromUrl(
+                                                        imageUrl = imageUrl,
+                                                        contentDescription = "Hình ảnh từ URL",
+                                                        modifier = Modifier
+                                                            .background(backgroundColor)
+                                                            .fillMaxWidth()
+                                                    )
+                                                }
+
+                                                // ==============================
+                                                // 7. DỮ LIỆU KHÔNG CÓ TIỀN TỐ
+                                                // ==============================
+                                                else -> {
+
+                                                    Text(
+                                                        text = answer.text,
+                                                        textAlign = TextAlign.Justify,
+                                                        modifier = Modifier
+                                                            .background(Color.LightGray),
+                                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                                            fontWeight = if (result.isCorrect)
+                                                                FontWeight.Normal
+                                                            else
+                                                                FontWeight.Bold
+                                                        )
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        else -> {
+                                            // viết như vậy cho gọn
+                                            Text(
+                                                text = "Logic đã bị lỗi, báo cáo Zalo 0972712415 để khắc phục nhé",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = Color.Gray
+                                            )
+                                        }
+                                    }
                                 }
                             }
-                        } else {
-                            // ==========================================
-                            // TRƯỜNG HỢP SAI: Hiện đáp án người chơi VÀ CHỈ 1 GỢI Ý ĐÁP ÁN ĐÚNG NGẪU NHIÊN
-                            // ==========================================
-                            // Dùng remember(result) để khi recompose không bị đổi ngẫu nhiên liên tục
-                            val randomCorrect = remember(result) { // nếu ưu tiên lấy đáp án đầu tiên thì đổi thành firstCorrect
-                                result.correctTextAnswers.randomOrNull() // nếu ưu tiên lấy đáp án đầu tiên thì lấy firstOrNull()
-                            }
+                        } else if (result.correctTextAnswers.isNotEmpty()) {
 
-                            if (randomCorrect != null) {
-                                val backgroundColor = Color(0xFFA04B00) // Nâu xám
-
+                            // hiện đáp án và tính đúng sai của câu tự luận
+                            val userInput = result.userInputText
+                            val isCorrect = result.isCorrect
+                            if (isCorrect) {
+                                // ==========================================
+                                // TRƯỜNG HỢP ĐÚNG: Chỉ hiện đáp án của người dùng
+                                // ==========================================
                                 Surface(
-                                    color = backgroundColor,
+                                    color = Color(0xFF1565C0), // Xanh dương đậm
                                     shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -3266,276 +3199,321 @@ fun ResultDetailScreen(
 
                                         // Biểu tượng trạng thái
                                         Text(
-                                            text = "✕",
+                                            text = "✓",
                                             color = Color.White,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(end = 8.dp)
                                         )
-                                        when (randomCorrect) {
-                                            is AnswerOption.Text -> {
-                                                when {
-                                                    // 1. TEXT THƯỜNG (có tiền tố TEXTXT)
-                                                    randomCorrect.text.startsWith("TEXTXT") -> {
-                                                        val text =
-                                                            randomCorrect.text.removePrefix("TEXTXT")
-                                                        Text(
-                                                            text = "Bạn điền: '$userInput' (Gợi ý đáp án đúng: ${text})",
-                                                            style = MaterialTheme.typography.bodyLarge.copy(
-                                                                color = Color.White
-                                                            ),
-                                                            textAlign = TextAlign.Justify,
-                                                            modifier = Modifier.padding(12.dp)
-                                                        )
-                                                    }
-
-                                                    // 2. TEXT RESOURCE (có tiền tố RESTEX)
-                                                    randomCorrect.text.startsWith("RESTEX") -> {
-                                                        val textId = randomCorrect.text.removePrefix("RESTEX")
-                                                        val stringRes = Res.allStringResources[textId]
-                                                        if (stringRes != null) {
-                                                            Text(
-                                                                text = "Bạn điền: '$userInput' (Gợi ý đáp án đúng: ${
-                                                                    org.jetbrains.compose.resources.stringResource(stringRes)
-                                                                })",
-                                                                style = MaterialTheme.typography.bodyLarge.copy(
-                                                                    color = Color.White
-                                                                ),
-                                                                textAlign = TextAlign.Justify,
-                                                                modifier = Modifier.padding(12.dp)
-                                                            )
-                                                        }
-                                                    }
-
-                                                    // 3. TEXT URL (có tiền tố URLTEX)
-                                                    randomCorrect.text.startsWith("URLTEX") -> {
-                                                        val textUrl =
-                                                            randomCorrect.text.removePrefix("URLTEX")
-                                                        var textContent by remember(textUrl) {
-                                                            mutableStateOf(
-                                                                "Đang tải..."
-                                                            )
-                                                        }
-                                                        var isError by remember(textUrl) {
-                                                            mutableStateOf(
-                                                                false
-                                                            )
-                                                        }
-
-                                                        LaunchedEffect(textUrl) {
-                                                            try {
-                                                                textContent =
-                                                                    fetchTextFromUrl(textUrl)
-                                                                isError = false
-                                                            } catch (e: Exception) {
-                                                                textContent =
-                                                                    "Không thể tải nội dung"
-                                                                isError = true
-                                                            }
-                                                        }
-
-                                                        if (!isError) {
-                                                            Text(
-                                                                text = "Bạn điền: '$userInput' (Gợi ý đáp án đúng: ${textContent})",
-                                                                style = MaterialTheme.typography.bodyLarge.copy(
-                                                                    color = Color.White
-                                                                ),
-                                                                textAlign = TextAlign.Justify,
-                                                                modifier = Modifier.padding(12.dp)
-                                                            )
-                                                        } else {
-                                                            Text(
-                                                                text = "Bạn điền: '$userInput' (Lỗi tải nội dung từ URL)",
-                                                                color = Color.Red,
-                                                                style = MaterialTheme.typography.bodyLarge,
-                                                                modifier = Modifier.padding(12.dp)
-                                                            )
-                                                        }
-                                                    }
-
-                                                    // 4. MẶC ĐỊNH KHÔNG CÓ TIỀN TỐ
-                                                    else -> {
-                                                        Text(
-                                                            text = "Bạn điền: '$userInput' (Gợi ý đáp án đúng: ${randomCorrect.text})",
-                                                            style = MaterialTheme.typography.bodyLarge.copy(
-                                                                color = Color.White
-                                                            ),
-                                                            modifier = Modifier.padding(12.dp)
-                                                        )
-                                                    }
-                                                }
-                                            }
-
-                                            else -> {
-                                                Row(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .padding(vertical = 2.dp)
-                                                        .background(backgroundColor)
-                                                        .padding(
-                                                            horizontal = 8.dp,
-                                                            vertical = 8.dp
-                                                        ),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-
-                                                    // Biểu tượng trạng thái
-                                                    Text(
-                                                        text = "✕",
-                                                        color = Color.White,
-                                                        fontWeight = FontWeight.Bold,
-                                                        modifier = Modifier.padding(end = 8.dp)
-                                                    )
-                                                    Text(
-                                                        text = "Dạng đáp án tự luận không hỗ trợ kiểu này.",
-                                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                                            color = Color.Red
-                                                        ),
-                                                        modifier = Modifier.padding(12.dp)
-                                                    )
-                                                }
-                                            }
-                                        }
+                                        Text(
+                                            text = "Đáp án của bạn: $userInput",
+                                            style = MaterialTheme.typography.bodyLarge.copy(
+                                                color = Color.White
+                                            ),
+                                            modifier = Modifier.padding(12.dp)
+                                        )
                                     }
                                 }
-                            }
-                        }
+                            } else {
+                                // ==========================================
+                                // TRƯỜNG HỢP SAI: Hiện đáp án người chơi VÀ CHỈ 1 GỢI Ý ĐÁP ÁN ĐÚNG NGẪU NHIÊN
+                                // ==========================================
+                                // Dùng remember(result) để khi recompose không bị đổi ngẫu nhiên liên tục
+                                val randomCorrect = remember(result) { // nếu ưu tiên lấy đáp án đầu tiên thì đổi thành firstCorrect
+                                    result.correctTextAnswers.randomOrNull() // nếu ưu tiên lấy đáp án đầu tiên thì lấy firstOrNull()
+                                }
 
-                    }
+                                if (randomCorrect != null) {
+                                    val backgroundColor = Color(0xFFA04B00) // Nâu xám
 
-                    var showDetail by remember { mutableStateOf(false) }
-                    if (result.detailedCorrectAnswers.isNotEmpty()) {
-                        Column {
-                            // Nút bấm hiển thị/ẩn đáp án chi tiết
-                            TextButton(onClick = { showDetail = !showDetail }) {
-                                Text(
-                                    text = if (showDetail) "Ẩn đáp án chi tiết" else "Đáp án chi tiết",
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                            }
-
-                            // Hiển thị danh sách đáp án chi tiết nếu đang bật
-                            if (showDetail) {
-                                result.detailedCorrectAnswers.forEachIndexed { index, detailedCorrectAnswer ->
-                                    Row(
+                                    Surface(
+                                        color = backgroundColor,
+                                        shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(vertical = 4.dp),
-                                        verticalAlignment = Alignment.Top
+                                            .padding(vertical = 4.dp)
                                     ) {
-                                        when (detailedCorrectAnswer) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 2.dp)
+                                                //.background(backgroundColor)
+                                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
 
-                                            is AnswerOption.Text -> {
-
-                                                when {
-
-                                                    // 1. VĂN BẢN THƯỜNG
-                                                    detailedCorrectAnswer.text.startsWith("TEXTXT") -> {
-                                                        val text = detailedCorrectAnswer.text.removePrefix("TEXTXT")
-
-                                                        Text(
-                                                            text = text,
-                                                            style = MaterialTheme.typography.bodyLarge,
-                                                            textAlign = TextAlign.Justify
-                                                        )
-                                                    }
-
-                                                    // 2. TEXT RESOURCE
-                                                    detailedCorrectAnswer.text.startsWith("RESTEX") -> {
-                                                        val textId = detailedCorrectAnswer.text.removePrefix("RESTEX")
-
-                                                        // Thao tác trung gian: Lấy StringResource từ Res.allStringResources dựa vào key (textId)
-                                                        val stringRes = Res.allStringResources[textId]
-
-                                                        if (stringRes != null) {
+                                            // Biểu tượng trạng thái
+                                            Text(
+                                                text = "✕",
+                                                color = Color.White,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(end = 8.dp)
+                                            )
+                                            when (randomCorrect) {
+                                                is AnswerOption.Text -> {
+                                                    when {
+                                                        // 1. TEXT THƯỜNG (có tiền tố TEXTXT)
+                                                        randomCorrect.text.startsWith("TEXTXT") -> {
+                                                            val text =
+                                                                randomCorrect.text.removePrefix("TEXTXT")
                                                             Text(
-                                                                text = org.jetbrains.compose.resources.stringResource(stringRes),
-                                                                style = MaterialTheme.typography.bodyLarge
+                                                                text = "Bạn điền: '$userInput' (Gợi ý đáp án đúng: ${text})",
+                                                                style = MaterialTheme.typography.bodyLarge.copy(
+                                                                    color = Color.White
+                                                                ),
+                                                                textAlign = TextAlign.Justify,
+                                                                modifier = Modifier.padding(12.dp)
                                                             )
                                                         }
-                                                    }
 
-                                                    // 3. IMAGE RESOURCE
-                                                    detailedCorrectAnswer.text.startsWith("RESIMA") -> {
-                                                        val imageKey = detailedCorrectAnswer.text.removePrefix("RESIMA")
-                                                        val drawableRes = Res.allDrawableResources[imageKey]
-                                                        if (drawableRes != null) {
-                                                            Image(
-                                                                painter = painterResource(drawableRes),
-                                                                contentDescription = null,
-                                                                modifier = Modifier
-                                                                    .fillMaxWidth(),
-                                                                contentScale = ContentScale.FillWidth
-                                                            )
-                                                        }
-                                                    }
-
-                                                    // 4. TEXT URL
-                                                    detailedCorrectAnswer.text.startsWith("URLTEX") -> {
-                                                        val textUrl = detailedCorrectAnswer.text
-                                                            .removePrefix("URLTEX")
-
-                                                        var textContent by remember {
-                                                            mutableStateOf("Đang tải...")
-                                                        }
-
-                                                        var isError by remember {
-                                                            mutableStateOf(false)
-                                                        }
-
-                                                        LaunchedEffect(textUrl) {
-                                                            try {
-                                                                textContent = fetchTextFromUrl(textUrl)
-                                                                isError = false
-                                                            } catch (e: Exception) {
-                                                                textContent = "Không thể tải nội dung"
-                                                                isError = true
+                                                        // 2. TEXT RESOURCE (có tiền tố RESTEX)
+                                                        randomCorrect.text.startsWith("RESTEX") -> {
+                                                            val textId = randomCorrect.text.removePrefix("RESTEX")
+                                                            val stringRes = Res.allStringResources[textId]
+                                                            if (stringRes != null) {
+                                                                Text(
+                                                                    text = "Bạn điền: '$userInput' (Gợi ý đáp án đúng: ${
+                                                                        org.jetbrains.compose.resources.stringResource(stringRes)
+                                                                    })",
+                                                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                                                        color = Color.White
+                                                                    ),
+                                                                    textAlign = TextAlign.Justify,
+                                                                    modifier = Modifier.padding(12.dp)
+                                                                )
                                                             }
                                                         }
 
-                                                        if (!isError) {
+                                                        // 3. TEXT URL (có tiền tố URLTEX)
+                                                        randomCorrect.text.startsWith("URLTEX") -> {
+                                                            val textUrl =
+                                                                randomCorrect.text.removePrefix("URLTEX")
+                                                            var textContent by remember(textUrl) {
+                                                                mutableStateOf(
+                                                                    "Đang tải..."
+                                                                )
+                                                            }
+                                                            var isError by remember(textUrl) {
+                                                                mutableStateOf(
+                                                                    false
+                                                                )
+                                                            }
+
+                                                            LaunchedEffect(textUrl) {
+                                                                try {
+                                                                    textContent =
+                                                                        fetchTextFromUrl(textUrl)
+                                                                    isError = false
+                                                                } catch (e: Exception) {
+                                                                    textContent =
+                                                                        "Không thể tải nội dung"
+                                                                    isError = true
+                                                                }
+                                                            }
+
+                                                            if (!isError) {
+                                                                Text(
+                                                                    text = "Bạn điền: '$userInput' (Gợi ý đáp án đúng: ${textContent})",
+                                                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                                                        color = Color.White
+                                                                    ),
+                                                                    textAlign = TextAlign.Justify,
+                                                                    modifier = Modifier.padding(12.dp)
+                                                                )
+                                                            } else {
+                                                                Text(
+                                                                    text = "Bạn điền: '$userInput' (Lỗi tải nội dung từ URL)",
+                                                                    color = Color.Red,
+                                                                    style = MaterialTheme.typography.bodyLarge,
+                                                                    modifier = Modifier.padding(12.dp)
+                                                                )
+                                                            }
+                                                        }
+
+                                                        // 4. MẶC ĐỊNH KHÔNG CÓ TIỀN TỐ
+                                                        else -> {
                                                             Text(
-                                                                text = textContent,
-                                                                style = MaterialTheme.typography.bodyLarge,
-                                                                textAlign = TextAlign.Justify,
-                                                                modifier = Modifier
-                                                                    .padding(horizontal = 4.dp)
-                                                                    .fillMaxWidth()
-                                                            )
-                                                        } else {
-                                                            Text(
-                                                                text = "Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!",
-                                                                style = MaterialTheme.typography.bodyMedium,
-                                                                textAlign = TextAlign.Center,
-                                                                modifier = Modifier
-                                                                    .padding(horizontal = 4.dp)
-                                                                    .fillMaxWidth()
+                                                                text = "Bạn điền: '$userInput' (Gợi ý đáp án đúng: ${randomCorrect.text})",
+                                                                style = MaterialTheme.typography.bodyLarge.copy(
+                                                                    color = Color.White
+                                                                ),
+                                                                modifier = Modifier.padding(12.dp)
                                                             )
                                                         }
                                                     }
+                                                }
 
-                                                    // 5. IMAGE URL
-                                                    detailedCorrectAnswer.text.startsWith("URLIMA") -> {
-                                                        val imageUrl = detailedCorrectAnswer.text
-                                                            .removePrefix("URLIMA")
+                                                else -> {
+                                                    Row(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .padding(vertical = 2.dp)
+                                                            .background(backgroundColor)
+                                                            .padding(
+                                                                horizontal = 8.dp,
+                                                                vertical = 8.dp
+                                                            ),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
 
-                                                        ImageFromUrl(
-                                                            imageUrl = imageUrl,
-                                                            contentDescription = "Hình ảnh từ URL",
-                                                            modifier = Modifier.fillMaxWidth()
-                                                        )
-                                                    }
-
-                                                    // 6. KHÔNG XÁC ĐỊNH
-                                                    else -> {
+                                                        // Biểu tượng trạng thái
                                                         Text(
-                                                            text = detailedCorrectAnswer.text,
-                                                            style = MaterialTheme.typography.bodyLarge,
-                                                            textAlign = TextAlign.Justify
+                                                            text = "✕",
+                                                            color = Color.White,
+                                                            fontWeight = FontWeight.Bold,
+                                                            modifier = Modifier.padding(end = 8.dp)
+                                                        )
+                                                        Text(
+                                                            text = "Dạng đáp án tự luận không hỗ trợ kiểu này.",
+                                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                                color = Color.Red
+                                                            ),
+                                                            modifier = Modifier.padding(12.dp)
                                                         )
                                                     }
                                                 }
                                             }
-                                            else -> {}
+                                        }
+                                    }
+                                }
+                            }
+
+                        }
+
+                        var showDetail by remember { mutableStateOf(false) }
+                        if (result.detailedCorrectAnswers.isNotEmpty()) {
+                            Column {
+                                // Nút bấm hiển thị/ẩn đáp án chi tiết
+                                TextButton(onClick = { showDetail = !showDetail }) {
+                                    Text(
+                                        text = if (showDetail) "Ẩn đáp án chi tiết" else "Đáp án chi tiết",
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                }
+
+                                // Hiển thị danh sách đáp án chi tiết nếu đang bật
+                                if (showDetail) {
+                                    result.detailedCorrectAnswers.forEachIndexed { index, detailedCorrectAnswer ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 4.dp),
+                                            verticalAlignment = Alignment.Top
+                                        ) {
+                                            when (detailedCorrectAnswer) {
+
+                                                is AnswerOption.Text -> {
+
+                                                    when {
+
+                                                        // 1. VĂN BẢN THƯỜNG
+                                                        detailedCorrectAnswer.text.startsWith("TEXTXT") -> {
+                                                            val text = detailedCorrectAnswer.text.removePrefix("TEXTXT")
+
+                                                            Text(
+                                                                text = text,
+                                                                style = MaterialTheme.typography.bodyLarge,
+                                                                textAlign = TextAlign.Justify
+                                                            )
+                                                        }
+
+                                                        // 2. TEXT RESOURCE
+                                                        detailedCorrectAnswer.text.startsWith("RESTEX") -> {
+                                                            val textId = detailedCorrectAnswer.text.removePrefix("RESTEX")
+
+                                                            // Thao tác trung gian: Lấy StringResource từ Res.allStringResources dựa vào key (textId)
+                                                            val stringRes = Res.allStringResources[textId]
+
+                                                            if (stringRes != null) {
+                                                                Text(
+                                                                    text = org.jetbrains.compose.resources.stringResource(stringRes),
+                                                                    style = MaterialTheme.typography.bodyLarge
+                                                                )
+                                                            }
+                                                        }
+
+                                                        // 3. IMAGE RESOURCE
+                                                        detailedCorrectAnswer.text.startsWith("RESIMA") -> {
+                                                            val imageKey = detailedCorrectAnswer.text.removePrefix("RESIMA")
+                                                            val drawableRes = Res.allDrawableResources[imageKey]
+                                                            if (drawableRes != null) {
+                                                                Image(
+                                                                    painter = painterResource(drawableRes),
+                                                                    contentDescription = null,
+                                                                    modifier = Modifier
+                                                                        .fillMaxWidth(),
+                                                                    contentScale = ContentScale.FillWidth
+                                                                )
+                                                            }
+                                                        }
+
+                                                        // 4. TEXT URL
+                                                        detailedCorrectAnswer.text.startsWith("URLTEX") -> {
+                                                            val textUrl = detailedCorrectAnswer.text
+                                                                .removePrefix("URLTEX")
+
+                                                            var textContent by remember {
+                                                                mutableStateOf("Đang tải...")
+                                                            }
+
+                                                            var isError by remember {
+                                                                mutableStateOf(false)
+                                                            }
+
+                                                            LaunchedEffect(textUrl) {
+                                                                try {
+                                                                    textContent = fetchTextFromUrl(textUrl)
+                                                                    isError = false
+                                                                } catch (e: Exception) {
+                                                                    textContent = "Không thể tải nội dung"
+                                                                    isError = true
+                                                                }
+                                                            }
+
+                                                            if (!isError) {
+                                                                Text(
+                                                                    text = textContent,
+                                                                    style = MaterialTheme.typography.bodyLarge,
+                                                                    textAlign = TextAlign.Justify,
+                                                                    modifier = Modifier
+                                                                        .padding(horizontal = 4.dp)
+                                                                        .fillMaxWidth()
+                                                                )
+                                                            } else {
+                                                                Text(
+                                                                    text = "Lỗi khi tải nội dung từ URL, kiểm tra kết nối mạng!",
+                                                                    style = MaterialTheme.typography.bodyMedium,
+                                                                    textAlign = TextAlign.Center,
+                                                                    modifier = Modifier
+                                                                        .padding(horizontal = 4.dp)
+                                                                        .fillMaxWidth()
+                                                                )
+                                                            }
+                                                        }
+
+                                                        // 5. IMAGE URL
+                                                        detailedCorrectAnswer.text.startsWith("URLIMA") -> {
+                                                            val imageUrl = detailedCorrectAnswer.text
+                                                                .removePrefix("URLIMA")
+
+                                                            ImageFromUrl(
+                                                                imageUrl = imageUrl,
+                                                                contentDescription = "Hình ảnh từ URL",
+                                                                modifier = Modifier.fillMaxWidth()
+                                                            )
+                                                        }
+
+                                                        // 6. KHÔNG XÁC ĐỊNH
+                                                        else -> {
+                                                            Text(
+                                                                text = detailedCorrectAnswer.text,
+                                                                style = MaterialTheme.typography.bodyLarge,
+                                                                textAlign = TextAlign.Justify
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                                else -> {}
+                                            }
                                         }
                                     }
                                 }
@@ -3545,76 +3523,76 @@ fun ResultDetailScreen(
                 }
             }
         }
-    }
-    // Hiển thị nút khi cuộn lên (isToolbarVisible == true)
-    if (isToolbarVisible.value) {
-        Box(
-            modifier = Modifier
-                .padding(bottom = bottomPadding)
-                .fillMaxSize()
-        ) {
-            Box (
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.White)
-                    .padding(horizontal = 0.dp)
-                    .align(Alignment.BottomCenter),
-            ) {
-                Button(
-                    onClick = {
-                        result?.quizName?.let { quizName ->
-                            onBackTest(quizName)
-                        }
-                    },
+        // Hiển thị nút khi cuộn lên (isToolbarVisible == true)
+        if (isToolbarVisible.value) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 6.dp,
+                    shadowElevation = 6.dp,
                     modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .wrapContentSize(),
-                    contentPadding = PaddingValues(0.dp), // Loại bỏ padding mặc định
-                    shape = RoundedCornerShape(4.dp), // Bo góc nhẹ
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.LightGray.copy(0.3f), // Màu nền của nút
-                        contentColor = Color.Black // Màu của icon và chữ
-                    ),
-                ) {
-                    Column (horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(imageVector = Icons.Outlined.Edit, contentDescription = "Thi lại", modifier = Modifier.size(20.dp))
-                        Text(text = "Thi lại", fontSize = 10.sp, fontWeight = FontWeight.Light)
-                    }
-                }
-                Button(
-                    onClick = { onHomePage() },
-                    modifier = Modifier
+                        .fillMaxWidth()
                         .align(Alignment.BottomCenter)
-                        .wrapContentSize(),
-                    contentPadding = PaddingValues(0.dp), // Loại bỏ padding mặc định
-                    shape = RoundedCornerShape(4.dp), // Bo góc nhẹ
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.LightGray.copy(0.3f), // Màu nền của nút
-                        contentColor = Color.Black // Màu của icon và chữ
-                    ),
+
                 ) {
-                    Column (horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(imageVector = Icons.Outlined.Home, contentDescription = "Trang đầu", modifier = Modifier.size(20.dp))
-                        Text(text = "Trang đầu", fontSize = 10.sp, fontWeight = FontWeight.Light,
-                            color = Color.Black)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = { result?.quizName?.let { onBackTest(it) } }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Edit,
+                                    contentDescription = "Thi lại",
+                                    tint = Color(0xFF00668C),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Thi lại",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = Color(0xFF00668C)
+                                )
+                            }
+                        }
+
+                        TextButton(onClick = { onHomePage() }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Filled.Home,
+                                    contentDescription = "Trang chủ",
+                                    tint = Color(0xFF00668C),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Trang chủ",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = Color(0xFF00668C)
+                                )
+                            }
+                        }
+
+                        TextButton(onClick = { onBack() }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Quay lại",
+                                    tint = Color(0xFF00668C),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Quay lại",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = Color(0xFF00668C)
+                                )
+                            }
+                        }
                     }
-                }
-                Button(
-                    onClick = { onBack() },
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .wrapContentSize(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.LightGray.copy(0.3f), // Màu nền của nút
-                        contentColor = Color.Black // Màu của icon và chữ
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack, // Sử dụng phiên bản AutoMirrored
-                        contentDescription = "Quay lại"
-                    )
                 }
             }
-        }
     }
 }

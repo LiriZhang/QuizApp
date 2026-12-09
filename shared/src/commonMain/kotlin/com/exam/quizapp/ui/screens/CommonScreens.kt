@@ -1,5 +1,9 @@
 package com.exam.quizapp.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -8,14 +12,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.PlayArrow
@@ -28,8 +36,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -72,72 +84,140 @@ fun TheoryAndExerciseScreen(
     var isChecking by remember { mutableStateOf(false) }
     var isTeacherRole by remember { mutableStateOf(false) }
     var expiredDialogMessage by remember { mutableStateOf<String?>(null) }
+    val phone = remember { getLoggedInPhone() }
 
     // Kiểm tra quyền Giáo Viên khi mở màn hình (Ưu tiên danh sách SĐT Giáo viên trong mã code, sau đó kiểm tra Google Sheet)
     LaunchedEffect(Unit) {
-        val phone = getLoggedInPhone()
         if (phone.isNotBlank()) {
             isTeacherRole = checkIsTeacherAccount(phone, teacherCheckScriptUrl)
         }
     }
 
+    // Color Palette với màu chủ đạo là màu xanh (Primary App Icon Blue: #00668C)
+    val brandBlue = Color(0xFF00668C)
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(start = 8.dp, end = 8.dp, top = topPadding, bottom = bottomPadding)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(start = 12.dp, end = 12.dp, top = topPadding, bottom = bottomPadding)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+                .widthIn(max = 600.dp)
+                .align(Alignment.Center)
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 16.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(
-                text = "CẬP NHẬT NGÀY 25/06/25",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(horizontal = 8.dp)
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // 1. Nút Lý Thuyết
-            OutlinedButton(
-                onClick = { onTheorySelected() },
+            // 1. TIÊU ĐỀ & TIÊU NGỮ (HEADER - RÕ RÀNG KHÔNG PHẢI NÚT BẤM)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 5.dp)
+                    .padding(top = 4.dp, bottom = 4.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Book,
-                    contentDescription = null,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
+                // Badge Cập Nhật Ngày (Dạng Chip nhẹ nhàng)
+                Surface(
+                    color = brandBlue.copy(alpha = 0.1f),
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(1.dp, brandBlue.copy(alpha = 0.2f))
+                ) {
+                    Text(
+                        text = "✨ CẬP NHẬT NGÀY 25/06/25",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp
+                        ),
+                        color = brandBlue,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Tiêu Đề Chính (Chữ màu xanh chủ đạo nổi bật)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .background(brandBlue.copy(alpha = 0.12f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Book,
+                            contentDescription = null,
+                            tint = brandBlue,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "ÔN THI & LUYỆN TẬP",
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 0.5.sp
+                        ),
+                        color = brandBlue
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
                 Text(
-                    text = "Lý Thuyết",
-                    style = MaterialTheme.typography.titleMedium
+                    text = "Nắm vững lý thuyết • Bứt phá điểm số",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
+                if (phone.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(
+                            text = "📱 SĐT: $phone",
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        )
+                    }
+                }
             }
 
-            // 2. Nút Làm Bài Tập (OutlinedButton - không có nền xanh)
-            OutlinedButton(
+            Spacer(modifier = Modifier.height(2.dp))
+
+            // 2. CARD LÝ THUYẾT
+            PrimaryBlueMenuOptionCard(
+                title = "Lý Thuyết",
+                subtitle = "Hệ thống kiến thức trọng tâm & công thức",
+                icon = Icons.Default.Book,
+                onClick = { onTheorySelected() }
+            )
+
+            // 3. CARD LÀM BÀI TẬP (MAIN ACTION)
+            ElevatedCard(
                 onClick = {
-                    val phone = getLoggedInPhone()
                     if (isVipAccount(phone)) {
                         onExerciseSelected()
-                        return@OutlinedButton
+                        return@ElevatedCard
                     }
-                    if (isChecking) return@OutlinedButton
+                    if (isChecking) return@ElevatedCard
                     isChecking = true
                     coroutineScope.launch {
                         try {
                             val checkResult = checkAccountAccessStatus(phone, expiredCheckScriptUrl)
                             when (checkResult) {
-                                AccountCheckResult.AUTHORIZED -> {// DANH SÁCH TÀI KHOẢN SDT VIP Ở TRONG PLATFORM VÀ CÓ TRONG DANH SÁCH
+                                AccountCheckResult.AUTHORIZED -> {
                                     onExerciseSelected()
                                 }
-                                AccountCheckResult.EXPIRED -> {// TÀI KHOẢN HẾT HẠN LÀ TÀI KHOẢN KHÔNG CÓ TRONG DANH SÁCH
+                                AccountCheckResult.EXPIRED -> {
                                     expiredDialogMessage = "Tài khoản của bạn đã hết hạn, liên hệ 0972712415 để được gia hạn"
                                 }
                                 AccountCheckResult.NO_NETWORK -> {
@@ -151,121 +231,95 @@ fun TheoryAndExerciseScreen(
                         }
                     }
                 },
+                enabled = !isChecking,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 5.dp),
-                enabled = !isChecking
-            ) {
-                if (isChecking) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Đang kiểm tra...",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                    Text(
-                        text = "Làm Bài Tập",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
-            }
-
-            // 3. Nút Bài Đã Lưu (Chỉ hiển thị trên Android & iOS)
-            if (showSavedResultsButton) {
-                OutlinedButton(
-                    onClick = { onSavedResultsSelected() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 5.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Folder,
-                        contentDescription = null,
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                    Text(
-                        text = "Bài Đã Lưu",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
-            }
-
-            // Nút Bài Đã Nộp
-            OutlinedButton(
-                onClick = { onMySubmissionsSelected() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 5.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.List,
-                    contentDescription = null,
-                    modifier = Modifier.padding(end = 8.dp)
+                    .shadow(5.dp, shape = RoundedCornerShape(20.dp)),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.elevatedCardColors(
+                    containerColor = brandBlue,
+                    disabledContainerColor = brandBlue.copy(alpha = 0.7f)
                 )
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Bài Đã Nộp",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    val phone = getLoggedInPhone()
-                    if (phone.isNotBlank()) {
-                        Text(
-                            text = "SĐT học sinh: $phone",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                        )
-                    }
-                }
-            }
-
-            // 4. Nút Bài Làm Học Sinh (Căn giữa icon và chữ)
-            if (isTeacherRole) {
-                OutlinedButton(
-                    onClick = { onStudentSubmissionsSelected() },
+            ) {
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 5.dp)
+                        .padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.fillMaxWidth()
+                    Box(
+                        modifier = Modifier
+                            .size(52.dp)
+                            .background(Color.White.copy(alpha = 0.25f), CircleShape),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Edit,
-                            contentDescription = null,
-                            modifier = Modifier.padding(end = 8.dp)
-                        )
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "Bài Làm Học Sinh",
-                                style = MaterialTheme.typography.titleMedium
+                        if (isChecking) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(24.dp),
+                                strokeWidth = 2.5.dp,
+                                color = Color.White
                             )
-                            val phone = getLoggedInPhone()
-                            if (phone.isNotBlank()) {
-                                Text(
-                                    text = "SĐT giáo viên: $phone",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                                )
-                            }
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.PlayArrow,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(28.dp)
+                            )
                         }
                     }
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (isChecking) "Đang kiểm tra..." else "Làm Bài Tập",
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            color = Color.White
+                        )
+                        Text(
+                            text = if (isChecking) "Vui lòng chờ trong giây lát" else "Rèn luyện câu hỏi trắc nghiệm & đề thi",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.88f)
+                        )
+                    }
+
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.85f),
+                        modifier = Modifier.size(28.dp)
+                    )
                 }
+            }
+
+            // 4. CARD BÀI ĐÃ LƯU
+            if (showSavedResultsButton) {
+                PrimaryBlueMenuOptionCard(
+                    title = "Bài Đã Lưu",
+                    subtitle = "Xem lại kết quả & danh sách bài đã lưu",
+                    icon = Icons.Outlined.Folder,
+                    onClick = { onSavedResultsSelected() }
+                )
+            }
+
+            // 5. CARD BÀI ĐÃ NỘP
+            PrimaryBlueMenuOptionCard(
+                title = "Bài Đã Nộp",
+                subtitle = if (phone.isNotBlank()) "Lịch sử nộp bài • SĐT: $phone" else "Xem lịch sử bài làm đã nộp",
+                icon = Icons.Default.List,
+                onClick = { onMySubmissionsSelected() }
+            )
+
+            // 6. CARD BÀI LÀM HỌC SINH (GIÁO VIÊN)
+            if (isTeacherRole) {
+                PrimaryBlueMenuOptionCard(
+                    title = "Bài Làm Học Sinh",
+                    subtitle = if (phone.isNotBlank()) "Quản lý bài làm học sinh • SĐT GV: $phone" else "Dành cho Giáo viên quản lý",
+                    icon = Icons.Outlined.Edit,
+                    badgeText = "Giáo Viên",
+                    onClick = { onStudentSubmissionsSelected() }
+                )
             }
         }
     }
@@ -285,155 +339,341 @@ fun TheoryAndExerciseScreen(
         )
     }
 }
-
-// Màn hình chọn chương dùng cho bài tập
+// Card được thiết kế cho màn hình lý thuyết và bài tập
 @Composable
-fun ChapterSelectionScreen(
+private fun PrimaryBlueMenuOptionCard(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    badgeText: String? = null,
+    onClick: () -> Unit
+) {
+    val brandBlue = Color(0xFF00668C)
+    ElevatedCard(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(5.dp, shape = RoundedCornerShape(20.dp)),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = brandBlue
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .background(Color.White.copy(alpha = 0.25f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = Color.White
+                    )
+                    if (badgeText != null) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Surface(
+                            color = Color.White.copy(alpha = 0.25f),
+                            shape = RoundedCornerShape(6.dp)
+                        ) {
+                            Text(
+                                text = badgeText,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.88f)
+                )
+            }
+
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.85f),
+                modifier = Modifier.size(28.dp)
+            )
+        }
+    }
+}
+
+// Layout dùng chung hiện đại cho màn hình chọn chương (Hỗ trợ Tông Đậm & Tông Nhạt)
+@Composable
+private fun ModernChapterListLayout(
+    title: String,
+    subtitle: String,
+    updateTag: String,
+    headerIcon: ImageVector,
+    isDarkTone: Boolean,
+    primaryColor: Color,
+    headerGradientColors: List<Color>?,
+    chapters: List<String>,
     onChapterSelected: (String) -> Unit,
-    onList: () -> Unit,
-    onStudentSubmissions: () -> Unit,
-    onBackApp: () -> Unit,
+    onBackApp: () -> Unit
 ) {
     val topPadding = getBannerAdHeight()
-
     val bottomPadding = getNavigationBarHeight()
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = topPadding,
-                bottom = bottomPadding
-            )
+            .background(MaterialTheme.colorScheme.background)
+            .padding(top = topPadding, bottom = bottomPadding)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 8.dp),
-            verticalArrangement = Arrangement.Center
+                .widthIn(max = 600.dp)
+                .align(Alignment.Center)
         ) {
             LazyColumn(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
                     .weight(1f),
-                verticalArrangement = Arrangement.Center,
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                // 1. TIÊU ĐỀ & TIÊU NGỮ (HEADER - RÕ RÀNG KHÔNG PHẢI NÚT BẤM)
                 item {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(8.dp),
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp)
+                            .padding(top = 4.dp, bottom = 6.dp)
                     ) {
+                        // Badge Cập Nhật (Chip nhẹ nhàng)
+                        Surface(
+                            color = primaryColor.copy(alpha = 0.1f),
+                            shape = RoundedCornerShape(50),
+                            border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.2f))
+                        ) {
+                            Text(
+                                text = updateTag,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.5.sp
+                                ),
+                                color = primaryColor,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Tiêu Đề Chính (Chữ màu chủ đạo nổi bật)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(42.dp)
+                                    .background(primaryColor.copy(alpha = 0.12f), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = headerIcon,
+                                    contentDescription = null,
+                                    tint = primaryColor,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.headlineSmall.copy(
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = 0.5.sp
+                                ),
+                                color = primaryColor
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
                         Text(
-                            text = "BÀI TẬP (cập nhật 25/01/2025)",
-                            style = MaterialTheme.typography.titleMedium,
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(12.dp)
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
 
-                val chapters = listOf(
-                    "VẬT LÍ NHIỆT",
-                    "ÔN TẬP CHƯƠNG I",
-                    "KHÍ LÍ TƯỞNG",
-                    "ÔN TẬP HỌC KÌ I",
-                    "TỪ TRƯỜNG",
-                    "ÔN TẬP CHƯƠNG III (đang cập nhật)",
-                    "VẬT LÍ HẠT NHÂN (đang cập nhật)",
-                    "ÔN TẬP CHƯƠNG IV (đang cập nhật)",
-                    "ÔN TẬP HỌC KÌ II (đang cập nhật)",
-                    "TỔNG ÔN TẬP (đang cập nhật)"
-                )
-
-                items(chapters) { chapter ->
+                // 2. CHAPTER ITEMS
+                itemsIndexed(chapters) { index, chapter ->
                     val isUpdating = chapter.contains("đang cập nhật")
+                    val chapterNumberStr = if (index + 1 < 10) "0${index + 1}" else "${index + 1}"
 
                     if (!isUpdating) {
-                        Button(
+                        Card(
                             onClick = { onChapterSelected(chapter) },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF00668C),
-                                contentColor = Color.White
-                            ),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 3.dp),
-                            shape = RoundedCornerShape(8.dp)
+                                .shadow(if (isDarkTone) 3.dp else 1.dp, shape = RoundedCornerShape(16.dp)),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isDarkTone) {
+                                    primaryColor
+                                } else {
+                                    MaterialTheme.colorScheme.surface
+                                }
+                            ),
+                            border = if (!isDarkTone) {
+                                BorderStroke(1.dp, primaryColor.copy(alpha = 0.25f))
+                            } else null
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Book,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
+                                // Số chương Badge
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .background(
+                                            if (isDarkTone) Color.White.copy(alpha = 0.22f) else primaryColor.copy(alpha = 0.12f),
+                                            RoundedCornerShape(12.dp)
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = chapterNumberStr,
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = if (isDarkTone) Color.White else primaryColor
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.width(14.dp))
+
                                 Text(
                                     text = chapter,
-                                    textAlign = TextAlign.Start,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = if (isDarkTone) Color.White else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.weight(1f)
+                                )
+
+                                Icon(
+                                    imageVector = Icons.Default.ChevronRight,
+                                    contentDescription = null,
+                                    tint = if (isDarkTone) Color.White.copy(alpha = 0.85f) else primaryColor.copy(alpha = 0.7f),
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                         }
                     } else {
-                        OutlinedButton(
-                            onClick = {},
-                            enabled = false,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 3.dp),
-                            shape = RoundedCornerShape(8.dp)
+                        // Thẻ chương "đang cập nhật" (Chưa khả dụng)
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Build,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), RoundedCornerShape(12.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Build,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.width(14.dp))
+
                                 Text(
-                                    text = chapter,
-                                    textAlign = TextAlign.Start,
+                                    text = chapter.replace(" (đang cập nhật)", ""),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                     modifier = Modifier.weight(1f)
                                 )
+
+                                Surface(
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                                    shape = RoundedCornerShape(6.dp)
+                                ) {
+                                    Text(
+                                        text = "Sắp ra mắt",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        Surface(
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 3.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+            // 3. BOTTOM BAR (Trang Chủ)
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 4.dp,
+                shadowElevation = 4.dp,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                TextButton(onClick = onBackApp) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.Filled.Home,
-                            contentDescription = "Trang chủ",
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(text = "Trang chủ", fontSize = 10.sp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = onBackApp) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Home,
+                                contentDescription = "Trang chủ",
+                                tint = primaryColor,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Trang chủ",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                color = primaryColor
+                            )
+                        }
                     }
                 }
             }
@@ -441,20 +681,119 @@ fun ChapterSelectionScreen(
     }
 }
 
-// MÀN HÌNH CHỌN BÀI THI THEO TỪNG CHƯƠNG dùng cho bài tập
+// Màn hình chọn chương dùng cho bài tập (Tông màu ĐẬM)
+@Composable
+fun ChapterSelectionScreen(
+    onChapterSelected: (String) -> Unit,
+    onList: () -> Unit,
+    onStudentSubmissions: () -> Unit,
+    onBackApp: () -> Unit,
+) {
+    val chapters = listOf(
+        "VẬT LÍ NHIỆT",
+        "ÔN TẬP CHƯƠNG I",
+        "KHÍ LÍ TƯỞNG",
+        "ÔN TẬP HỌC KÌ I",
+        "TỪ TRƯỜNG",
+        "ÔN TẬP CHƯƠNG III (đang cập nhật)",
+        "VẬT LÍ HẠT NHÂN (đang cập nhật)",
+        "ÔN TẬP CHƯƠNG IV (đang cập nhật)",
+        "ÔN TẬP HỌC KÌ II (đang cập nhật)",
+        "TỔNG ÔN TẬP (đang cập nhật)"
+    )
+
+    ModernChapterListLayout(
+        title = "DANH SÁCH BÀI TẬP",
+        subtitle = "Chọn chương để rèn luyện câu hỏi trắc nghiệm",
+        updateTag = "✨ CẬP NHẬT 25/01/2025",
+        headerIcon = Icons.Default.PlayArrow,
+        isDarkTone = true,
+        primaryColor = Color(0xFF00668C),
+        headerGradientColors = listOf(
+            Color(0xFF004D6D),
+            Color(0xFF00668C),
+            Color(0xFF0089BA)
+        ),
+        chapters = chapters,
+        onChapterSelected = onChapterSelected,
+        onBackApp = onBackApp
+    )
+}
+
+// Bottom Bar dùng chung cho các màn hình chọn bài
+@Composable
+private fun LessonBottomBar(
+    onBack: () -> Unit,
+    primaryColor: Color
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 4.dp,
+        shadowElevation = 4.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onBack) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Filled.Home,
+                        contentDescription = "Trang chủ",
+                        tint = primaryColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Trang chủ",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = primaryColor
+                    )
+                }
+            }
+
+            TextButton(onClick = onBack) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Quay lại",
+                        tint = primaryColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Quay lại",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = primaryColor
+                    )
+                }
+            }
+        }
+    }
+}
+
+// MÀN HÌNH CHỌN BÀI THI THEO TỪNG CHƯƠNG dùng cho bài tập (Tông màu ĐẬM)
 @Composable
 fun LessonSelectionScreen(
     chapter: String,
     onQuizSelected: (String) -> Unit,
     onQuizSelectedAllQuestions: (String) -> Unit,
     onQuizReviewSelected: (String) -> Unit,
-    onBack: () -> Unit)
-{
-    var boxHeight by remember { mutableIntStateOf(0) } // Lưu chiều cao của Box
-    //var iconWidth by remember { mutableIntStateOf(0) } Kiểm tra thử có thế thay đổi Biến lưu độ rộng của icon
-    // Lấy khoảng đệm theo chiều cao thành trạng thái và thanh điều khiển
+    onBack: () -> Unit
+) {
     val topPadding = getBannerAdHeight()
     val bottomPadding = getNavigationBarHeight()
+    val brandBlue = Color(0xFF00668C)
+    val headerGradient = listOf(
+        Color(0xFF004D6D),
+        Color(0xFF00668C),
+        Color(0xFF0089BA)
+    )
+
     val quizzes = when (chapter) {
         "VẬT LÍ NHIỆT" -> listOf(
             "Bài giới thiệu các dạng dữ liệu bài tập",
@@ -463,171 +802,266 @@ fun LessonSelectionScreen(
             "Kiểm tra hình ảnh url",
             "Lực từ tác dụng lên dây dẫn mang dòng điện (lý thuyết)"
         )
-        "ÔN TẬP CHƯƠNG I" -> listOf (
-            "Bài kiểm tra 1.1","Bài kiểm tra 1.2","Bài kiểm tra 1.3",
+        "ÔN TẬP CHƯƠNG I" -> listOf(
+            "Bài kiểm tra 1.1", "Bài kiểm tra 1.2", "Bài kiểm tra 1.3",
             "Bài kiểm tra 1.4"
         )
-        "KHÍ LÍ TƯỞNG" -> listOf (
-            "Ôn lại Nhiệt học 6","Ôn lại chất khí",
-            "Định luật Boyle (lý thuyết)","Định luật Boyle (bài tập)",
-            "Định luật Charles (lý thuyết)","Định luật Charles (bài tập)",
-            "Định luật Gay-Lussac","Phương trình trạng thái khí lý tưởng (lý thuyết)",
+        "KHÍ LÍ TƯỞNG" -> listOf(
+            "Ôn lại Nhiệt học 6", "Ôn lại chất khí",
+            "Định luật Boyle (lý thuyết)", "Định luật Boyle (bài tập)",
+            "Định luật Charles (lý thuyết)", "Định luật Charles (bài tập)",
+            "Định luật Gay-Lussac", "Phương trình trạng thái khí lý tưởng (lý thuyết)",
             "Phương trình trạng thái khí lý tưởng (bài tập)",
             "Mối liên hệ áp suất và động năng tịnh tiến phân tử khí (lý thuyết)",
             "Mối liên hệ áp suất và động năng tịnh tiến phân tử khí (bài tập)",
         )
-        "ÔN TẬP CHƯƠNG II" -> listOf (
+        "ÔN TẬP CHƯƠNG II" -> listOf(
             "Ôn lại Nhiệt học 6",
             "Ôn lại chất khí"
         )
-        "ÔN TẬP HỌC KÌ I" -> listOf (
-            "HKI-01","HKI-02","HKI-03"
+        "ÔN TẬP HỌC KÌ I" -> listOf(
+            "HKI-01", "HKI-02", "HKI-03"
         )
-        "TỪ TRƯỜNG" -> listOf (
-            "Ôn lại Điện học 9","Ôn lại Từ học 9","Tương tác từ, từ trường, từ phổ và đường sức từ",
-            "Lực từ tác dụng lên dây dẫn mang dòng điện (lý thuyết)",
-            //"Sẽ cập nhật sau"
+        "TỪ TRƯỜNG" -> listOf(
+            "Ôn lại Điện học 9", "Ôn lại Từ học 9", "Tương tác từ, từ trường, từ phổ và đường sức từ",
+            "Lực từ tác dụng lên dây dẫn mang dòng điện (lý thuyết)"
         )
-        "ÔN TẬP CHƯƠNG III" -> listOf (
+        "ÔN TẬP CHƯƠNG III" -> listOf(
             "Sẽ cập nhật sau"
         )
-        "VẬT LÍ HẠT NHÂN" -> listOf (
-        )
-        "ÔN TẬP CHƯƠNG IV" -> listOf (
-        )
-        "ÔN TẬP HỌC KÌ II" -> listOf (
-        )
-        "TỔNG ÔN TẬP" -> listOf (
-        )
+        "VẬT LÍ HẠT NHÂN" -> listOf()
+        "ÔN TẬP CHƯƠNG IV" -> listOf()
+        "ÔN TẬP HỌC KÌ II" -> listOf()
+        "TỔNG ÔN TẬP" -> listOf()
         else -> emptyList()
     }
-    Box (
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            //.background(Color.White) // Đặt màu nền trắng
-            .padding(start = 0.dp, end = 0.dp, top = topPadding, bottom = bottomPadding)
-    )  {
-        Column (
+            .background(MaterialTheme.colorScheme.background)
+            .padding(top = topPadding, bottom = bottomPadding)
+    ) {
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = 0.dp, end = 0.dp, top = 0.dp, bottom = with(LocalDensity.current) { boxHeight.toDp() }) // Dùng chiều cao Box làm padding
-        )   {
+                .widthIn(max = 600.dp)
+                .align(Alignment.Center)
+        ) {
             LazyColumn(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 8.dp),
-                verticalArrangement = Arrangement.Top,
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // TIÊU ĐỀ
+                // 1. TIÊU ĐỀ CHƯƠNG & BÀI HỌC (HEADER - RÕ RÀNG KHÔNG PHẢI NÚT BẤM)
                 item {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(8.dp),
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp)
+                            .padding(top = 4.dp, bottom = 6.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        Surface(
+                            color = brandBlue.copy(alpha = 0.1f),
+                            shape = RoundedCornerShape(50),
+                            border = BorderStroke(1.dp, brandBlue.copy(alpha = 0.2f))
                         ) {
                             Text(
                                 text = chapter,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                text = "CHỌN BÀI TRẮC NGHIỆM",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.5.sp
+                                ),
+                                color = brandBlue,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                             )
                         }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(42.dp)
+                                    .background(brandBlue.copy(alpha = 0.12f), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.PlayArrow,
+                                    contentDescription = null,
+                                    tint = brandBlue,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "CHỌN BÀI TRẮC NGHIỆM",
+                                style = MaterialTheme.typography.headlineSmall.copy(
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = 0.5.sp
+                                ),
+                                color = brandBlue
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        Text(
+                            text = "Rèn luyện từng câu hoặc làm toàn bộ câu hỏi",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
 
-                // DANH SÁCH BÀI TẬP
+                // 2. DANH SÁCH BÀI TẬP
                 if (quizzes.isEmpty() || (quizzes.size == 1 && quizzes[0] == "Sẽ cập nhật sau")) {
                     item {
-                        OutlinedButton(
-                            onClick = {},
-                            enabled = false,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 8.dp),
-                            shape = RoundedCornerShape(8.dp)
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(imageVector = Icons.Default.Build, contentDescription = null)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(text = "Nội dung chương này đang được cập nhật...")
+                            Row(
+                                modifier = Modifier.padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Build,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = "Nội dung bài tập chương này đang được cập nhật...",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                )
                             }
                         }
                     }
                 } else {
-                    items(quizzes) { quiz ->
+                    itemsIndexed(quizzes) { index, quiz ->
                         val isUpdating = quiz == "Sẽ cập nhật sau"
+                        val quizNumberStr = if (index + 1 < 10) "0${index + 1}" else "${index + 1}"
 
                         if (!isUpdating) {
-                            // THẺ BÀI TẬP (Đã tách riêng vùng bấm làm bài và vùng bấm xem Review)
-                            Surface(
-                                color = Color(0xFF00668C), // Màu xanh
-                                shape = RoundedCornerShape(8.dp),
+                            Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 3.dp)
+                                    .shadow(3.dp, shape = RoundedCornerShape(16.dp)),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(containerColor = brandBlue)
                             ) {
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    // Cột bên trái: bao gồm 2 mục nằm đè lên nhau thành cột
-                                    Column(
-                                        modifier = Modifier.weight(1f)
+                                    // Left: Number Badge
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .background(Color.White.copy(alpha = 0.22f), RoundedCornerShape(12.dp)),
+                                        contentAlignment = Alignment.Center
                                     ) {
-                                        // Mục 1 (hàng trên): Bấm vào tên bài để LÀM LẦN LƯỢT TỪNG CÂU
-                                        Row(
+                                        Text(
+                                            text = quizNumberStr,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                            color = Color.White
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.width(12.dp))
+
+                                    // Center: Options for "làm từng câu" and "làm nhiều câu"
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        // Option 1: Làm từng câu
+                                        Surface(
+                                            color = Color.White.copy(alpha = 0.15f),
+                                            shape = RoundedCornerShape(8.dp),
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .clickable { onQuizSelected(quiz) }
-                                                .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 4.dp),
-                                            verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text(
-                                                text = "$quiz (làm từng câu)",
-                                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                                                color = Color.White,
-                                                modifier = Modifier.weight(1f)
-                                            )
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.PlayArrow,
+                                                    contentDescription = null,
+                                                    tint = Color.White,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Text(
+                                                    text = "$quiz (làm từng câu)",
+                                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                                    color = Color.White
+                                                )
+                                            }
                                         }
 
-                                        // Mục 2 (hàng dưới): Bấm vào dải dấu chấm để LÀM TOÀN BỘ CÂU HỎI MỘT LƯỢT
-                                        Row(
+                                        Spacer(modifier = Modifier.height(6.dp))
+
+                                        // Option 2: Làm toàn bộ câu
+                                        Surface(
+                                            color = Color.White.copy(alpha = 0.1f),
+                                            shape = RoundedCornerShape(8.dp),
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .clickable { onQuizSelectedAllQuestions(quiz) }
-                                                .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 10.dp),
-                                            verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text(
-                                                text = "$quiz (làm nhiều câu。。。。。。。。)",//"。。。。。。。。。。。。",
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = Color.White.copy(alpha = 0.8f),
-                                                modifier = Modifier.weight(1f)
-                                            )
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.List,
+                                                    contentDescription = null,
+                                                    tint = Color.White.copy(alpha = 0.9f),
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Text(
+                                                    text = "$quiz (làm toàn bộ câu)",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = Color.White.copy(alpha = 0.88f)
+                                                )
+                                            }
                                         }
                                     }
 
-                                    // Vùng 2 (bên phải): Nút Mắt riêng biệt để XEM REVIEW
-                                    IconButton(
+                                    Spacer(modifier = Modifier.width(10.dp))
+
+                                    // Right: Eye icon for review
+                                    Surface(
                                         onClick = { onQuizReviewSelected(quiz) },
-                                        modifier = Modifier.padding(end = 4.dp)
+                                        color = Color.White.copy(alpha = 0.25f),
+                                        shape = CircleShape
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Visibility,
-                                            contentDescription = "Xem review bài $quiz",
-                                            tint = Color.White
-                                        )
+                                        Box(
+                                            modifier = Modifier.size(38.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Visibility,
+                                                contentDescription = "Xem review $quiz",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -635,54 +1069,9 @@ fun LessonSelectionScreen(
                     }
                 }
             }
-        }
-        Box (
-            modifier = Modifier
-                .fillMaxWidth() // Đảm bảo Box chiếm toàn bộ chiều rộng
-                .align(Alignment.BottomCenter)
-                .background(MaterialTheme.colorScheme.surface)
-                .onGloballyPositioned { coordinates ->
-                    boxHeight = coordinates.size.height // Cập nhật chiều cao của Box
-                }
-                .padding(start = 8.dp, end = 8.dp, top = 0.dp, bottom = 0.dp)
-        ) {
-            Button(
-                onClick = { onBack() },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .wrapContentSize(),
-                contentPadding = PaddingValues(0.dp), // Loại bỏ padding mặc định
-                shape = RoundedCornerShape(4.dp), // Bo góc nhẹ
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), // Màu nền của nút
-                    contentColor = Color.Black // Màu của icon và chữ
-                ),
-            ) {
-                Column (horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(imageVector = Icons.Outlined.Home , contentDescription = "Trang đầu", modifier = Modifier.size(20.dp))
-                    Text(text = "Trang đầu", fontSize = 10.sp, fontWeight = FontWeight.Light,
-                        color = Color.Black)
-                }
-            }
-            Button(
-                onClick = {
-                    onBack()
-                },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 4.dp),
-                //.wrapContentSize()
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), // Màu nền của nút
-                    contentColor = Color.Black // Màu của icon và chữ
-                ),
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack, // Sử dụng phiên bản AutoMirrored
-                    contentDescription = "Quay lại",
-                    tint = Color.Black // Màu icon đen
-                )
-            }
+
+            // 3. BOTTOM BAR (Trang chủ & Quay lại)
+            LessonBottomBar(onBack = onBack, primaryColor = brandBlue)
         }
     }
 }
@@ -1214,720 +1603,574 @@ fun QuestionScreen(
                 }
             }
         }
-        if (isToolbarVisible.value) {
-            Box(
-                modifier = Modifier
-                    //.padding(bottom = bottomPadding)
-                    .fillMaxSize()
+        val brandBlue = Color(0xFF00668C)
+        AnimatedVisibility(
+            visible = isToolbarVisible.value,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 6.dp,
+                shadowElevation = 6.dp,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                ///if (question.mainContent !is QuestionContent.ClipUrl) {
-                    Box (
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color.White)
-                            .padding(horizontal = 0.dp)
-                            .align(Alignment.BottomCenter),
-                    )
-                    {   // Nút quay lại câu hỏi trước
-                        if (currentQuestionIndex != 0) {
-                            Button(
-                                onClick = {
-                                    onBackQuestion()
-                                },
-                                modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .padding(start = 4.dp, bottom = 0.dp) // Căn chỉnh lề
-                                    .wrapContentSize(),
-                                contentPadding = PaddingValues(0.dp), // Loại bỏ padding mặc định
-                                shape = RoundedCornerShape(4.dp), // Bo góc nhẹ
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.LightGray.copy(0.3f),
-                                    contentColor = Color.Black
-                                ),
-                            ) {
-                                Column (horizontalAlignment = Alignment.CenterHorizontally)  {
-                                    Icon(imageVector = Icons.Filled.ChevronLeft, contentDescription = "Câu trước", modifier = Modifier.size(20.dp))
-                                    Text(text = "Câu trước", fontSize = 10.sp, fontWeight = FontWeight.Light)
-                                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (currentQuestionIndex != 0) {
+                        TextButton(onClick = { onBackQuestion() }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Filled.ChevronLeft,
+                                    contentDescription = "Câu trước",
+                                    tint = brandBlue,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Câu trước",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = brandBlue
+                                )
                             }
                         }
-                        // Nút quay về trang chủ
-                        Button(
-                            onClick = { onHomePage() },
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .wrapContentSize(),
-                            contentPadding = PaddingValues(0.dp), // Loại bỏ padding mặc định
-                            shape = RoundedCornerShape(4.dp), // Bo góc nhẹ
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.LightGray.copy(0.3f), // Màu nền của nút
-                                contentColor = Color.Black // Màu của icon và chữ
-                            ),
-                        ) {
-                            Column (horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(imageVector = Icons.Outlined.Home , contentDescription = "Trang đầu", modifier = Modifier.size(20.dp))
-                                Text(text = "Trang đầu", fontSize = 10.sp, fontWeight = FontWeight.Light,
-                                    color = Color.Black)
-                            }
-                        }
-                        // Nút "QUAY LẠI (chọn bài thi khác)" góc dưới bên phải
-                        Button(
-                            onClick = {
-                                onBackQuiz()
-                            },
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(end = 4.dp, bottom = 0.dp)
-                                .wrapContentSize(),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.LightGray.copy(0.3f),
-                                contentColor = Color.Black
-                            )
-                        )
-                        {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack, // Sử dụng phiên bản AutoMirrored
-                                contentDescription = "Quay lại"
-                            )
-                        }
+                    } else {
+                        Spacer(modifier = Modifier.width(1.dp))
                     }
 
-                //}
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { onHomePage() }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Filled.Home,
+                                    contentDescription = "Trang chủ",
+                                    tint = brandBlue,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Trang chủ",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = brandBlue
+                                )
+                            }
+                        }
 
+                        Spacer(modifier = Modifier.width(4.dp))
+
+                        TextButton(onClick = { onBackQuiz() }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Quay lại",
+                                    tint = brandBlue,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Quay lại",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = brandBlue
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 }
-// MÀN HÌNH HIỂN THỊ DANH SÁCH MỘT LƯỢT THEO DẠNG REVIEW CÂN NHẮC DÙNG CHUNG HOẶC RIÊNG NHÉ
+// Component hiển thị nội dung câu hỏi dùng chung
+@Composable
+private fun RenderQuestionContent(
+    content: QuestionContent,
+    primaryColor: Color
+) {
+    when (content) {
+        is QuestionContent.AudioUrl -> {
+            AudioPlayerFromUrl(
+                audioUrl = content.audioUrl,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        is QuestionContent.ClipUrl -> {
+            VideoPlayerFromUrl(
+                videoUrl = content.clipUrl,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        is QuestionContent.TextRes -> {
+            Surface(
+                color = primaryColor.copy(alpha = 0.06f),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = stringResource(content.textRes),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    textAlign = TextAlign.Justify,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(10.dp)
+                )
+            }
+        }
+        is QuestionContent.Text -> {
+            Surface(
+                color = primaryColor.copy(alpha = 0.06f),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = content.text,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    textAlign = TextAlign.Justify,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(10.dp)
+                )
+            }
+        }
+        is QuestionContent.ImageRes -> {
+            Image(
+                painter = painterResource(content.imageRes),
+                contentDescription = "Hình ảnh câu hỏi",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.FillWidth
+            )
+        }
+        is QuestionContent.ImageUrl -> {
+            if (content.imageUrl.contains("long") || content.imageUrl.contains("big")) {
+                ImageFromUrl(
+                    imageUrl = content.imageUrl,
+                    contentDescription = "Hình ảnh câu hỏi"
+                )
+            } else {
+                ZoomableImageFromUrl(
+                    imageUrl = content.imageUrl,
+                    contentDescription = "Hình ảnh câu hỏi"
+                )
+            }
+        }
+        is QuestionContent.TextUrl -> {
+            var textContent by remember { mutableStateOf("Đang tải nội dung...") }
+            var isError by remember { mutableStateOf(false) }
+
+            LaunchedEffect(content.textUrl) {
+                try {
+                    textContent = fetchTextFromUrl(content.textUrl)
+                    isError = false
+                } catch (e: Exception) {
+                    textContent = "Không thể tải nội dung, chưa được kết nối mạng hoặc nội dung bị lỗi."
+                    isError = true
+                }
+            }
+
+            Surface(
+                color = if (!isError) primaryColor.copy(alpha = 0.06f) else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = textContent,
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Justify,
+                    color = if (!isError) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(10.dp)
+                )
+            }
+        }
+    }
+}
+
+// Component hiển thị lựa chọn đáp án dùng chung
+@Composable
+private fun RenderAnswerOption(answer: AnswerOption) {
+    when (answer) {
+        is AnswerOption.Text -> {
+            Text(
+                text = answer.text,
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Justify,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        is AnswerOption.TextRes -> {
+            Text(
+                text = stringResource(answer.textRes),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Justify,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        is AnswerOption.ImageUrl -> {
+            ImageFromUrl(
+                imageUrl = answer.imageUrl,
+                contentDescription = "Đáp án dạng ảnh",
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        is AnswerOption.ImageRes -> {
+            Image(
+                painter = painterResource(answer.imageRes),
+                contentDescription = "Hình ảnh đáp án",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.FillWidth
+            )
+        }
+        is AnswerOption.TextUrl -> {
+            var textContent by remember { mutableStateOf("Đang tải...") }
+            var isError by remember { mutableStateOf(false) }
+
+            LaunchedEffect(answer.textUrl) {
+                try {
+                    textContent = fetchTextFromUrl(answer.textUrl)
+                    isError = false
+                } catch (e: Exception) {
+                    textContent = "Không thể tải nội dung đáp án."
+                    isError = true
+                }
+            }
+
+            Text(
+                text = textContent,
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Justify,
+                color = if (!isError) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error
+            )
+        }
+    }
+}
+
+// Component Bottom Bar cho màn hình Review
+@Composable
+private fun ReviewBottomBar(
+    onStartQuiz: (() -> Unit)?,
+    startQuizLabel: String,
+    startQuizIcon: ImageVector,
+    onHomePage: () -> Unit,
+    onBack: () -> Unit,
+    primaryColor: Color
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 6.dp,
+        shadowElevation = 6.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (onStartQuiz != null) {
+                Button(
+                    onClick = onStartQuiz,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = primaryColor,
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = startQuizIcon,
+                            contentDescription = startQuizLabel,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = startQuizLabel,
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                        )
+                    }
+                }
+            } else {
+                Spacer(modifier = Modifier.width(1.dp))
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onHomePage) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Filled.Home,
+                            contentDescription = "Trang chủ",
+                            tint = primaryColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Trang chủ",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = primaryColor
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(4.dp))
+
+                TextButton(onClick = onBack) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Quay lại",
+                            tint = primaryColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Quay lại",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = primaryColor
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+// MÀN HÌNH HIỂN THỊ DANH SÁCH MỘT LƯỢT THEO DẠNG REVIEW BÀI TẬP (TÔNG ĐẬM)
 @Composable
 fun ReviewQuizScreen(
-    lessonName: String, // Tên bài thi
-    questions: List<Question>, // Danh sách các câu hỏi
-    onStartQuiz: () -> Unit, // Hàm điều hướng sang màn hình làm bài trắc nghiệm
+    lessonName: String,
+    questions: List<Question>,
+    onStartQuiz: () -> Unit,
     onHomePage: () -> Unit,
-    onBack: () -> Unit, // Hàm quay lại màn hình trước
-
+    onBack: () -> Unit,
 ) {
     val topPadding = getBannerAdHeight()
     val bottomPadding = getNavigationBarHeight()
-    // Biến trạng thái để kiểm soát hiển thị tiêu đề và nút
+    val brandBlue = Color(0xFF00668C)
+    val headerGradient = listOf(
+        Color(0xFF004D6D),
+        Color(0xFF00668C),
+        Color(0xFF0089BA)
+    )
+
     val isToolbarVisible = remember { mutableStateOf(true) }
-    // Sử dụng nestedScroll để phát hiện khi người dùng cuộn
     val nestedScrollConnection = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (available.y < 0) {
-                    // Cuộn xuống, ẩn tiêu đề và nút
+                if (available.y < -5) {
                     isToolbarVisible.value = false
-                } else if (available.y > 0) {
-                    // Cuộn lên, hiện tiêu đề và nút
+                } else if (available.y > 5) {
                     isToolbarVisible.value = true
                 }
                 return Offset.Zero
             }
         }
     }
-    Column(
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = topPadding)
-            .nestedScroll(nestedScrollConnection), // Theo dõi sự kiện cuộn
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(MaterialTheme.colorScheme.background)
+            .padding(top = topPadding, bottom = bottomPadding)
+            .nestedScroll(nestedScrollConnection)
     ) {
-        // Hiển thị tiêu đề và điểm số nếu isToolbarVisible là true
-        if (isToolbarVisible.value) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.LightGray.copy(alpha = 0.5f))
-            )
-            {
-                Text(
-                    text = lessonName,
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-
-                )
-            }
-        }
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = topPadding, bottom = bottomPadding)
+                .widthIn(max = 600.dp)
+                .align(Alignment.Center)
         ) {
+            // 1. TIÊU ĐỀ BÀI TẬP REVIEW (HEADER - RÕ RÀNG KHÔNG PHẢI NÚT BẤM)
+            AnimatedVisibility(
+                visible = isToolbarVisible.value,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)
+                ) {
+                    Surface(
+                        color = brandBlue.copy(alpha = 0.1f),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, brandBlue.copy(alpha = 0.2f))
+                    ) {
+                        Text(
+                            text = "📝 REVIEW BÀI TẬP & ĐÁP ÁN",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.5.sp
+                            ),
+                            color = brandBlue,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = lessonName,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp
+                        ),
+                        color = brandBlue,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            // 2. QUESTION CARDS LIST
             LazyColumn(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 8.dp)
-                    .nestedScroll(nestedScrollConnection), // Theo dõi sự kiện cuộn
-
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 itemsIndexed(questions) { index, question ->
-                    Column(
+                    Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp)
+                            .shadow(3.dp, shape = RoundedCornerShape(18.dp)),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, brandBlue.copy(alpha = 0.25f))
                     ) {
-                        val currentQuestionIndex = questions.indexOf(question) + 1                    // Hiển thị câu hỏi
-                        Text(
-                            text = "Câu $currentQuestionIndex",
-                            color = Color(0xFF0D47A1),
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
-                        )
-                        // Hiển thị câu hỏi
-                        when (val content = question.mainContent) {
-                            is QuestionContent.AudioUrl -> {
-                                AudioPlayerFromUrl(
-                                    audioUrl = content.audioUrl, // hoặc it.audioUrl tùy tên biến trong khối when của bạn
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            is QuestionContent.ClipUrl -> {
-                                VideoPlayerFromUrl(
-                                    videoUrl = content.clipUrl,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            } //Luu y
-
-                            is QuestionContent.TextRes -> Text(
-                                text = org.jetbrains.compose.resources.stringResource(content.textRes),
-                                style = MaterialTheme.typography.titleLarge,
-                                textAlign = TextAlign.Justify,
-                                color = Color.Black, // Màu chữ đen
-                                modifier = Modifier
-                                    .background(Color.LightGray)
-                                    // modifier = Modifier
-                                    .padding(horizontal = 4.dp)
-                                    .fillMaxWidth()
-                            )
-
-                            is QuestionContent.Text -> Text(
-                                text = content.text,
-                                style = MaterialTheme.typography.titleLarge,
-                                textAlign = TextAlign.Justify,
-                                color = Color.Black, // Màu chữ đen
-                                modifier = Modifier
-                                    .background(Color.LightGray)
-                                    //modifier = Modifier
-                                    .padding(horizontal = 4.dp)
-                                    .fillMaxWidth()
-                            )
-
-                            is QuestionContent.ImageRes -> Image(
-                                painter = painterResource(content.imageRes),
-                                contentDescription = "Hình ảnh câu hỏi", // Thêm mô tả cho hình ảnh câu hỏi
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                                contentScale = ContentScale.FillWidth
-                                //.background(Color.Unspecified.copy(alpha = 1.0f))
-                            )
-
-                            is QuestionContent.ImageUrl -> {
-                                if (content.imageUrl.contains("long") || content.imageUrl.contains("big")) {
-                                    // Nếu url chứa từ "long" hoặc "big", gọi hàm ImageFromUrl để tải và hiển thị ảnh không có phóng to
-                                    ImageFromUrl(
-                                        imageUrl = content.imageUrl,
-                                        contentDescription = "Hình ảnh câu hỏi"
-                                    )
-                                } else {
-                                    // Các trường hợp còn lại, dùng ZoomableImageFromUrl để tải và hiển thị ảnh có thể phóng to
-                                    ZoomableImageFromUrl(
-                                        imageUrl = content.imageUrl,
-                                        contentDescription = "Hình ảnh câu hỏi"
-                                    )
-                                }
-                            }
-                            is QuestionContent.TextUrl -> {
-                                var textContent by remember { mutableStateOf("Đang tải...") }
-                                var isError by remember { mutableStateOf(false) }
-
-                                LaunchedEffect(content.textUrl) {
-                                    try {
-                                        textContent =
-                                            fetchTextFromUrl(content.textUrl)
-                                        isError = false
-                                    } catch (e: Exception) {
-                                        textContent =
-                                            "Không thể tải nội dung, chưa được kết nối mạng hoặc " +
-                                                    "nội dung bị lỗi. Nếu nội dụng bị lỗi phản hồi qua Zalo: 0972712415 để khắc phục"
-                                        isError = true
-                                    }
-                                }
-
-                                if (!isError) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            // Badge Số Câu
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Surface(
+                                    color = brandBlue,
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
                                     Text(
-                                        text = textContent,
-                                        style = MaterialTheme.typography.titleLarge,
-                                        textAlign = TextAlign.Justify,
-                                        color = Color.Black, // Màu chữ đen
-                                        modifier = Modifier
-                                            .background(Color.LightGray)
-                                            //modifier = Modifier
-                                            .padding(horizontal = 4.dp)
-                                            .fillMaxWidth()
-                                    )
-                                } else {
-                                    Text(
-                                        text = "Lỗi khi tải nội dung, chưa được kết nối mạng hoặc nội dung bị " +
-                                                "lỗi. Nếu nội dụng bị lỗi phản hồi qua Zalo: 0972712415 để khắc phục",
-                                        style = MaterialTheme.typography.bodyLarge.copy(color = Color.Red),
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier
-                                            .padding(horizontal = 4.dp)
-                                            .fillMaxWidth()
+                                        text = "Câu ${index + 1}",
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                     )
                                 }
                             }
-                        }
-                        // Hiển thị phần câu hỏi thêm
-                        question.extraContents.forEachIndexed { extraTextIndex, extraText ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                /*Text(
-                                    text = "${'A' + answerIndex}: ",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    modifier = Modifier.padding(end = 4.dp)
-                                )*/
-                                when (extraText) {
-                                    is QuestionContent.AudioUrl -> {
-                                        AudioPlayerFromUrl(
-                                            audioUrl = extraText.audioUrl, // hoặc it.audioUrl tùy tên biến trong khối when của bạn
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
-                                    }
-                                    is QuestionContent.ClipUrl -> {
-                                        VideoPlayerFromUrl(
-                                            videoUrl = extraText.clipUrl,
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
-                                    } //Luu y
 
-                                    is QuestionContent.TextRes -> Text(
-                                        text = org.jetbrains.compose.resources.stringResource(extraText.textRes),
-                                        style = MaterialTheme.typography.titleLarge,
-                                        textAlign = TextAlign.Justify,
-                                        color = Color.Black, // Màu chữ đen
-                                        modifier = Modifier
-                                            .background(Color.LightGray)
-                                            // modifier = Modifier
-                                            .padding(horizontal = 4.dp)
-                                            .fillMaxWidth()
-                                    )
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                                    is QuestionContent.Text -> Text(
-                                        text = extraText.text,
-                                        style = MaterialTheme.typography.titleLarge,
-                                        textAlign = TextAlign.Justify,
-                                        color = Color.Black, // Màu chữ đen
-                                        modifier = Modifier
-                                            .background(Color.LightGray)
-                                            //modifier = Modifier
-                                            .padding(horizontal = 4.dp)
-                                            .fillMaxWidth()
-                                    )
+                            // Nội dung câu hỏi chính
+                            RenderQuestionContent(content = question.mainContent, primaryColor = brandBlue)
 
-                                    is QuestionContent.ImageRes -> Image(
-                                        painter = painterResource(extraText.imageRes),
-                                        contentDescription = "Hình ảnh câu hỏi", // Thêm mô tả cho hình ảnh câu hỏi
-                                        modifier = Modifier
-                                            .fillMaxWidth(),
-                                        contentScale = ContentScale.FillWidth
-                                        //.background(Color.Unspecified.copy(alpha = 1.0f))
-                                    )
-
-                                    is QuestionContent.ImageUrl -> {
-                                        if (extraText.imageUrl.contains("long") || extraText.imageUrl.contains("big")) {
-                                            // Nếu url chứa từ "long" hoặc "big", gọi hàm ImageFromUrl để tải và hiển thị ảnh không có phóng to
-                                            ImageFromUrl(
-                                                imageUrl = extraText.imageUrl,
-                                                contentDescription = "Hình ảnh câu hỏi"
-                                            )
-                                        } else {
-                                            // Các trường hợp còn lại, dùng ZoomableImageFromUrl để tải và hiển thị ảnh có thể phóng to
-                                            ZoomableImageFromUrl(
-                                                imageUrl = extraText.imageUrl,
-                                                contentDescription = "Hình ảnh câu hỏi"
-                                            )
-                                        }
-                                    }
-                                    is QuestionContent.TextUrl -> {
-                                        var textContent by remember { mutableStateOf("Đang tải...") }
-                                        var isError by remember { mutableStateOf(false) }
-
-                                        LaunchedEffect(extraText.textUrl) {
-                                            try {
-                                                textContent =
-                                                    fetchTextFromUrl(
-                                                        extraText.textUrl
-                                                    )
-                                                isError = false
-                                            } catch (e: Exception) {
-                                                textContent =
-                                                    "Không thể tải nội dung, chưa được kết nối mạng hoặc " +
-                                                            "nội dung bị lỗi. Nếu nội dụng bị lỗi phản hồi qua Zalo: 0972712415 để khắc phục"
-                                                isError = true
-                                            }
-                                        }
-
-                                        if (!isError) {
-                                            Text(
-                                                text = textContent,
-                                                style = MaterialTheme.typography.titleLarge,
-                                                textAlign = TextAlign.Justify,
-                                                color = Color.Black, // Màu chữ đen
-                                                modifier = Modifier
-                                                    .background(Color.LightGray)
-                                                    //modifier = Modifier
-                                                    .padding(horizontal = 4.dp)
-                                                    .fillMaxWidth()
-                                            )
-                                        } else {
-                                            Text(
-                                                text = "Lỗi khi tải nội dung, chưa được kết nối mạng hoặc nội dung bị " +
-                                                        "lỗi. Nếu nội dụng bị lỗi phản hồi qua Zalo: 0972712415 để khắc phục",
-                                                style = MaterialTheme.typography.bodyLarge.copy(color = Color.Red),
-                                                textAlign = TextAlign.Center,
-                                                modifier = Modifier
-                                                    .padding(horizontal = 4.dp)
-                                                    .fillMaxWidth()
-                                            )
-                                        }
-                                    }
-                                }
+                            // Nội dung bổ sung câu hỏi
+                            question.extraContents.forEach { extra ->
+                                Spacer(modifier = Modifier.height(6.dp))
+                                RenderQuestionContent(content = extra, primaryColor = brandBlue)
                             }
-                        }
-                        // Hiển thị đáp án
-                        question.answers.forEachIndexed { answerIndex, answer ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                /*Text(
-                                    text = "${'A' + answerIndex}: ",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    modifier = Modifier.padding(end = 4.dp)
-                                )*/
-                                when (answer) {
-                                    is AnswerOption.Text -> Text(
-                                        text = answer.text,
-                                        textAlign = TextAlign.Justify
-                                    )
-                                    is AnswerOption.TextRes -> Text(
-                                        text = org.jetbrains.compose.resources.stringResource(answer.textRes),
-                                        //style = MaterialTheme.typography.titleLarge,
-                                        textAlign = TextAlign.Justify,
-                                        //modifier = Modifier.padding(horizontal = 4.dp).fillMaxWidth()
-                                    )
 
-                                    is AnswerOption.ImageUrl -> ImageFromUrl(
-                                        imageUrl = answer.imageUrl,
-                                        contentDescription = "Đáp án dạng ảnh",
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                    is AnswerOption.TextUrl -> {
-                                        var textContent by remember { mutableStateOf("Đang tải...") }
-                                        var isError by remember { mutableStateOf(false) }
+                            Spacer(modifier = Modifier.height(10.dp))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                                        LaunchedEffect(answer.textUrl) {
-                                            try {
-                                                textContent =
-                                                    fetchTextFromUrl(
-                                                        answer.textUrl
-                                                    )
-                                                isError = false
-                                            } catch (e: Exception) {
-                                                textContent =
-                                                    "Không thể tải nội dung, kiểm tra kết nối mạng hoặc phản hồi nội dung lỗi qua Zaolo: 0972721415"
-                                                isError = true
-                                            }
-                                        }
-
-                                        if (!isError) {
-                                            Text(
-                                                text = textContent,
-                                                textAlign = TextAlign.Justify,
-                                                //modifier = Modifier.padding(horizontal = 4.dp).fillMaxWidth()
-                                            )
-                                        } else {
-                                            Text(
-                                                text = "Lỗi khi tải nội dung, kiểm tra kết nối mạng hoặc phản hồi lỗi nội dụng qua Zalo: 0972712415",
-                                                textAlign = TextAlign.Justify,
-                                                //modifier = Modifier.padding(horizontal = 4.dp).fillMaxWidth()
-                                            )
-                                        }
-                                    }
-
-                                    is AnswerOption.ImageRes -> Box(
-                                        modifier = Modifier.fillMaxWidth()
+                            // Đáp án
+                            question.answers.forEachIndexed { answerIndex, answer ->
+                                val optionLetter = (('A'.code + answerIndex).toChar()).toString()
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Surface(
+                                        color = brandBlue.copy(alpha = 0.12f),
+                                        shape = CircleShape,
+                                        modifier = Modifier.size(26.dp)
                                     ) {
-                                        Image(
-                                            painter = painterResource(answer.imageRes),
-                                            contentDescription = "Hình ảnh đáp án", // Thêm mô tả cho hình ảnh đáp án
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .align(Alignment.Center),
-                                            contentScale = ContentScale.FillWidth
-                                        )
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(
+                                                text = optionLetter,
+                                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                                color = brandBlue
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        RenderAnswerOption(answer = answer)
                                     }
                                 }
                             }
                         }
-                        HorizontalDivider(
-                            color = Color.Gray,
-                            thickness = 1.dp,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
                     }
                 }
             }
-            // Nút bắt đầu làm bài trắc nghiệm
-            // Hiển thị nút khi cuộn lên (isToolbarVisible == true)
-            if (isToolbarVisible.value) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 4.dp)
-                ) {
-                    Box (
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color.White)
-                            .padding(horizontal = 0.dp)
-                            .align(Alignment.BottomCenter),
-                    ) {
-                        Button(
-                            onClick = {
-                                if (lessonName != "Bài thi") {
-                                    onStartQuiz ()
-                                }
-                            },
-                            modifier = Modifier
-                                .align(Alignment.BottomStart) // Căn chỉnh ở dưới bên trái
-                                //.padding(bottom = bottomPadding)
-                                .wrapContentSize(),
-                            contentPadding = PaddingValues(0.dp), // Loại bỏ padding mặc định
-                            shape = RoundedCornerShape(4.dp), // Bo góc nhẹ
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.LightGray.copy(0.3f),
-                                contentColor = Color.Black
-                            ),
-                        ) {
-                            Column (horizontalAlignment = Alignment.CenterHorizontally)  {
-                                Icon(imageVector = Icons.Outlined.PlayArrow, contentDescription = "Làm bài", modifier = Modifier.size(20.dp))
-                                Text(text = "Làm bài", fontSize = 10.sp, fontWeight = FontWeight.Light)
-                            }
-                        }
-                        Button(
-                            onClick = { onHomePage() },
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .wrapContentSize(),
-                            contentPadding = PaddingValues(0.dp), // Loại bỏ padding mặc định
-                            shape = RoundedCornerShape(4.dp), // Bo góc nhẹ
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.LightGray.copy(0.3f), // Màu nền của nút
-                                contentColor = Color.Black // Màu của icon và chữ
-                            ),
-                        ) {
-                            Column (horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(imageVector = Icons.Outlined.Home , contentDescription = "Trang đầu", modifier = Modifier.size(20.dp))
-                                Text(text = "Trang đầu", fontSize = 10.sp, fontWeight = FontWeight.Light,
-                                    color = Color.Black)
-                            }
-                        }
-                        // Nút "Quay lại"
-                        Button(
-                            onClick = onBack,
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                //.padding(bottom = bottomPadding)
-                                .wrapContentSize(),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.LightGray.copy(0.3f),
-                                contentColor = Color.Black
-                            ),
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack, // Sử dụng phiên bản AutoMirrored
-                                contentDescription = "Quay lại"
-                            )
-                        }
-                    }
-                }
+
+            // 3. BOTTOM BAR
+            AnimatedVisibility(
+                visible = isToolbarVisible.value,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                ReviewBottomBar(
+                    onStartQuiz = if (lessonName != "Bài thi") onStartQuiz else null,
+                    startQuizLabel = "Làm bài",
+                    startQuizIcon = Icons.Default.PlayArrow,
+                    onHomePage = onHomePage,
+                    onBack = onBack,
+                    primaryColor = brandBlue
+                )
             }
         }
     }
 }
 
-// MÀN HÌNH CHỌN CHƯƠNG DÙNG CHO LÝ THUYẾT
+// MÀN HÌNH CHỌN CHƯƠNG DÙNG CHO LÝ THUYẾT (Tông màu NHẠT)
 @Composable
 fun TheoryChapterSelectionScreen(
     onChapterSelected: (String) -> Unit,
     onBackApp: () -> Unit,
 ) {
-    val topPadding = getBannerAdHeight()
-    val bottomPadding = getNavigationBarHeight()
+    val chapters = listOf(
+        "VẬT LÍ NHIỆT",
+        "ÔN TẬP CHƯƠNG I",
+        "KHÍ LÍ TƯỞNG",
+        "ÔN TẬP HỌC KÌ I",
+        "TỪ TRƯỜNG",
+        "ÔN TẬP CHƯƠNG III (đang cập nhật)",
+        "VẬT LÍ HẠT NHÂN (đang cập nhật)",
+        "ÔN TẬP CHƯƠNG IV (đang cập nhật)",
+        "ÔN TẬP HỌC KÌ II (đang cập nhật)",
+        "TỔNG ÔN TẬP (đang cập nhật)"
+    )
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(
-                top = topPadding,
-                bottom = bottomPadding
-            )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 8.dp),
-            verticalArrangement = Arrangement.Center
-        ) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .weight(1f),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                item {
-                    Surface(
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp)
-                    ) {
-                        Text(
-                            text = "LÝ THUYẾT (cập nhật 2025)",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(12.dp)
-                        )
-                    }
-                }
-
-                val chapters = listOf(
-                    "VẬT LÍ NHIỆT",
-                    "ÔN TẬP CHƯƠNG I",
-                    "KHÍ LÍ TƯỞNG",
-                    "ÔN TẬP HỌC KÌ I",
-                    "TỪ TRƯỜNG",
-                    "ÔN TẬP CHƯƠNG III (đang cập nhật)",
-                    "VẬT LÍ HẠT NHÂN (đang cập nhật)",
-                    "ÔN TẬP CHƯƠNG IV (đang cập nhật)",
-                    "ÔN TẬP HỌC KÌ II (đang cập nhật)",
-                    "TỔNG ÔN TẬP (đang cập nhật)"
-                )
-
-                items(chapters) { chapter ->
-                    val isUpdating = chapter.contains("đang cập nhật")
-
-                    if (!isUpdating) {
-                        Button(
-                            onClick = { onChapterSelected(chapter) },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF00668C),
-                                contentColor = Color.White
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 3.dp),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Book,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = chapter,
-                                    textAlign = TextAlign.Start,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                    } else {
-                        OutlinedButton(
-                            onClick = {},
-                            enabled = false,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 3.dp),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Build,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = chapter,
-                                    textAlign = TextAlign.Start,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        Surface(
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 3.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TextButton(onClick = onBackApp) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.Filled.Home,
-                            contentDescription = "Trang chủ",
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(text = "Trang chủ", fontSize = 10.sp)
-                    }
-                }
-            }
-        }
-    }
+    ModernChapterListLayout(
+        title = "LÝ THUYẾT TRỌNG TÂM",
+        subtitle = "Chọn chương để xem hệ thống lý thuyết & kiến thức",
+        updateTag = "📖 CẬP NHẬT 2025",
+        headerIcon = Icons.Default.Book,
+        isDarkTone = false,
+        primaryColor = Color(0xFF0288D1),
+        headerGradientColors = null,
+        chapters = chapters,
+        onChapterSelected = onChapterSelected,
+        onBackApp = onBackApp
+    )
 }
 
-// MÀN HÌNH CHỌN BÀI LÝ THUYẾT THEO TỪNG CHƯƠNG DÙNG CHO LÝ THUYẾT
+// MÀN HÌNH CHỌN BÀI LÝ THUYẾT THEO TỪNG CHƯƠNG DÙNG CHO LÝ THUYẾT (Tông màu NHẠT)
 @Composable
 fun TheoryLessonSelectionScreen(
     chapter: String,
     onTheoryReviewSelected: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    var boxHeight by remember { mutableIntStateOf(0) }
     val topPadding = getBannerAdHeight()
     val bottomPadding = getNavigationBarHeight()
+    val primaryColor = Color(0xFF0288D1)
 
     val theoryQuizzes = when (chapter) {
         "VẬT LÍ NHIỆT" -> listOf(
@@ -1978,164 +2221,206 @@ fun TheoryLessonSelectionScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(start = 0.dp, end = 0.dp, top = topPadding, bottom = bottomPadding)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(top = topPadding, bottom = bottomPadding)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = 0.dp, end = 0.dp, top = 0.dp, bottom = with(LocalDensity.current) { boxHeight.toDp() })
+                .widthIn(max = 600.dp)
+                .align(Alignment.Center)
         ) {
             LazyColumn(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 8.dp),
-                verticalArrangement = Arrangement.Top,
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // TIÊU ĐỀ
+                // 1. BANNER TIÊU ĐỀ CHƯƠNG (LÝ THUYẾT - TÔNG NHẠT)
                 item {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(8.dp),
+                    Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp)
+                            .padding(bottom = 6.dp)
+                            .shadow(2.dp, shape = RoundedCornerShape(20.dp)),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFE0F2FE)),
+                        border = BorderStroke(1.dp, Color(0xFFBAE6FD))
                     ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(18.dp)
                         ) {
-                            Text(
-                                text = chapter,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                text = "CHỌN BÀI LÝ THUYẾT",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Surface(
+                                    color = primaryColor.copy(alpha = 0.12f),
+                                    shape = RoundedCornerShape(50)
+                                ) {
+                                    Text(
+                                        text = chapter,
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            letterSpacing = 0.5.sp
+                                        ),
+                                        color = primaryColor,
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .background(primaryColor.copy(alpha = 0.15f), CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Book,
+                                            contentDescription = null,
+                                            tint = primaryColor,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Text(
+                                        text = "CHỌN BÀI LÝ THUYẾT",
+                                        style = MaterialTheme.typography.titleLarge.copy(
+                                            fontWeight = FontWeight.ExtraBold,
+                                            letterSpacing = 0.5.sp
+                                        ),
+                                        color = primaryColor
+                                    )
+                                }
+
+                                Text(
+                                    text = "Xem chi tiết hệ thống kiến thức & bài giảng",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(top = 4.dp)
+                                )
+                            }
                         }
                     }
                 }
 
-                // DANH SÁCH BÀI LÝ THUYẾT
+                // 2. DANH SÁCH BÀI LÝ THUYẾT
                 if (theoryQuizzes.isEmpty() || (theoryQuizzes.size == 1 && theoryQuizzes[0] == "Sẽ cập nhật sau")) {
                     item {
-                        OutlinedButton(
-                            onClick = {},
-                            enabled = false,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 8.dp),
-                            shape = RoundedCornerShape(8.dp)
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(imageVector = Icons.Default.Build, contentDescription = null)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(text = "Nội dung lý thuyết chương này đang được cập nhật...")
+                            Row(
+                                modifier = Modifier.padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Build,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = "Nội dung lý thuyết chương này đang được cập nhật...",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                )
                             }
                         }
                     }
                 } else {
-                    items(theoryQuizzes) { quiz ->
+                    itemsIndexed(theoryQuizzes) { index, quiz ->
                         val isUpdating = quiz == "Sẽ cập nhật sau"
+                        val quizNumberStr = if (index + 1 < 10) "0${index + 1}" else "${index + 1}"
 
                         if (!isUpdating) {
-                            Surface(
-                                color = Color(0xFF00668C),
-                                shape = RoundedCornerShape(8.dp),
+                            Card(
+                                onClick = { onTheoryReviewSelected(quiz) },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 3.dp)
-                                    .clickable { onTheoryReviewSelected(quiz) }
+                                    .shadow(1.dp, shape = RoundedCornerShape(16.dp)),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.25f))
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Book,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(24.dp)
-                                    )
+                                    // Number Badge
+                                    Box(
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .background(primaryColor.copy(alpha = 0.12f), RoundedCornerShape(12.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = quizNumberStr,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                            color = primaryColor
+                                        )
+                                    }
+
                                     Spacer(modifier = Modifier.width(12.dp))
+
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = quiz,
                                             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                                            color = Color.White
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "(Bấm vào để xem nội dung lý thuyết)",
+                                            text = "Bấm để xem nội dung bài đọc lý thuyết",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = Color.White.copy(alpha = 0.8f)
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Icon(
-                                        imageVector = Icons.Outlined.Visibility,
-                                        contentDescription = "Xem lý thuyết",
-                                        tint = Color.White
-                                    )
+
+                                    Spacer(modifier = Modifier.width(8.dp))
+
+                                    Box(
+                                        modifier = Modifier
+                                            .size(36.dp)
+                                            .background(primaryColor.copy(alpha = 0.1f), CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Visibility,
+                                            contentDescription = "Xem lý thuyết $quiz",
+                                            tint = primaryColor,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .background(MaterialTheme.colorScheme.surface)
-                .onGloballyPositioned { coordinates ->
-                    boxHeight = coordinates.size.height
-                }
-                .padding(start = 8.dp, end = 8.dp, top = 0.dp, bottom = 0.dp)
-        ) {
-            Button(
-                onClick = { onBack() },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .wrapContentSize(),
-                contentPadding = PaddingValues(0.dp),
-                shape = RoundedCornerShape(4.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                    contentColor = Color.Black
-                ),
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(imageVector = Icons.Outlined.Home, contentDescription = "Trang đầu", modifier = Modifier.size(20.dp))
-                    Text(text = "Trang đầu", fontSize = 10.sp, fontWeight = FontWeight.Light, color = Color.Black)
-                }
-            }
-            Button(
-                onClick = { onBack() },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 4.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                    contentColor = Color.Black
-                ),
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Quay lại",
-                    tint = Color.Black
-                )
-            }
+            // 3. BOTTOM BAR (Trang chủ & Quay lại)
+            LessonBottomBar(onBack = onBack, primaryColor = primaryColor)
         }
     }
 }
 
-// MÀN HÌNH XEM NỘI DUNG LÝ THUYẾT DẠNG REVIEW (CHỈ XEM NỘI DUNG TỪNG BÀI MỘT LƯỢT, KHÔNG CÓ NÚT LÀM BÀI)
+// MÀN HÌNH XEM NỘI DUNG LÝ THUYẾT DẠNG REVIEW (TÔNG NHẠT)
 @Composable
 fun TheoryReviewScreen(
     lessonName: String,
@@ -2146,13 +2431,15 @@ fun TheoryReviewScreen(
 ) {
     val topPadding = getBannerAdHeight()
     val bottomPadding = getNavigationBarHeight()
+    val primaryColor = Color(0xFF0288D1)
+
     val isToolbarVisible = remember { mutableStateOf(true) }
     val nestedScrollConnection = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (available.y < 0) {
+                if (available.y < -5) {
                     isToolbarVisible.value = false
-                } else if (available.y > 0) {
+                } else if (available.y > 5) {
                     isToolbarVisible.value = true
                 }
                 return Offset.Zero
@@ -2160,356 +2447,167 @@ fun TheoryReviewScreen(
         }
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = topPadding)
-            .nestedScroll(nestedScrollConnection),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(MaterialTheme.colorScheme.background)
+            .padding(top = topPadding, bottom = bottomPadding)
+            .nestedScroll(nestedScrollConnection)
     ) {
-        if (isToolbarVisible.value) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.LightGray.copy(alpha = 0.5f))
-                    .padding(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = lessonName,
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = Color(0xFF0D47A1),
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = 4.dp, bottom = bottomPadding)
+                .widthIn(max = 600.dp)
+                .align(Alignment.Center)
         ) {
+            // 1. TIÊU ĐỀ LÝ THUYẾT REVIEW (HEADER - RÕ RÀNG KHÔNG PHẢI NÚT BẤM)
+            AnimatedVisibility(
+                visible = isToolbarVisible.value,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)
+                ) {
+                    Surface(
+                        color = primaryColor.copy(alpha = 0.1f),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.2f))
+                    ) {
+                        Text(
+                            text = "📖 NỘI DUNG BÀI ĐỌC LÝ THUYẾT",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.5.sp
+                            ),
+                            color = primaryColor,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = lessonName,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp
+                        ),
+                        color = primaryColor,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            // 2. CONTENT LIST
             if (questions.isEmpty()) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "Nội dung bài lý thuyết này đang được cập nhật...",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Color.Gray
-                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.padding(24.dp)
+                    ) {
+                        Text(
+                            text = "Nội dung bài lý thuyết này đang được cập nhật...",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(20.dp)
+                        )
+                    }
                 }
             } else {
                 LazyColumn(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 8.dp)
-                        .nestedScroll(nestedScrollConnection)
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     itemsIndexed(questions) { index, question ->
-                        Column(
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 8.dp)
+                                .shadow(1.dp, shape = RoundedCornerShape(18.dp)),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.2f))
                         ) {
-                            /*Text(
-                                text = "Mục ${index + 1}",
-                                color = Color(0xFF0D47A1),
-                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
-                            )*/
-                            when (val content = question.mainContent) {
-
-                                is QuestionContent.TextRes -> Text(
-                                    text = stringResource(content.textRes),
-                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                    textAlign = TextAlign.Justify,
-                                    color = Color.Black,
-                                    modifier = Modifier
-                                        .background(Color.LightGray.copy(alpha = 0.3f))
-                                        .padding(horizontal = 4.dp, vertical = 4.dp)
-                                        .fillMaxWidth()
-                                )
-                                is QuestionContent.Text -> Text(
-                                    text = content.text,
-                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                    textAlign = TextAlign.Justify,
-                                    color = Color.Black,
-                                    modifier = Modifier
-                                        .background(Color.LightGray.copy(alpha = 0.3f))
-                                        .padding(horizontal = 4.dp, vertical = 4.dp)
-                                        .fillMaxWidth()
-                                )
-                                is QuestionContent.TextUrl -> {
-                                    var textContent by remember { mutableStateOf("Đang tải...") }
-                                    var isError by remember { mutableStateOf(false) }
-
-                                    LaunchedEffect(content.textUrl) {
-                                        try {
-                                            textContent = fetchTextFromUrl(content.textUrl)
-                                            isError = false
-                                        } catch (e: Exception) {
-                                            textContent = "Không thể tải nội dung, chưa được kết nối mạng hoặc nội dung bị lỗi."
-                                            isError = true
-                                        }
-                                    }
-
-                                    if (!isError) {
-                                        Text(
-                                            text = textContent,
-                                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                            textAlign = TextAlign.Justify,
-                                            color = Color.Black,
-                                            modifier = Modifier
-                                                .background(Color.LightGray.copy(alpha = 0.3f))
-                                                .padding(horizontal = 4.dp, vertical = 4.dp)
-                                                .fillMaxWidth()
-                                        )
-                                    } else {
-                                        Text(
-                                            text = "Lỗi khi tải nội dung lý thuyết. Vui lòng kiểm tra kết nối mạng!",
-                                            style = MaterialTheme.typography.bodyLarge.copy(color = Color.Red),
-                                            textAlign = TextAlign.Center,
-                                            modifier = Modifier
-                                                .padding(horizontal = 4.dp)
-                                                .fillMaxWidth()
-                                        )
-                                    }
-                                }
-                                is QuestionContent.AudioUrl -> {
-                                    // Không làm gì cả
-                                }
-                                is QuestionContent.ClipUrl -> {
-                                    // Không làm gì cả
-                                }
-                                is QuestionContent.ImageRes -> {
-                                    // Không làm gì cả
-                                }
-                                is QuestionContent.ImageUrl -> {
-                                    // Không làm gì cả
-                                }
-                            }
-
-                            question.extraContents.forEach { extraText ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                // Badge Mục Lý Thuyết
+                                Surface(
+                                    color = primaryColor.copy(alpha = 0.12f),
+                                    shape = RoundedCornerShape(8.dp)
                                 ) {
-                                    when (extraText) {
-                                        is QuestionContent.AudioUrl -> {
-                                            AudioPlayerFromUrl(
-                                                audioUrl = extraText.audioUrl,
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                        }
-                                        is QuestionContent.ClipUrl -> {
-                                            VideoPlayerFromUrl(
-                                                videoUrl = extraText.clipUrl,
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                        }
-                                        is QuestionContent.TextRes -> Text(
-                                            text = stringResource(extraText.textRes),
-                                            style = MaterialTheme.typography.titleLarge,
-                                            textAlign = TextAlign.Justify,
-                                            color = Color.Black,
-                                            modifier = Modifier
-                                                .background(Color.LightGray.copy(alpha = 0.3f))
-                                                .padding(horizontal = 4.dp, vertical = 4.dp)
-                                                .fillMaxWidth()
-                                        )
-                                        is QuestionContent.Text -> Text(
-                                            text = extraText.text,
-                                            style = MaterialTheme.typography.titleLarge,
-                                            textAlign = TextAlign.Justify,
-                                            color = Color.Black,
-                                            modifier = Modifier
-                                                .background(Color.LightGray.copy(alpha = 0.3f))
-                                                .padding(horizontal = 4.dp, vertical = 4.dp)
-                                                .fillMaxWidth()
-                                        )
-                                        is QuestionContent.ImageRes -> Image(
-                                            painter = painterResource(extraText.imageRes),
-                                            contentDescription = "Hình ảnh lý thuyết bổ sung",
-                                            modifier = Modifier.fillMaxWidth(),
-                                            contentScale = ContentScale.FillWidth
-                                        )
-                                        is QuestionContent.ImageUrl -> {
-                                            if (extraText.imageUrl.contains("long") || extraText.imageUrl.contains("big")) {
-                                                ImageFromUrl(
-                                                    imageUrl = extraText.imageUrl,
-                                                    contentDescription = "Hình ảnh lý thuyết bổ sung"
-                                                )
-                                            } else {
-                                                ZoomableImageFromUrl(
-                                                    imageUrl = extraText.imageUrl,
-                                                    contentDescription = "Hình ảnh lý thuyết bổ sung"
-                                                )
-                                            }
-                                        }
-                                        is QuestionContent.TextUrl -> {
-                                            var textContent by remember { mutableStateOf("Đang tải...") }
-                                            var isError by remember { mutableStateOf(false) }
-
-                                            LaunchedEffect(extraText.textUrl) {
-                                                try {
-                                                    textContent = fetchTextFromUrl(extraText.textUrl)
-                                                    isError = false
-                                                } catch (e: Exception) {
-                                                    textContent = "Không thể tải nội dung."
-                                                    isError = true
-                                                }
-                                            }
-
-                                            if (!isError) {
-                                                Text(
-                                                    text = textContent,
-                                                    style = MaterialTheme.typography.titleLarge,
-                                                    textAlign = TextAlign.Justify,
-                                                    color = Color.Black,
-                                                    modifier = Modifier
-                                                        .background(Color.LightGray.copy(alpha = 0.3f))
-                                                        .padding(horizontal = 4.dp, vertical = 4.dp)
-                                                        .fillMaxWidth()
-                                                )
-                                            }
-                                        }
-                                    }
+                                    Text(
+                                        text = "Mục ${index + 1}",
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = primaryColor,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
                                 }
-                            }
 
-                            if (question.detailedCorrectAnswers.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "Ghi chú & Tóm tắt lý thuyết:",
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = Color(0xFF2E7D32)
-                                )
-                                question.detailedCorrectAnswers.forEach { detail ->
-                                    when (detail) {
-                                        is AnswerOption.Text -> Text(
-                                            text = "• ${detail.text}",
-                                            textAlign = TextAlign.Justify,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            modifier = Modifier.padding(start = 8.dp, top = 2.dp)
-                                        )
-                                        is AnswerOption.TextRes -> Text(
-                                            text = "• ${stringResource(detail.textRes)}",
-                                            textAlign = TextAlign.Justify,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            modifier = Modifier.padding(start = 8.dp, top = 2.dp)
-                                        )
-                                        is AnswerOption.ImageUrl -> ImageFromUrl(
-                                            imageUrl = detail.imageUrl,
-                                            contentDescription = "Minh họa lý thuyết",
-                                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                                        )
-                                        is AnswerOption.ImageRes -> Image(
-                                            painter = painterResource(detail.imageRes),
-                                            contentDescription = "Minh họa lý thuyết",
-                                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                            contentScale = ContentScale.FillWidth
-                                        )
-                                        is AnswerOption.TextUrl -> {
-                                            var textContent by remember { mutableStateOf("Đang tải...") }
-                                            LaunchedEffect(detail.textUrl) {
-                                                try {
-                                                    textContent = fetchTextFromUrl(detail.textUrl)
-                                                } catch (e: Exception) {
-                                                    textContent = "Lỗi tải ghi chú."
-                                                }
-                                            }
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                // Main Content
+                                RenderQuestionContent(content = question.mainContent, primaryColor = primaryColor)
+
+                                // Extra Contents
+                                question.extraContents.forEach { extra ->
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    RenderQuestionContent(content = extra, primaryColor = primaryColor)
+                                }
+
+                                // Detailed Correct Answers / Ghi Chú Lý Thuyết
+                                if (question.detailedCorrectAnswers.isNotEmpty()) {
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Surface(
+                                        color = Color(0xFFE8F5E9),
+                                        shape = RoundedCornerShape(12.dp),
+                                        border = BorderStroke(1.dp, Color(0xFFA5D6A7)),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(modifier = Modifier.padding(12.dp)) {
                                             Text(
-                                                text = "• $textContent",
-                                                textAlign = TextAlign.Justify,
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                modifier = Modifier.padding(start = 8.dp, top = 2.dp)
+                                                text = "💡 Ghi chú & Tóm tắt lý thuyết:",
+                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                                color = Color(0xFF2E7D32)
                                             )
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            question.detailedCorrectAnswers.forEach { detail ->
+                                                RenderAnswerOption(answer = detail)
+                                            }
                                         }
                                     }
                                 }
                             }
-
-                            HorizontalDivider(
-                                color = Color.Gray.copy(alpha = 0.5f),
-                                thickness = 1.dp,
-                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
                         }
                     }
                 }
             }
 
-            if (isToolbarVisible.value) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 4.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color.White)
-                            .align(Alignment.BottomCenter)
-                    ) {
-                        val hasExercise = allQuizQuestions.containsKey(lessonName) && allQuizQuestions[lessonName]?.isNotEmpty() == true
-                        if (hasExercise && onStartQuiz != null) {
-                            Button(
-                                onClick = { onStartQuiz() },
-                                modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .wrapContentSize(),
-                                contentPadding = PaddingValues(0.dp),
-                                shape = RoundedCornerShape(4.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.LightGray.copy(0.3f),
-                                    contentColor = Color.Black
-                                ),
-                            ) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Icon(imageVector = Icons.Default.PlayArrow, contentDescription = "Bài tập", modifier = Modifier.size(20.dp))
-                                    Text(text = "Bài tập", fontSize = 10.sp, fontWeight = FontWeight.Light, color = Color.Black)
-                                }
-                            }
-                        }
-
-                        Button(
-                            onClick = { onHomePage() },
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .wrapContentSize(),
-                            contentPadding = PaddingValues(0.dp),
-                            shape = RoundedCornerShape(4.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.LightGray.copy(0.3f),
-                                contentColor = Color.Black
-                            ),
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(imageVector = Icons.Outlined.Home, contentDescription = "Trang đầu", modifier = Modifier.size(20.dp))
-                                Text(text = "Trang đầu", fontSize = 10.sp, fontWeight = FontWeight.Light, color = Color.Black)
-                            }
-                        }
-                        Button(
-                            onClick = onBack,
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .wrapContentSize(),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.LightGray.copy(0.3f),
-                                contentColor = Color.Black
-                            ),
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Quay lại"
-                            )
-                        }
-                    }
-                }
+            // 3. BOTTOM BAR
+            AnimatedVisibility(
+                visible = isToolbarVisible.value,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                val hasExercise = allQuizQuestions.containsKey(lessonName) && allQuizQuestions[lessonName]?.isNotEmpty() == true
+                ReviewBottomBar(
+                    onStartQuiz = if (hasExercise && onStartQuiz != null) onStartQuiz else null,
+                    startQuizLabel = "Bài tập",
+                    startQuizIcon = Icons.Default.PlayArrow,
+                    onHomePage = onHomePage,
+                    onBack = onBack,
+                    primaryColor = primaryColor
+                )
             }
         }
     }

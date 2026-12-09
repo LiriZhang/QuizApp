@@ -13,11 +13,16 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -85,14 +90,15 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
 
     var aspectRatio by remember(videoUrl) { mutableFloatStateOf(16f / 9f) }
     var isLoading by remember(videoUrl) { mutableStateOf(true) }
+    var isFullscreen by remember(videoUrl) { mutableStateOf(false) }
 
     val activity = context as? Activity
     val window = activity?.window
 
-    LaunchedEffect(configuration.orientation) {
+    LaunchedEffect(configuration.orientation, isFullscreen) {
         window?.let { w ->
             val windowInsetsController = WindowCompat.getInsetsController(w, w.decorView)
-            if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE || isFullscreen) {
                 windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
                 windowInsetsController.systemBarsBehavior =
                     WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -136,36 +142,76 @@ actual fun PlatformVideoPlayer(videoUrl: String, modifier: Modifier) {
         }
     }
 
-    Box(
-        modifier = if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            Modifier
-                .fillMaxWidth()
-                .height(configuration.screenHeightDp.dp)
-                .background(Color.Black)
-        } else {
-            modifier.aspectRatio(aspectRatio)
-        },
-        contentAlignment = Alignment.Center
-    ) {
-        AndroidView(
-            factory = { ctx ->
-                PlayerView(ctx).apply {
-                    player = exoPlayer
-                    useController = true
-                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                }
+    @Composable
+    fun VideoPlayerContent(isModal: Boolean) {
+        Box(
+            modifier = if (isModal) {
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+            } else if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                Modifier
+                    .fillMaxWidth()
+                    .height(configuration.screenHeightDp.dp)
+                    .background(Color.Black)
+            } else {
+                modifier.aspectRatio(aspectRatio)
             },
-            update = { playerView ->
-                if (playerView.player != exoPlayer) {
-                    playerView.player = exoPlayer
-                }
-            },
-            modifier = Modifier.fillMaxSize()
-        )
+            contentAlignment = Alignment.Center
+        ) {
+            AndroidView(
+                factory = { ctx ->
+                    PlayerView(ctx).apply {
+                        player = exoPlayer
+                        useController = true
+                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        setFullscreenButtonClickListener {
+                            isFullscreen = !isFullscreen
+                        }
+                    }
+                },
+                update = { playerView ->
+                    if (playerView.player != exoPlayer) {
+                        playerView.player = exoPlayer
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
+            )
 
-        if (isLoading) {
-            CircularProgressIndicator(color = Color.White)
+            if (isLoading) {
+                CircularProgressIndicator(color = Color.White)
+            }
+
+            IconButton(
+                onClick = { isFullscreen = !isFullscreen },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
+                    .background(Color.Black.copy(alpha = 0.6f), CircleShape)
+                    .size(36.dp)
+            ) {
+                Icon(
+                    imageVector = if (isModal) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
+                    contentDescription = if (isModal) "Thoát toàn màn hình" else "Toàn màn hình",
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
+    }
+
+    if (isFullscreen) {
+        Dialog(
+            onDismissRequest = { isFullscreen = false },
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            VideoPlayerContent(isModal = true)
+        }
+    } else {
+        VideoPlayerContent(isModal = false)
     }
 }
 //HÀM HIỂN THỊ ÂM THÀNH TỪ URL
