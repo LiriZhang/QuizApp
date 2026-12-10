@@ -123,14 +123,6 @@ actual fun QuizApp(
                     viewModel.startChapter(chapter)
                     navController.navigate("quiz_selection/$chapter")
                 },
-                onList = {
-                    playVoice(isCorrect = true)
-                    navController.navigate("resultList")
-                },
-                onStudentSubmissions = {
-                    playVoice(isCorrect = true)
-                    navController.navigate("student_submissions")
-                },
                 onBackApp = {
                     playVoice(isCorrect = false)
                     viewModel.resetTest()

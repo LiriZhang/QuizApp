@@ -83,13 +83,6 @@ actual fun QuizApp(
                     viewModel.startChapter(chapter)
                     currentScreen = WebScreen.LessonSelection(chapter)
                 },
-                onList = {
-                    // Không dùng trên web
-                },
-                onStudentSubmissions = {
-                    playVoice(isCorrect = true)
-                    currentScreen = WebScreen.StudentSubmissions
-                },
                 onBackApp = {
                     playVoice(isCorrect = false)
                     viewModel.resetChapter()

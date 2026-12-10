@@ -143,14 +143,6 @@ actual fun QuizApp(
                         viewModel.startChapter(chapter)
                         currentScreen = IosScreen.LessonSelection(chapter)
                     },
-                    onList = {
-                        playVoice(isCorrect = true)
-                        currentScreen = IosScreen.ResultList
-                    },
-                    onStudentSubmissions = {
-                        playVoice(isCorrect = true)
-                        currentScreen = IosScreen.StudentSubmissions
-                    },
                     onBackApp = {
                         playVoice(isCorrect = false)
                         viewModel.resetTest()

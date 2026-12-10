@@ -2034,27 +2034,26 @@ fun ResultScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.Bottom
                     ) {
-                        // Nút Thi lại
+                        // Nút Trang chủ
                         TextButton(
-                            onClick = { if (testShowButtons) onBackTest() else onBackTest2() },
+                            onClick = { onHomePage() },
                             shape = RectangleShape,
                             contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Edit,
-                                    contentDescription = "Thi lại",
+                                    imageVector = Icons.Filled.Home,
+                                    contentDescription = "Trang chủ",
                                     tint = Color(0xFF00668C),
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
-                                    text = "Thi lại",
+                                    text = "Trang chủ",
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp),
                                     color = Color(0xFF00668C)
                                 )
                             }
                         }
-
                         // Nút Lưu & Nộp
                         TextButton(
                             onClick = {
@@ -2169,6 +2168,28 @@ fun ResultScreen(
                             }
                         }
 
+                        // Nút Thi lại
+                        TextButton(
+                            onClick = { if (testShowButtons) onBackTest() else onBackTest2() },
+                            shape = RectangleShape,
+                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Edit,
+                                    contentDescription = "Thi lại",
+                                    tint = Color(0xFF00668C),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = "Thi lại",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp),
+                                    color = Color(0xFF00668C)
+                                )
+                            }
+                        }
+
+
                         // Nút Xem review
                         TextButton(
                             onClick = { if (testShowButtons) onQuizReviewSelected() else onQuizReviewSelected2() },
@@ -2190,26 +2211,6 @@ fun ResultScreen(
                             }
                         }
 
-                        // Nút Trang chủ
-                        TextButton(
-                            onClick = { onHomePage() },
-                            shape = RectangleShape,
-                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(
-                                    imageVector = Icons.Filled.Home,
-                                    contentDescription = "Trang chủ",
-                                    tint = Color(0xFF00668C),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = "Trang chủ",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp),
-                                    color = Color(0xFF00668C)
-                                )
-                            }
-                        }
 
                         // Nút Quay lại
                         TextButton(
@@ -3540,7 +3541,7 @@ fun ResultDetailScreen(
         }
         // Hiển thị nút khi cuộn lên (isToolbarVisible == true)
         if (isToolbarVisible.value) {
-                Surface(
+            Surface(
                     color = MaterialTheme.colorScheme.surface,
                     tonalElevation = 6.dp,
                     shadowElevation = 6.dp,
@@ -3556,22 +3557,6 @@ fun ResultDetailScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = { result?.quizName?.let { onBackTest(it) } }) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Edit,
-                                    contentDescription = "Thi lại",
-                                    tint = Color(0xFF00668C),
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "Thi lại",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = Color(0xFF00668C)
-                                )
-                            }
-                        }
 
                         TextButton(onClick = { onHomePage() }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -3589,6 +3574,24 @@ fun ResultDetailScreen(
                                 )
                             }
                         }
+
+                        TextButton(onClick = { result?.quizName?.let { onBackTest(it) } }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Edit,
+                                    contentDescription = "Thi lại",
+                                    tint = Color(0xFF00668C),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Thi lại",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = Color(0xFF00668C)
+                                )
+                            }
+                        }
+
 
                         TextButton(onClick = { onBack() }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {

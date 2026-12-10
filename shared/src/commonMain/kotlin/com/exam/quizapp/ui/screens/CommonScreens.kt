@@ -84,7 +84,7 @@ fun TheoryAndExerciseScreen(
     var isChecking by remember { mutableStateOf(false) }
     var isTeacherRole by remember { mutableStateOf(false) }
     var expiredDialogMessage by remember { mutableStateOf<String?>(null) }
-    val phone = remember { getLoggedInPhone() }
+    val phone = remember { getLoggedInPhone() } // Số điện thoại là tài khoản đăng nhập
 
     // Kiểm tra quyền Giáo Viên khi mở màn hình (Ưu tiên danh sách SĐT Giáo viên trong mã code, sau đó kiểm tra Google Sheet)
     LaunchedEffect(Unit) {
@@ -119,14 +119,14 @@ fun TheoryAndExerciseScreen(
                     .fillMaxWidth()
                     .padding(top = 4.dp, bottom = 4.dp)
             ) {
-                // Badge Cập Nhật Ngày (Dạng Chip nhẹ nhàng)
+                // Badge Cập Nhật  (Dạng Chip nhẹ nhàng)
                 Surface(
                     color = brandBlue.copy(alpha = 0.1f),
                     shape = RoundedCornerShape(50),
                     border = BorderStroke(1.dp, brandBlue.copy(alpha = 0.2f))
                 ) {
                     Text(
-                        text = "✨ CẬP NHẬT NGÀY 25/06/25",
+                        text = "✨ CẬP NHẬT NGÀY 15/12/26",
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.5.sp
@@ -306,7 +306,7 @@ fun TheoryAndExerciseScreen(
             // 5. CARD BÀI ĐÃ NỘP
             PrimaryBlueMenuOptionCard(
                 title = "Bài Đã Nộp",
-                subtitle = if (phone.isNotBlank()) "Lịch sử nộp bài • SĐT: $phone" else "Xem lịch sử bài làm đã nộp",
+                subtitle = if (phone.isNotBlank()) "Lịch sử nộp bài (SĐT: $phone)" else "Xem lịch sử bài làm đã nộp",
                 icon = Icons.Default.List,
                 onClick = { onMySubmissionsSelected() }
             )
@@ -315,7 +315,7 @@ fun TheoryAndExerciseScreen(
             if (isTeacherRole) {
                 PrimaryBlueMenuOptionCard(
                     title = "Bài Làm Học Sinh",
-                    subtitle = if (phone.isNotBlank()) "Quản lý bài làm học sinh • SĐT GV: $phone" else "Dành cho Giáo viên quản lý",
+                    subtitle = if (phone.isNotBlank()) "Quản lý bài làm học sinh (SĐT GV: $phone)" else "Dành cho Giáo viên quản lý",
                     icon = Icons.Outlined.Edit,
                     badgeText = "Giáo Viên",
                     onClick = { onStudentSubmissionsSelected() }
@@ -339,7 +339,7 @@ fun TheoryAndExerciseScreen(
         )
     }
 }
-// Card được thiết kế cho màn hình lý thuyết và bài tập
+// Card được thiết kế cho màn hình lý thuyết và bài tập, còn tiêu đề thì nằm luôn trong code màn hình
 @Composable
 private fun PrimaryBlueMenuOptionCard(
     title: String,
@@ -388,7 +388,7 @@ private fun PrimaryBlueMenuOptionCard(
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = Color.White
                     )
-                    if (badgeText != null) {
+                    if (badgeText != null) { //Hiện tại chỉ có "Giáo Viên"
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
                             color = Color.White.copy(alpha = 0.25f),
@@ -421,12 +421,12 @@ private fun PrimaryBlueMenuOptionCard(
     }
 }
 
-// Layout dùng chung hiện đại cho màn hình chọn chương (Hỗ trợ Tông Đậm & Tông Nhạt)
+// Layout dùng chung hiện đại cho màn hình chọn chương (Hỗ trợ Tông Đậm & Tông Nhạt cho cả tiêu đề và nút)
 @Composable
 private fun ModernChapterListLayout(
+    updateTag: String,
     title: String,
     subtitle: String,
-    updateTag: String,
     headerIcon: ImageVector,
     isDarkTone: Boolean,
     primaryColor: Color,
@@ -652,8 +652,8 @@ private fun ModernChapterListLayout(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 6.dp),
-                    horizontalArrangement = Arrangement.Center,
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onBackApp) {
@@ -685,11 +685,9 @@ private fun ModernChapterListLayout(
 @Composable
 fun ChapterSelectionScreen(
     onChapterSelected: (String) -> Unit,
-    onList: () -> Unit,
-    onStudentSubmissions: () -> Unit,
     onBackApp: () -> Unit,
 ) {
-    val chapters = listOf(
+    val chapters = listOf( // Nhập dữ liệu đầu vào được khai báo ở đây
         "VẬT LÍ NHIỆT",
         "ÔN TẬP CHƯƠNG I",
         "KHÍ LÍ TƯỞNG",
@@ -703,9 +701,9 @@ fun ChapterSelectionScreen(
     )
 
     ModernChapterListLayout(
+        updateTag = "✨ CẬP NHẬT NGÀY 25/01/2025",
         title = "DANH SÁCH BÀI TẬP",
         subtitle = "Chọn chương để rèn luyện câu hỏi trắc nghiệm",
-        updateTag = "✨ CẬP NHẬT 25/01/2025",
         headerIcon = Icons.Default.PlayArrow,
         isDarkTone = true,
         primaryColor = Color(0xFF00668C),
@@ -720,7 +718,7 @@ fun ChapterSelectionScreen(
     )
 }
 
-// Bottom Bar dùng chung cho các màn hình chọn bài
+// Bottom Bar dùng chung cho các màn hình chọn bài ở cả lý thuyết và bài tập
 @Composable
 private fun LessonBottomBar(
     onBack: () -> Unit,
@@ -1069,7 +1067,6 @@ fun LessonSelectionScreen(
                     }
                 }
             }
-
             // 3. BOTTOM BAR (Trang chủ & Quay lại)
             LessonBottomBar(onBack = onBack, primaryColor = brandBlue)
         }
@@ -1623,6 +1620,25 @@ fun QuestionScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // 1. Bên trái: Trang chủ
+                    TextButton(onClick = { onHomePage() }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Filled.Home,
+                                contentDescription = "Trang chủ",
+                                tint = brandBlue,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Trang chủ",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = brandBlue
+                            )
+                        }
+                    }
+
+                    // 2. Ở giữa: Câu trước
                     if (currentQuestionIndex != 0) {
                         TextButton(onClick = { onBackQuestion() }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1644,41 +1660,21 @@ fun QuestionScreen(
                         Spacer(modifier = Modifier.width(1.dp))
                     }
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { onHomePage() }) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Filled.Home,
-                                    contentDescription = "Trang chủ",
-                                    tint = brandBlue,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "Trang chủ",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = brandBlue
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.width(4.dp))
-
-                        TextButton(onClick = { onBackQuiz() }) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Quay lại",
-                                    tint = brandBlue,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "Quay lại",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = brandBlue
-                                )
-                            }
+                    // 3. Bên phải: Quay lại
+                    TextButton(onClick = { onBackQuiz() }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Quay lại",
+                                tint = brandBlue,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Quay lại",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = brandBlue
+                            )
                         }
                     }
                 }
@@ -1873,6 +1869,25 @@ private fun ReviewBottomBar(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // 1. BÊN TRÁI: Trang chủ
+            TextButton(onClick = onHomePage) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Filled.Home,
+                        contentDescription = "Trang chủ",
+                        tint = primaryColor,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Trang chủ",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = primaryColor
+                    )
+                }
+            }
+
+            // 2. Ở GIỮA: Làm bài / Bài tập
             if (onStartQuiz != null) {
                 Button(
                     onClick = onStartQuiz,
@@ -1900,41 +1915,21 @@ private fun ReviewBottomBar(
                 Spacer(modifier = Modifier.width(1.dp))
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onHomePage) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Filled.Home,
-                            contentDescription = "Trang chủ",
-                            tint = primaryColor,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "Trang chủ",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = primaryColor
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(4.dp))
-
-                TextButton(onClick = onBack) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Quay lại",
-                            tint = primaryColor,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "Quay lại",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = primaryColor
-                        )
-                    }
+            // 3. BÊN PHẢI: Quay lại
+            TextButton(onClick = onBack) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Quay lại",
+                        tint = primaryColor,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Quay lại",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = primaryColor
+                    )
                 }
             }
         }
@@ -2150,7 +2145,7 @@ fun TheoryChapterSelectionScreen(
     ModernChapterListLayout(
         title = "LÝ THUYẾT TRỌNG TÂM",
         subtitle = "Chọn chương để xem hệ thống lý thuyết & kiến thức",
-        updateTag = "📖 CẬP NHẬT 2025",
+        updateTag = "📖 CẬP NHẬT NGÀY 15/12/2026",
         headerIcon = Icons.Default.Book,
         isDarkTone = false,
         primaryColor = Color(0xFF0288D1),
