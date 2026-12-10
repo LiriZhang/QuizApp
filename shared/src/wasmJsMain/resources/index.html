@@ -21,10 +21,84 @@
             margin: 0;
             padding: 0;
             overflow: hidden;
+            background-color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        #loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            color: #00668C;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #e0f2fe;
+            border-top: 5px solid #00668C;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .error-card {
+            display: none;
+            background: #ffffff;
+            border: 1px solid #fed7aa;
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 380px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            color: #1e293b;
+            margin-top: 16px;
         }
     </style>
 </head>
 <body>
+<div id="loading-container">
+    <div class="spinner"></div>
+    <div style="font-size: 18px; font-weight: bold; margin-bottom: 6px;">Đang tải ứng dụng Lí 12...</div>
+    <div style="font-size: 14px; color: #64748b;">Vui lòng chờ trong giây lát</div>
+
+    <div id="error-card" class="error-card">
+        <div style="font-size: 18px; font-weight: bold; color: #e11d48; margin-bottom: 10px;">⚠️ Lỗi tương thích WebAssembly</div>
+        <div id="error-text" style="font-size: 13px; line-height: 1.5; color: #334155; text-align: left;"></div>
+    </div>
+</div>
+
+<script>
+    // Polyfill & Fallback sửa lỗi nạp Wasm trên Safari / iOS 18
+    if (typeof WebAssembly === "object" && typeof WebAssembly.instantiateStreaming === "function") {
+        var originalInstantiateStreaming = WebAssembly.instantiateStreaming;
+        WebAssembly.instantiateStreaming = function(source, importObject) {
+            return originalInstantiateStreaming(source, importObject).catch(function(err) {
+                console.warn("Safari instantiateStreaming failed, falling back to arrayBuffer...", err);
+                return Promise.resolve(source).then(function(res) {
+                    return res.arrayBuffer();
+                }).then(function(bytes) {
+                    return WebAssembly.instantiate(bytes, importObject);
+                });
+            });
+        };
+    }
+
+    // Bắt lỗi khi khởi chạy Wasm trên Safari / iOS
+    window.addEventListener('error', function(event) {
+        var errorCard = document.getElementById('error-card');
+        var errorText = document.getElementById('error-text');
+        if (errorCard && errorText) {
+            errorCard.style.display = 'block';
+            errorText.innerHTML = "Trình duyệt Safari trên iPhone cần được cập nhật lên iOS 17.4+ hoặc bật tính năng <b>WebAssembly GC</b> trong Cài đặt Safari.<br><br><b>Chi tiết:</b> " + (event.message || "Không thể nạp ứng dụng Kotlin Wasm");
+        }
+    });
+</script>
 <script src="quizapp.js"></script>
 </body>
 </html>
