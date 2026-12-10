@@ -189,7 +189,10 @@ actual fun QuizApp(
                     currentScreen = WebScreen.Question(screen.quizName)
                 },
                 onSaveResult = {
-                    // Trên web không dùng lưu cục bộ, không chuyển màn hình khi bấm OK
+                    // Trên web không dùng lưu cục bộ, chuyển màn hình chọn bài trong chương
+                    playVoice(isCorrect = false)
+                    viewModel.resetLesson()
+                    currentScreen = WebScreen.LessonSelection(viewModel.selectedChapter ?: "")
                 },
                 onHomePage = {
                     playVoice(isCorrect = false)
