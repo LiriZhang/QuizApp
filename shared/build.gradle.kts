@@ -50,6 +50,14 @@ kotlin {
         }
         binaries.executable()
     }
+    js(IR) {
+        browser {
+            commonWebpackConfig {
+                outputFileName = "quizapp.js"
+            }
+        }
+        binaries.executable()
+    }
     sourceSets {
         val iosArm64Main by getting {
             kotlin.srcDir("build/generated/ksp/iosArm64/iosArm64Main/kotlin")
@@ -103,6 +111,12 @@ kotlin {
             implementation("androidx.sqlite:sqlite-bundled:2.7.1")
         }
         val wasmJsMain by getting {
+            dependencies {
+                implementation(libs.ktor.client.js)
+            }
+        }
+        val jsMain by getting {
+            kotlin.srcDir("src/wasmJsMain/kotlin")
             dependencies {
                 implementation(libs.ktor.client.js)
             }
