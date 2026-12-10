@@ -117,6 +117,7 @@ kotlin {
         }
         val jsMain by getting {
             kotlin.srcDir("src/wasmJsMain/kotlin")
+            resources.srcDir("src/wasmJsMain/resources")
             dependencies {
                 implementation(libs.ktor.client.js)
             }
