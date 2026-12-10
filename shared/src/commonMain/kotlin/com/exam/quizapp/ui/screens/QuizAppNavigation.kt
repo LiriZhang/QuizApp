@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -2034,18 +2035,21 @@ fun ResultScreen(
                         verticalAlignment = Alignment.Bottom
                     ) {
                         // Nút Thi lại
-                        TextButton(onClick = { if (testShowButtons) onBackTest() else onBackTest2() }) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(
+                            onClick = { if (testShowButtons) onBackTest() else onBackTest2() },
+                            shape = RectangleShape,
+                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(
                                     imageVector = Icons.Outlined.Edit,
                                     contentDescription = "Thi lại",
                                     tint = Color(0xFF00668C),
-                                    modifier = Modifier.size(10.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Thi lại",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp),
                                     color = Color(0xFF00668C)
                                 )
                             }
@@ -2138,12 +2142,14 @@ fun ResultScreen(
                                         isSubmitting = false
                                     }
                                 }
-                            }
+                            },
+                            shape = RectangleShape,
+                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 if (isSubmitting) {
                                     CircularProgressIndicator(
-                                        modifier = Modifier.size(10.dp),
+                                        modifier = Modifier.size(20.dp),
                                         strokeWidth = 2.dp,
                                         color = Color(0xFF00668C)
                                     )
@@ -2152,66 +2158,75 @@ fun ResultScreen(
                                         imageVector = Icons.Outlined.Save,
                                         contentDescription = "Lưu & Nộp",
                                         tint = Color(0xFF00668C),
-                                        modifier = Modifier.size(10.dp)
+                                        modifier = Modifier.size(20.dp)
                                     )
                                 }
-                                Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Lưu & Nộp",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp),
                                     color = Color(0xFF00668C)
                                 )
                             }
                         }
+
                         // Nút Xem review
-                        TextButton(onClick = { if (testShowButtons) onQuizReviewSelected() else onQuizReviewSelected2() }) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(
+                            onClick = { if (testShowButtons) onQuizReviewSelected() else onQuizReviewSelected2() },
+                            shape = RectangleShape,
+                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(
                                     imageVector = Icons.Outlined.Visibility,
                                     contentDescription = "Xem review",
                                     tint = Color(0xFF00668C),
-                                    modifier = Modifier.size(10.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Review",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp),
                                     color = Color(0xFF00668C)
                                 )
                             }
                         }
 
                         // Nút Trang chủ
-                        TextButton(onClick = { onHomePage() }) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(
+                            onClick = { onHomePage() },
+                            shape = RectangleShape,
+                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(
                                     imageVector = Icons.Filled.Home,
                                     contentDescription = "Trang chủ",
                                     tint = Color(0xFF00668C),
-                                    modifier = Modifier.size(10.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Trang chủ",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp),
                                     color = Color(0xFF00668C)
                                 )
                             }
                         }
 
                         // Nút Quay lại
-                        TextButton(onClick = { onBackQuiz() }) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(
+                            onClick = { onBackQuiz() },
+                            shape = RectangleShape,
+                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = "Quay lại",
                                     tint = Color(0xFF00668C),
-                                    modifier = Modifier.size(10.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Quay lại",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp),
                                     color = Color(0xFF00668C)
                                 )
                             }
