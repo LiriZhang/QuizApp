@@ -671,7 +671,7 @@ fun SubmissionResultView(
 private val TEACHER_STUDENT_PERMISSIONS: Map<String, Set<String>> = mapOf(
     //"0972712415" to setOf("0972712415", "0987057417"),
     //"0976037854" to setOf("0364634010", "0384801966"),
-    "0666666666" to setOf("0555555555", "0444444444")
+    "0666666666" to setOf("0555555555", "06666666666")
 )
 
 @Composable
