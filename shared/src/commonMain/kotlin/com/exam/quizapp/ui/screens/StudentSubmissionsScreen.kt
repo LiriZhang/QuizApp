@@ -964,13 +964,13 @@ fun StudentSubmissionsScreen(
                         text = buildAnnotatedString {
                             when {
                                 selectedFile != null -> {
-                                    if (parsedSubmissionForHeader != null) {
-                                        withStyle(style = SpanStyle(color = Color.Red)) {
-                                            append("(đúng: ${parsedSubmissionForHeader.score}/${parsedSubmissionForHeader.totalQuestions}) ")
-                                        }
-                                    }
                                     withStyle(style = SpanStyle(color = Color.Black)) {
                                         append(selectedFile?.fileName ?: "Chi tiết bài làm")
+                                    }
+                                    if (parsedSubmissionForHeader != null) {
+                                        withStyle(style = SpanStyle(color = Color.Red)) {
+                                            append(" (đúng: ${parsedSubmissionForHeader.score}/${parsedSubmissionForHeader.totalQuestions})")
+                                        }
                                     }
                                 }
 
