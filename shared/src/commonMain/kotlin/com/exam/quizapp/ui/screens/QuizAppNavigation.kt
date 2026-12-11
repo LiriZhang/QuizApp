@@ -2318,8 +2318,7 @@ fun ResultListScreen(
             .nestedScroll(nestedScrollConnection)
     )
     {
-        Column {
-            LazyColumn {
+        LazyColumn {
                 items(results) { result ->
                     Card(
                         modifier = Modifier
@@ -2375,11 +2374,13 @@ fun ResultListScreen(
                     }
                 }
             }
-        }
         AnimatedVisibility(
             visible = isToolbarVisible.value,
             enter = fadeIn(),
-            exit = fadeOut()
+            exit = fadeOut(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
         ) {
             Surface(
                 color = MaterialTheme.colorScheme.surface,
