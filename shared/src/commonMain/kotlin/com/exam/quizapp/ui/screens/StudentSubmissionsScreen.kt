@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -364,71 +365,15 @@ fun parseStudentSubmissionContent(fileContent: String): ParsedSubmission? {
 
 @Composable
 fun SubmissionResultView(
-    submission: ParsedSubmission
+    submission: ParsedSubmission,
+    listState: LazyListState = rememberLazyListState()
 ) {
-    val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
-    val isToolbarVisible = remember { mutableStateOf(true) }
-    val nestedScrollConnection = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (available.y < 0) {
-                    isToolbarVisible.value = false // Cuộn xuống
-                } else if (available.y > 0) {
-                    isToolbarVisible.value = true // Cuộn lên
-                }
-                return Offset.Zero
-            }
-        }
-    }
 
-    Column(
+    LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize()
-            .nestedScroll(nestedScrollConnection)
     ) {
-        if (isToolbarVisible.value) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.LightGray.copy(alpha = 0.5f))
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = buildAnnotatedString {
-                        withStyle(style = SpanStyle(color = Color.Black)) {
-                            append(submission.quizName)
-                        }
-                        withStyle(style = SpanStyle(color = Color.Red)) {
-                            append(" (đúng: ${submission.score} / ${submission.totalQuestions})")
-                        }
-                    },
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    modifier = Modifier.weight(1f)
-                )
-
-                IconButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            listState.animateScrollToItem(0)
-                        }
-                    },
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowUp,
-                        contentDescription = "Lên đầu trang",
-                        tint = Color.Black
-                    )
-                }
-            }
-        }
-
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize()
-        ) {
             if (submission.history.isNotEmpty()) {
                 item {
                     QuestionGridButtons(
@@ -720,7 +665,6 @@ fun SubmissionResultView(
             }
         }
     }
-}
 
 // Phân quyền hiển thị bài làm học sinh theo SĐT Giáo viên đăng nhập
 // bằng mã code (không được ưu tiên) và mang tính dự phòng, nếu kết nối mạng tốt thì mã code vô hiệu
@@ -800,6 +744,11 @@ fun StudentSubmissionsScreen(
     var contentRetry by remember {
         mutableIntStateOf(0)
     }
+
+    val studentsListState = rememberLazyListState()
+    val filesListState = rememberLazyListState()
+    val submissionContentListState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(studentsRetry) {
         isStudentsLoading = true
@@ -1005,16 +954,34 @@ fun StudentSubmissionsScreen(
                         color = Color(0xFF1565C0)
                     )
 
+                    val parsedSubmissionForHeader = remember(fileContent, selectedFile) {
+                        if (selectedFile != null && fileContent.isNotBlank()) {
+                            parseStudentSubmissionContent(fileContent)
+                        } else null
+                    }
+
                     Text(
-                        text = when {
-                            selectedFile != null ->
-                                selectedFile?.fileName ?: "Chi tiết bài làm"
+                        text = buildAnnotatedString {
+                            when {
+                                selectedFile != null -> {
+                                    if (parsedSubmissionForHeader != null) {
+                                        withStyle(style = SpanStyle(color = Color.Red)) {
+                                            append("(đúng: ${parsedSubmissionForHeader.score}/${parsedSubmissionForHeader.totalQuestions}) ")
+                                        }
+                                    }
+                                    withStyle(style = SpanStyle(color = Color.Black)) {
+                                        append(selectedFile?.fileName ?: "Chi tiết bài làm")
+                                    }
+                                }
 
-                            selectedStudent != null ->
-                                "Học sinh: ${selectedStudent?.phone}"
+                                selectedStudent != null -> {
+                                    append("Học sinh: ${selectedStudent?.phone}")
+                                }
 
-                            else ->
-                                "Bài làm học sinh"
+                                else -> {
+                                    append("Bài làm học sinh")
+                                }
+                            }
                         },
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleMedium,
@@ -1022,7 +989,26 @@ fun StudentSubmissionsScreen(
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.width(40.dp))
+                    Icon(
+                        imageVector = Icons.Default.KeyboardArrowUp,
+                        contentDescription = "Lên đầu trang",
+                        tint = Color(0xFF1565C0),
+                        modifier = Modifier
+                            .clickable {
+                                coroutineScope.launch {
+                                    when {
+                                        selectedFile != null -> submissionContentListState.animateScrollToItem(0)
+                                        selectedStudent != null -> filesListState.animateScrollToItem(0)
+                                        else -> studentsListState.animateScrollToItem(0)
+                                    }
+                                }
+                            }
+                            .padding(
+                                horizontal = 12.dp,
+                                vertical = 4.dp
+                            )
+                            .size(24.dp)
+                    )
                 }
             }
 
@@ -1081,7 +1067,7 @@ fun StudentSubmissionsScreen(
                         }
 
                         if (parsedSubmission != null) {
-                            SubmissionResultView(submission = parsedSubmission)
+                            SubmissionResultView(submission = parsedSubmission, listState = submissionContentListState)
                         } else {
                             Card(
                                 modifier = Modifier.fillMaxSize(),
@@ -1119,6 +1105,7 @@ fun StudentSubmissionsScreen(
                         } else {
 
                             LazyColumn(
+                                state = filesListState,
                                 modifier = Modifier.fillMaxSize(),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -1183,6 +1170,7 @@ fun StudentSubmissionsScreen(
                         } else {
 
                             LazyColumn(
+                                state = studentsListState,
                                 modifier = Modifier.fillMaxSize(),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
