@@ -1682,6 +1682,7 @@ fun QuestionScreen(
         }
     }
 }
+
 // Component hiển thị nội dung câu hỏi dùng chung
 @Composable
 private fun RenderQuestionContent(

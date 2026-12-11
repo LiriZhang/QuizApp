@@ -2,6 +2,9 @@ package com.exam.quizapp.ui.screens
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -329,7 +332,11 @@ fun AllQuestionsScreen(
             // THANH TIÊU ĐỀ
             // =====================================================
 
-            if (isToolbarVisible.value) {
+            AnimatedVisibility(
+                visible = isToolbarVisible.value,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -930,14 +937,17 @@ fun AllQuestionsScreen(
         // THANH NÚT PHÍA DƯỚI
         // =========================================================
 
-        if (isToolbarVisible.value) {
+        AnimatedVisibility(
+            visible = isToolbarVisible.value,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
             Surface(
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 6.dp,
                 shadowElevation = 6.dp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     modifier = Modifier
@@ -1119,7 +1129,11 @@ fun ResultScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Hiển thị tiêu đề và điểm số nếu isToolbarVisible là true
-            if (isToolbarVisible.value) {
+            AnimatedVisibility(
+                visible = isToolbarVisible.value,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -2011,7 +2025,12 @@ fun ResultScreen(
             //Spacer(modifier = Modifier.height(48.dp)) // Hàm này có khi dùng tới
         }
 
-        if (isToolbarVisible.value) {
+        AnimatedVisibility(
+            visible = isToolbarVisible.value,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -2357,7 +2376,11 @@ fun ResultListScreen(
                 }
             }
         }
-        if (isToolbarVisible.value) {
+        AnimatedVisibility(
+            visible = isToolbarVisible.value,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
             Surface(
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 6.dp,
@@ -2369,7 +2392,7 @@ fun ResultListScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -2465,7 +2488,11 @@ fun ResultDetailScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Hiển thị tiêu đề và điểm số nếu isToolbarVisible là true
-            if (isToolbarVisible.value) {
+            AnimatedVisibility(
+                visible = isToolbarVisible.value,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -3540,7 +3567,12 @@ fun ResultDetailScreen(
             }
         }
         // Hiển thị nút khi cuộn lên (isToolbarVisible == true)
-        if (isToolbarVisible.value) {
+        AnimatedVisibility(
+            visible = isToolbarVisible.value,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
             Surface(
                     color = MaterialTheme.colorScheme.surface,
                     tonalElevation = 6.dp,
