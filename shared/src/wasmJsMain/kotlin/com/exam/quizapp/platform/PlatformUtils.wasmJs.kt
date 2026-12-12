@@ -43,30 +43,48 @@ actual suspend fun uploadQuizResultToDrive(
     }
 }
 
+private val inMemoryStorage = mutableMapOf<String, String>()
+
 actual fun getDeviceId(): String {
-    var deviceId = window.localStorage.getItem("device_uuid")
-    if (deviceId.isNullOrEmpty()) {
-        deviceId = "web_" + Random.nextLong().toString(16)
-        window.localStorage.setItem("device_uuid", deviceId)
+    return try {
+        var deviceId = window.localStorage.getItem("device_uuid")
+        if (deviceId.isNullOrEmpty()) {
+            deviceId = "web_" + Random.nextLong().toString(16)
+            window.localStorage.setItem("device_uuid", deviceId)
+        }
+        deviceId ?: ("web_fallback_" + Random.nextLong().toString(16))
+    } catch (e: Throwable) {
+        inMemoryStorage.getOrPut("device_uuid") { "web_fallback_" + Random.nextLong().toString(16) }
     }
-    return deviceId!!
 }
 
 actual fun getLoggedInPhone(): String {
-    return window.localStorage.getItem("logged_in_phone") ?: ""
+    return try {
+        window.localStorage.getItem("logged_in_phone") ?: ""
+    } catch (e: Throwable) {
+        inMemoryStorage["logged_in_phone"] ?: ""
+    }
 }
 
 actual fun setLoggedInPhone(phone: String) {
-    window.localStorage.setItem("logged_in_phone", phone)
+    try {
+        window.localStorage.setItem("logged_in_phone", phone)
+    } catch (e: Throwable) {
+        inMemoryStorage["logged_in_phone"] = phone
+    }
 }
 
 actual fun isUserLoggedIn(): Boolean {
-    return !getLoggedInPhone().isBlank()
+    return getLoggedInPhone().isNotBlank()
 }
 
 actual fun setUserLoggedIn(loggedIn: Boolean) {
     if (!loggedIn) {
-        window.localStorage.removeItem("logged_in_phone")
+        try {
+            window.localStorage.removeItem("logged_in_phone")
+        } catch (e: Throwable) {
+            inMemoryStorage.remove("logged_in_phone")
+        }
     }
 }
 

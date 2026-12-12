@@ -99,6 +99,16 @@
         };
     }
 
+    // Tự động kích hoạt bàn phím ảo trên iOS 18 Safari khi chạm vào ô nhập liệu Compose
+    document.addEventListener('touchstart', function(e) {
+        if (e.target && e.target.tagName === 'CANVAS') {
+            var inputs = document.querySelectorAll('input:not([type="hidden"]), textarea');
+            if (inputs.length > 0) {
+                inputs[0].focus();
+            }
+        }
+    }, { passive: true });
+
     // Bắt lỗi khi khởi chạy Wasm trên Safari / iOS
     window.addEventListener('error', function(event) {
         var errorCard = document.getElementById('error-card');

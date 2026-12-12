@@ -93,7 +93,7 @@ import org.jetbrains.compose.resources.stringResource
 // Multiplatform QuizApp Composable
 // Hàm điều phối màn hình dùng riêng cho từng nền tảng, Navhost với android, dùng điều kiện với ios.
 @Composable
-expect fun QuizApp(
+expect fun QuizApp( // Chỗ này bị báo lỗi ảo thôi, không cần bận tậm lỗi ở phần này nhé
     viewModel: QuizViewModel = viewModel(),
     onQuizCompleted: () -> Unit
 )
